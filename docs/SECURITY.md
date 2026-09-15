@@ -500,3 +500,108 @@ por estos números hay que hacerlo.**
 - Dos clics de contacto iguales de la misma persona: una fila.
 - El endpoint rechaza un uuid mal formado y un método de contacto inventado.
 - La dueña mirando su propio perfil no aparece en su audiencia.
+
+---
+
+## 13. Qué añadió la Fase 7
+
+**Un administrador no es un rol de base de datos**
+
+Es un usuario `authenticated` con una fila en `platform_admins`. Los
+privilegios de columna se conceden por rol, así que dar
+`update (status)` a `authenticated` para que puedan los administradores es
+dárselo a todos los usuarios de la plataforma. Eso deshace el
+[ADR 0012](decisions/0012-privilegios-por-columna.md).
+
+Por eso moderar pasa por cuatro funciones `SECURITY DEFINER`:
+`admin_review_business`, `admin_set_business_verified`,
+`admin_set_post_hidden` y `admin_resolve_report`. Es la segunda excepción a la
+regla de dejar `SECURITY INVOKER` lo que expone la API, con las mismas
+garantías del [ADR 0019](decisions/0019-audiencia-agregada.md) más una:
+
+1. La autorización es la primera línea del cuerpo:
+   `private.require_platform_admin()` aborta con un 42501.
+2. Cada función hace una cosa acotada. No reciben nombres de tabla ni de
+   columna.
+3. Nada de SQL dinámico.
+4. **Toda actuación deja rastro** en `moderation_actions`, en la misma
+   transacción que el cambio.
+
+Ver [ADR 0020](decisions/0020-moderacion.md).
+
+**La retirada de una publicación no usa el estado del negocio**
+
+`posts.status` lo controla el negocio. Si moderar escribiera ahí, el negocio
+desharía la decisión en dos clics. La retirada es `posts.is_hidden`, una
+columna que el equipo **ve pero no escribe**, con `hidden_note` al lado para
+que sepa por qué.
+
+**Se cerró un agujero viejo en `posts`**
+
+La tabla tenía el privilegio de escritura por defecto sobre **todas** sus
+columnas. Al retirárselo para dejar fuera `is_hidden`, se quitaron también
+`id`, `created_at`, `updated_at` y `created_by` del INSERT, y `business_id`
+del UPDATE. Hasta esta migración, quien creaba una publicación podía
+atribuírsela a otra persona pasando `created_by`.
+
+**Denuncias**
+
+- Denunciar exige sesión. Sin identidad detrás no se le puede pedir a nadie que
+  explique su aviso.
+- Solo se puede denunciar lo que se puede ver: la política de inserción
+  comprueba el objetivo con subconsultas que pasan por las políticas de
+  `businesses` y `posts`.
+- `reported_by` no está en el GRANT de inserción: lo pone el servidor, por
+  defecto y por trigger.
+- Ni quien denuncia ni el negocio denunciado leen la tabla. Solo la
+  administración.
+- El panel no enseña quién denunció.
+- Antiduplicado por índice único con `nulls not distinct`, por lo mismo que en
+  la Fase 6.
+
+**La administración no ve borradores**
+
+La rama que se añadió a la política de `posts` exige `status = 'published'`.
+Ve lo publicado aunque esté oculto o caducado —si no, no podría restituirlo—
+pero no lo que un negocio todavía no ha enseñado a nadie.
+
+**Saber si una es administradora, sin poder preguntar por otra**
+
+`platform_admins` tiene ahora una política de SELECT limitada a la fila propia
+y un `grant select (user_id)`. Se puede preguntar «¿soy administradora?» y nada
+más. Exponer la función de `private` habría repetido el error que corrigió la
+Fase 1: aceptaba un uid cualquiera.
+
+**`/admin` responde 404, no 403**
+
+Un 403 confirmaría que la ruta existe. Mismo criterio que el panel de negocio.
+Y es presentación: aunque alguien se saltara la comprobación, no vería nada.
+
+**Límite conocido**
+
+El antiduplicado impide repetir la misma denuncia, no abrir muchas distintas.
+Es el mismo problema de frecuencia que la analítica y se resuelve en el mismo
+sitio: el borde, en la Fase 8.
+
+**Comprobado con pruebas reales contra la API y contra la aplicación**
+
+- Las cuatro funciones `admin_*`: 401 para un anónimo, 403 para un usuario con
+  sesión, 403 para el dueño de otro negocio.
+- La dueña no puede escribir `businesses.status`, `businesses.is_verified`,
+  `posts.is_hidden` ni `posts.created_by` (42501), y sí puede seguir editando
+  el título de su publicación.
+- Nadie escribe `moderation_actions` a mano, ni siquiera un administrador.
+- Ni la administración cierra una denuncia con un PATCH directo.
+- No se puede firmar una denuncia en nombre de otro, ni denunciar algo que no
+  se puede ver, ni apuntar al negocio y a la publicación a la vez.
+- Rechazar o suspender sin motivo se rechaza en la base de datos (23514), y
+  también al enviar el formulario.
+- No se puede verificar un negocio sin publicar.
+- Una publicación retirada desaparece para el público y para otros usuarios
+  con sesión, y la siguen viendo su equipo (con el motivo) y la
+  administración.
+- `/admin` y sus cuatro pantallas responden 404 sin sesión y con la sesión de
+  un usuario que no es administrador.
+- La cadena completa sin JavaScript: enviar el formulario de decisión aprueba
+  el negocio y su perfil público pasa de 404 a 200; el mismo envío hecho por
+  quien no es administrador no cambia nada.

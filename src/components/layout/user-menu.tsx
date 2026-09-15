@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 
-import { KeyRoundIcon, LogOutIcon, StoreIcon, UserIcon } from "lucide-react";
+import {
+  KeyRoundIcon,
+  LogOutIcon,
+  ShieldIcon,
+  StoreIcon,
+  UserIcon,
+} from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -23,8 +29,15 @@ import { initials } from "@/features/profiles/utils";
 
 export function UserMenu({
   profile,
+  isAdmin = false,
 }: {
   profile: Pick<Profile, "display_name" | "avatar_url">;
+  /**
+   * Enseña el acceso al panel de la plataforma. Es únicamente presentación:
+   * la ruta responde 404 a quien no es administrador y las funciones de
+   * moderación lo comprueban otra vez en la base de datos.
+   */
+  isAdmin?: boolean;
 }) {
   return (
     <DropdownMenu>
@@ -65,6 +78,18 @@ export function UserMenu({
             Cambiar contraseña
           </Link>
         </DropdownMenuItem>
+
+        {isAdmin && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href="/admin">
+                <ShieldIcon aria-hidden />
+                Administración
+              </Link>
+            </DropdownMenuItem>
+          </>
+        )}
 
         <DropdownMenuSeparator />
 

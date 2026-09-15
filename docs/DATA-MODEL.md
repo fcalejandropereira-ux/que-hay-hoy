@@ -1,9 +1,10 @@
 # Modelo de datos (conceptual)
 
 > **Estado:** implementadas `profiles`, `platform_admins`, `categories`,
-> `businesses`, `business_members`, `business_hours`, `products` y `posts`
-> (marcadas con ✓). El resto sigue siendo un plan: fija el destino para que
-> cada fase añada tablas sin contradecir a las anteriores.
+> `businesses`, `business_members`, `business_hours`, `products`, `posts`,
+> `product_categories`, `promotions`, `analytics_events`, `content_reports` y
+> `moderation_actions` (marcadas con ✓). El resto sigue siendo un plan: fija el
+> destino para que cada fase añada tablas sin contradecir a las anteriores.
 
 Las tablas se crearán como migraciones SQL en `supabase/migrations/`, cada una
 con RLS activado desde su creación.
@@ -178,11 +179,25 @@ vistas materializadas para las métricas agregadas.
 
 ## Plataforma
 
-| Tabla               | Para qué                                          |
-| ------------------- | ------------------------------------------------- |
-| `platform_admins` ✓ | Administradores de la plataforma — implementada   |
-| `notifications`     | Avisos al usuario                                 |
-| `reports`           | Reportes de contenido o de negocios, y moderación |
+| Tabla                  | Para qué                                            |
+| ---------------------- | --------------------------------------------------- |
+| `platform_admins` ✓    | Administradores de la plataforma                    |
+| `content_reports` ✓    | Avisos del público sobre un negocio o publicación   |
+| `moderation_actions` ✓ | Registro firmado de lo que decide la administración |
+| `notifications`        | Avisos al usuario — pendiente                       |
+
+**`content_reports`** apunta a un negocio **o** a una publicación con dos
+claves ajenas anulables y un CHECK de "exactamente una", en vez de un par
+polimórfico `(tipo, id)`: cuesta una columna y a cambio la base de datos
+garantiza que el objetivo existe y arrastra el borrado. `reported_by` lo pone
+el servidor y no está en el GRANT de inserción. Solo la administración lee la
+tabla; ni siquiera quien denunció.
+
+**`moderation_actions`** solo lo escriben las funciones `admin_*`, en la misma
+transacción que el cambio. `actor_id` no arrastra el borrado de la cuenta: un
+registro de auditoría que desaparece con quien lo generó no sirve de nada.
+
+Ver [`decisions/0020-moderacion.md`](decisions/0020-moderacion.md).
 
 ---
 

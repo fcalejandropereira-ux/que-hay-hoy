@@ -13,13 +13,18 @@ La pregunta que responde el producto:
 
 ## Estado actual
 
-**Fase 6 terminada — analytics.** Un negocio puede registrarse, completar sus
-datos y horarios, publicar su catálogo, contar novedades y lanzar promociones.
-Se le encuentra por búsqueda, por categoría y por cercanía, y `/hoy` enseña lo
-que está a punto de acabarse. Ahora además ve **cuánta gente le vio y cuánta le
-contactó**, siempre en agregado: personas distintas, nunca quiénes.
+**Fase 7 terminada — admin y moderación.** Un negocio puede registrarse,
+completar sus datos y horarios, publicar su catálogo, contar novedades y lanzar
+promociones. Se le encuentra por búsqueda, por categoría y por cercanía, y
+`/hoy` enseña lo que está a punto de acabarse. Ve cuánta gente le vio y cuánta
+le contactó, siempre en agregado: personas distintas, nunca quiénes.
 
-Lo siguiente es la Fase 7: administración y moderación.
+Y la plataforma ya tiene quien la gobierne: **aprobar un alta dejó de ser una
+sentencia SQL**. En `/admin` se revisan los negocios que esperan, se retira
+contenido sin borrarlo y se atienden los avisos del público. Cada decisión
+queda firmada, fechada y con su motivo, que el negocio lee en su panel.
+
+Lo siguiente es la Fase 8: lanzamiento del MVP y validación real.
 
 El roadmap completo está en [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
@@ -151,8 +156,9 @@ que-hay-hoy/
 │   │   ├── (auth)/            Login, registro, recuperar contraseña
 │   │   ├── (app)/             Área autenticada: perfil, onboarding
 │   │   ├── (business)/        Panel del negocio: datos, horarios, audiencia
+│   │   ├── (admin)/           Panel de plataforma: altas, contenido, avisos
 │   │   ├── auth/callback/     Aterrizaje de los enlaces de correo
-│   │   └── api/health/        Endpoint de diagnóstico
+│   │   └── api/               Diagnóstico y registro de clics de contacto
 │   ├── components/
 │   │   ├── form/              Botón de envío, errores de campo, avisos
 │   │   ├── layout/            Cabecera, pie y menú de usuario
@@ -160,7 +166,7 @@ que-hay-hoy/
 │   ├── config/site.ts         Nombre, descripción y ciudad activa
 │   ├── features/              Dominio: auth, profiles, categories,
 │   │                          businesses, products, posts, promotions,
-│   │                          discovery, analytics
+│   │                          discovery, analytics, moderation
 │   ├── lib/                   env, forms y clientes de Supabase
 │   ├── types/database.ts      Tipos generados desde el esquema (no editar)
 │   └── proxy.ts               Refresco de sesión en cada petición

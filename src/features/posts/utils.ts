@@ -27,9 +27,16 @@ export const POST_STATUS_LABEL: Record<PostStatus, string> = {
 };
 
 /** Estado real de una publicación, que no es solo su columna `status`. */
-export type PostVigencia = "activa" | "programada" | "caducada" | "borrador";
+export type PostVigencia =
+  "retirada" | "activa" | "programada" | "caducada" | "borrador";
 
+/**
+ * "Retirada" va primero porque manda sobre todo lo demás: una publicación que
+ * la plataforma quitó no está visible por muy vigente que sea su fecha, y el
+ * negocio tiene que ver eso y no "Visible".
+ */
 export function postVigencia(post: Post, now = new Date()): PostVigencia {
+  if (post.is_hidden) return "retirada";
   if (post.status !== "published") return "borrador";
   if (new Date(post.starts_at) > now) return "programada";
   if (post.ends_at && new Date(post.ends_at) <= now) return "caducada";
@@ -37,6 +44,7 @@ export function postVigencia(post: Post, now = new Date()): PostVigencia {
 }
 
 export const VIGENCIA_LABEL: Record<PostVigencia, string> = {
+  retirada: "Retirada",
   activa: "Visible",
   programada: "Programada",
   caducada: "Caducada",

@@ -63,21 +63,16 @@ npm run db:types                                 # regenera los tipos
 
 ## Aprobar un negocio
 
-Mientras no exista el panel de administración (Fase 7), los negocios se
-aprueban desde el SQL editor de Supabase. Es deliberado que no se pueda hacer
-desde la aplicación: cambiar `status` requiere la clave secreta.
+Desde la Fase 7 esto se hace en **`/admin/negocios`**, no con SQL. Cambiar
+`status`, `is_verified` o `posts.is_hidden` sigue siendo imposible por la API
+normal —`authenticated` no tiene el privilegio sobre esas columnas— y pasa por
+las funciones `admin_review_business`, `admin_set_business_verified` y
+`admin_set_post_hidden`, que comprueban quién llama en su primera línea y dejan
+rastro en `moderation_actions`. Ver
+[ADR 0020](../docs/decisions/0020-moderacion.md).
 
-```sql
-update public.businesses
-set status = 'approved', is_verified = false
-where slug = 'el-slug-del-negocio';
-```
-
-Para verificar un negocio ya aprobado, `set is_verified = true`. Para rechazar
-o suspender, `set status = 'rejected'` o `'suspended'` y, si procede, un
-`status_note` explicando el motivo, que el negocio ve en su panel.
-
-Para conceder acceso de administrador de plataforma:
+Lo único que sigue requiriendo la clave de servicio es **conceder el propio
+rol de administrador**, y está bien que cueste:
 
 ```sql
 insert into public.platform_admins (user_id, note)
@@ -182,16 +177,22 @@ rellenar con `null` las columnas que falten en alguna.
 
 Deliberados. Cualquier otro aviso hay que tratarlo como un problema real:
 
-- `platform_admins` tiene RLS activado sin políticas: es justo lo que se busca,
-  denegar todo acceso desde el cliente.
+- `platform_admins` solo deja leer la fila propia (Fase 7). Antes no tenía
+  ninguna política; ahora tiene una, y la diferencia es exactamente «¿soy
+  administradora?» y nada más.
 - `platform_admins.granted_by` no tiene índice: la tabla tendrá unas pocas
   filas y un índice ahí no aporta nada.
-- Las tres funciones `business_audience_*` aparecen como SECURITY DEFINER
-  ejecutables por `authenticated` (WARN). Es intencionado y es la única forma
-  de exponer agregados sin exponer filas; lo que las hace seguras está en el
-  [ADR 0019](../docs/decisions/0019-audiencia-agregada.md). Si alguien añade
-  una función SECURITY DEFINER más, este aviso deja de ser rutina: hay que
-  comprobar que cumple las tres propiedades.
+- Siete funciones aparecen como SECURITY DEFINER ejecutables por
+  `authenticated` (WARN): las tres `business_audience_*` de la Fase 6 y las
+  cuatro `admin_*` de la Fase 7. Es intencionado en los dos casos y es la
+  única forma de hacer lo que hacen: exponer agregados sin exponer filas, y
+  escribir columnas cuyo privilegio no se le puede dar al rol entero sin
+  dárselo a todos los usuarios. Lo que las hace seguras está en el
+  [ADR 0019](../docs/decisions/0019-audiencia-agregada.md) y en el
+  [ADR 0020](../docs/decisions/0020-moderacion.md). **Si alguien añade una
+  función SECURITY DEFINER más, este aviso deja de ser rutina**: hay que
+  comprobar que cumple esas propiedades —autorización en la primera línea,
+  alcance acotado, nada de SQL dinámico— antes de aceptarlo.
 - `promotions_post_id_post_type_fkey` aparece como clave ajena sin índice. No
   lo es en la práctica: `post_id` es la clave primaria y su índice único
   resuelve la búsqueda, con `post_type` como filtro sobre la única fila que

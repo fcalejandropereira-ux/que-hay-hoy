@@ -262,6 +262,118 @@ export type Database = {
           },
         ]
       }
+      content_reports: {
+        Row: {
+          business_id: string | null
+          created_at: string
+          id: string
+          note: string | null
+          post_id: string | null
+          reason: Database["public"]["Enums"]["report_reason"]
+          reported_by: string
+          resolution_note: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          status: Database["public"]["Enums"]["report_status"]
+        }
+        Insert: {
+          business_id?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          post_id?: string | null
+          reason: Database["public"]["Enums"]["report_reason"]
+          reported_by?: string
+          resolution_note?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: Database["public"]["Enums"]["report_status"]
+        }
+        Update: {
+          business_id?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          post_id?: string | null
+          reason?: Database["public"]["Enums"]["report_reason"]
+          reported_by?: string
+          resolution_note?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: Database["public"]["Enums"]["report_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_reports_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_reports_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      moderation_actions: {
+        Row: {
+          action: Database["public"]["Enums"]["moderation_action"]
+          actor_id: string | null
+          business_id: string | null
+          created_at: string
+          id: string
+          note: string | null
+          post_id: string | null
+          report_id: string | null
+        }
+        Insert: {
+          action: Database["public"]["Enums"]["moderation_action"]
+          actor_id?: string | null
+          business_id?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          post_id?: string | null
+          report_id?: string | null
+        }
+        Update: {
+          action?: Database["public"]["Enums"]["moderation_action"]
+          actor_id?: string | null
+          business_id?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          post_id?: string | null
+          report_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "moderation_actions_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "moderation_actions_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "moderation_actions_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "content_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_admins: {
         Row: {
           granted_at: string
@@ -290,8 +402,10 @@ export type Database = {
           created_at: string
           created_by: string | null
           ends_at: string | null
+          hidden_note: string | null
           id: string
           image_url: string | null
+          is_hidden: boolean
           product_id: string | null
           starts_at: string
           status: Database["public"]["Enums"]["post_status"]
@@ -305,8 +419,10 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           ends_at?: string | null
+          hidden_note?: string | null
           id?: string
           image_url?: string | null
+          is_hidden?: boolean
           product_id?: string | null
           starts_at?: string
           status?: Database["public"]["Enums"]["post_status"]
@@ -320,8 +436,10 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           ends_at?: string | null
+          hidden_note?: string | null
           id?: string
           image_url?: string | null
+          is_hidden?: boolean
           product_id?: string | null
           starts_at?: string
           status?: Database["public"]["Enums"]["post_status"]
@@ -521,6 +639,30 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_resolve_report: {
+        Args: {
+          p_note?: string
+          p_report_id: string
+          p_status: Database["public"]["Enums"]["report_status"]
+        }
+        Returns: undefined
+      }
+      admin_review_business: {
+        Args: {
+          p_business_id: string
+          p_note?: string
+          p_status: Database["public"]["Enums"]["business_status"]
+        }
+        Returns: undefined
+      }
+      admin_set_business_verified: {
+        Args: { p_business_id: string; p_verified: boolean }
+        Returns: undefined
+      }
+      admin_set_post_hidden: {
+        Args: { p_hidden: boolean; p_note?: string; p_post_id: string }
+        Returns: undefined
+      }
       business_audience_daily: {
         Args: { p_business_id: string; p_days?: number }
         Returns: {
@@ -660,8 +802,26 @@ export type Database = {
         | "instagram"
         | "facebook"
       discount_type: "percentage" | "fixed" | "price" | "freebie" | "other"
+      moderation_action:
+        | "business_pending"
+        | "business_approved"
+        | "business_rejected"
+        | "business_suspended"
+        | "business_verified"
+        | "business_unverified"
+        | "post_hidden"
+        | "post_restored"
+        | "report_accepted"
+        | "report_dismissed"
       post_status: "draft" | "published" | "archived"
       post_type: "promotion" | "product" | "announcement" | "event"
+      report_reason:
+        | "spam"
+        | "inappropriate"
+        | "misleading"
+        | "closed"
+        | "other"
+      report_status: "pending" | "accepted" | "dismissed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -807,8 +967,22 @@ export const Constants = {
         "facebook",
       ],
       discount_type: ["percentage", "fixed", "price", "freebie", "other"],
+      moderation_action: [
+        "business_pending",
+        "business_approved",
+        "business_rejected",
+        "business_suspended",
+        "business_verified",
+        "business_unverified",
+        "post_hidden",
+        "post_restored",
+        "report_accepted",
+        "report_dismissed",
+      ],
       post_status: ["draft", "published", "archived"],
       post_type: ["promotion", "product", "announcement", "event"],
+      report_reason: ["spam", "inappropriate", "misleading", "closed", "other"],
+      report_status: ["pending", "accepted", "dismissed"],
     },
   },
 } as const

@@ -76,7 +76,13 @@ export default async function PublicacionesPage(
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="outline">{POST_TYPE_LABEL[post.type]}</Badge>
                   <Badge
-                    variant={vigencia === "activa" ? "default" : "secondary"}
+                    variant={
+                      vigencia === "retirada"
+                        ? "destructive"
+                        : vigencia === "activa"
+                          ? "default"
+                          : "secondary"
+                    }
                   >
                     {VIGENCIA_LABEL[vigencia]}
                   </Badge>
@@ -88,6 +94,18 @@ export default async function PublicacionesPage(
                   {formatDateTime(post.starts_at)}
                   {post.ends_at ? ` — ${formatDateTime(post.ends_at)}` : ""}
                 </span>
+
+                {/*
+                  Si la plataforma retiró la publicación, el negocio lee aquí
+                  por qué. Enterarse de que algo tuyo dejó de verse y no poder
+                  saber la razón es la peor versión de la moderación.
+                */}
+                {post.is_hidden && (
+                  <span className="text-sm text-muted-foreground">
+                    La retiramos del público
+                    {post.hidden_note ? `: «${post.hidden_note}»` : "."}
+                  </span>
+                )}
               </Link>
             );
           })

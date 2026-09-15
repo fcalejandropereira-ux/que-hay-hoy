@@ -15,6 +15,12 @@
 -- Cuentas que crea:
 --   prueba.fase1@quehayhoy.dev / Prueba-Fase1-2026!   (Ana Prueba)
 --   prueba.ajeno@quehayhoy.dev / Prueba-Ajeno-2026!   (Beto Ajeno)
+--   prueba.admin@quehayhoy.dev / Prueba-Admin-2026!   (Carmen Administradora)
+--
+-- La tercera es administradora de la plataforma. Existe para poder probar el
+-- panel de la Fase 7 sin tocar la base de datos a mano. Borrarla antes del
+-- lanzamiento no es opcional: es una cuenta con permiso para publicar,
+-- suspender y retirar contenido de cualquiera.
 --
 -- El perfil NO se crea aquí: lo crea el trigger handle_new_user. Que estas
 -- cuentas acaben teniendo perfil es, de hecho, la prueba de que funciona.
@@ -72,6 +78,18 @@ select public.seed_dev_user(
 select public.seed_dev_user(
   'prueba.ajeno@quehayhoy.dev', 'Prueba-Ajeno-2026!', 'Beto Ajeno'
 );
+
+-- Administradora de la plataforma (Fase 7). El alta en `platform_admins` es
+-- la única vía: no hay pantalla para concederse el rol, y no debe haberla.
+insert into public.platform_admins (user_id, note)
+select
+  public.seed_dev_user(
+    'prueba.admin@quehayhoy.dev',
+    'Prueba-Admin-2026!',
+    'Carmen Administradora'
+  ),
+  'Cuenta de prueba: borrar antes del lanzamiento'
+on conflict (user_id) do nothing;
 
 -- La función auxiliar no debe quedarse en la base de datos.
 drop function public.seed_dev_user(text, text, text);

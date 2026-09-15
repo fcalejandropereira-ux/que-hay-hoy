@@ -5,6 +5,7 @@ import { SearchIcon } from "lucide-react";
 import { UserMenu } from "@/components/layout/user-menu";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
+import { isPlatformAdmin } from "@/features/moderation";
 import { getCurrentProfile } from "@/features/profiles";
 
 /**
@@ -13,7 +14,12 @@ import { getCurrentProfile } from "@/features/profiles";
  * "iniciar sesión" y el menú de usuario.
  */
 export async function SiteHeader() {
-  const profile = await getCurrentProfile();
+  // Las dos lecturas son independientes y las dos están cacheadas por
+  // petición, así que van a la vez en lugar de una detrás de otra.
+  const [profile, esAdmin] = await Promise.all([
+    getCurrentProfile(),
+    isPlatformAdmin(),
+  ]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">
@@ -44,7 +50,7 @@ export async function SiteHeader() {
         </div>
 
         {profile ? (
-          <UserMenu profile={profile} />
+          <UserMenu profile={profile} isAdmin={esAdmin} />
         ) : (
           <div className="flex items-center gap-2">
             <Button asChild variant="ghost" size="sm">

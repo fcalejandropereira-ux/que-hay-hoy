@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { MapPinIcon, StoreIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { recordEvent } from "@/features/analytics";
+import { getCurrentUser } from "@/features/auth";
+import { ReportForm } from "@/features/moderation";
 import { Separator } from "@/components/ui/separator";
 import {
   BusinessContact,
@@ -45,10 +48,11 @@ export default async function NegocioPage(
 
   // Las tres consultas son independientes entre sí, así que se lanzan a la
   // vez en lugar de una detrás de otra.
-  const [hours, posts, products] = await Promise.all([
+  const [hours, posts, products, user] = await Promise.all([
     getBusinessHours(business.id),
     getBusinessPosts(business.id),
     getBusinessProducts(business.id),
+    getCurrentUser(),
   ]);
   const enRevision = business.status !== "approved";
 
@@ -151,6 +155,33 @@ export default async function NegocioPage(
         <h2 className="mb-3 text-sm font-medium">Horarios</h2>
         <BusinessHoursTable hours={hours} />
       </section>
+
+      {/*
+        Avisar de un problema exige tener cuenta. No es para poner trabas: una
+        denuncia anónima no se le puede pedir explicación a nadie, y sin
+        ninguna identidad detrás la cola se llena de ruido en una semana.
+      */}
+      {!enRevision && (
+        <section className="mt-8">
+          {user ? (
+            <ReportForm
+              businessId={business.id}
+              posts={posts.map((post) => ({
+                id: post.id,
+                title: post.title,
+              }))}
+            />
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              ¿Algo no cuadra en este perfil?{" "}
+              <Link href="/login" className="underline underline-offset-4">
+                Inicia sesión
+              </Link>{" "}
+              para avisarnos.
+            </p>
+          )}
+        </section>
+      )}
     </div>
   );
 }

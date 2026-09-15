@@ -57,7 +57,7 @@ añadirá en su fase correspondiente:
 | `(auth)`     | `/login`, `/registro`        | Sin sesión                    | 1 ✓  |
 | `(app)`      | `/perfil`, `/onboarding`     | Consumidor autenticado        | 1 ✓  |
 | `(business)` | `/mi-negocio/[id]`           | Miembros de un negocio        | 2 ✓  |
-| `(admin)`    | `/admin/...`                 | Administradores de plataforma | 7    |
+| `(admin)`    | `/admin/...`                 | Administradores de plataforma | 7 ✓  |
 
 Cada grupo tiene su propio `layout.tsx` con su navegación y su comprobación de
 sesión. La comprobación en el layout es **defensa en profundidad**, no la

@@ -12,8 +12,8 @@ verifica que no rompe lo anterior antes de empezar la siguiente.
 | **4** | Descubrimiento: Home, categorías y búsqueda          | **Terminada** |
 | **5** | Promociones, ofertas y contenido temporal (SOLO HOY) | **Terminada** |
 | **6** | Analytics                                            | **Terminada** |
-| 7     | Admin y moderación                                   | Siguiente     |
-| 8     | Lanzamiento MVP y validación real                    | Pendiente     |
+| **7** | Admin y moderación                                   | **Terminada** |
+| 8     | Lanzamiento MVP y validación real                    | Siguiente     |
 | 9     | Monetización                                         | Pendiente     |
 | 10    | Recomendaciones avanzadas                            | Pendiente     |
 | 11    | IA                                                   | Pendiente     |
@@ -288,6 +288,73 @@ Aplazado: los intereses del usuario, que dependen de `categories`.
 
 ---
 
+## Fase 7 — Admin y moderación (terminada)
+
+**Base de datos**
+
+- `content_reports`: denuncias del público. Dos claves ajenas anulables y una
+  restricción de "exactamente una", en vez de un par polimórfico. Antiduplicado
+  con `nulls not distinct`.
+- `moderation_actions`: registro de quién decidió qué, cuándo y por qué. Lo
+  escriben solo las funciones `admin_*`, en la misma transacción que el cambio.
+- `posts.is_hidden` y `posts.hidden_note`: retirar una publicación sin borrarla
+  y sin usar el `status` que controla el negocio.
+- Cuatro funciones `SECURITY DEFINER` para moderar, con la autorización en la
+  primera línea. Ver [ADR 0020](decisions/0020-moderacion.md).
+- `platform_admins` deja leer una sola fila: la propia.
+- Se retiraron de `authenticated` los privilegios de escritura sobre
+  `posts.id`, `created_by`, `created_at`, `updated_at` y `business_id`, que
+  tenía por defecto.
+
+**Aplicación**
+
+- El grupo de rutas `(admin)`, reservado desde la Fase 0 y hasta ahora vacío.
+- `/admin`: las dos colas de trabajo, dos números de contexto y las últimas
+  actuaciones.
+- `/admin/negocios` y `/admin/negocios/[id]`: la cola de altas, de la más
+  antigua a la más reciente, y la ficha de revisión con los datos declarados,
+  lo publicado y el historial.
+- `/admin/publicaciones`: retirar y restituir contenido.
+- `/admin/denuncias`: la cola de avisos.
+- Un desplegable en el perfil público para avisar de un problema.
+- El negocio ve en su panel que una publicación fue retirada, y el motivo.
+
+**Decisiones tomadas en esta fase**
+
+- **Un administrador no es un rol de base de datos**, así que moderar pasa por
+  funciones `SECURITY DEFINER`. Conceder las columnas a `authenticated` se las
+  daría a todos los usuarios. Ver [ADR 0020](decisions/0020-moderacion.md).
+- **Retirar no es borrar.** La fila se queda, el negocio la ve con el motivo y
+  la decisión se deshace.
+- **Rechazar, suspender o retirar exige motivo**, y lo exige la base de datos,
+  no solo el formulario.
+- **La administración no ve borradores.** Solo lo que llegó a publicarse.
+- **El panel no enseña quién denunció.** Para decidir hace falta saber qué y
+  por qué, no de quién vino.
+- **Denunciar exige cuenta**, y solo se puede denunciar lo que se puede ver.
+- **Aprobar y verificar son dos decisiones separadas**, como lo son las dos
+  columnas desde la Fase 2.
+- **Sin librería de diálogos.** El formulario de aviso vive en un `<details>`
+  nativo: se abre con el teclado, se cierra con Escape y no trae
+  `@radix-ui/react-dialog`.
+
+**Aplazado a propósito**
+
+- **Moderación de productos.** Suspender el negocio retira su catálogo entero;
+  la herramienta fina no existe todavía.
+- **Avisar al negocio.** El motivo está en su panel, pero enterarse exige
+  entrar. Necesita notificaciones.
+- **Gestión de administradores desde el panel.** Conceder el rol sigue siendo
+  una sentencia con la clave de servicio, y está bien que cueste.
+- **El nombre de quién actuó en el registro.** `profiles` solo deja leer la
+  fila propia; abrirla a toda la administración es un permiso mayor que el que
+  esta fase necesita.
+- **Límite de frecuencia de denuncias.** El antiduplicado impide repetir la
+  misma, no abrir muchas distintas. Mismo sitio que la analítica: el borde, en
+  la Fase 8.
+
+---
+
 ## Notas sobre fases posteriores
 
 Antes de enseñar un solo número a un negocio tiene que resolver dos cosas:
@@ -295,11 +362,11 @@ deduplicar y limitar la frecuencia — cualquiera puede enviar eventos
 repetidos — y agregar, porque la privacidad exige que nunca se exponga la
 fila individual.
 
-- La **Fase 7** debe sustituir la aprobación por SQL por un panel real.
 - La **Fase 8** exige cerrar cuatro asuntos: un proveedor de correo real,
   activar la protección contra contraseñas filtradas en Supabase Auth, borrar
-  los datos de prueba de `supabase/seed-dev.sql` y limitar la frecuencia de
-  escritura de analítica en el borde.
+  los datos de prueba de `supabase/seed-dev.sql` —incluida la cuenta de
+  administración— y limitar la frecuencia en el borde, tanto de la escritura de
+  analítica como del envío de denuncias.
 - La **Fase 9** no puede facturar por las métricas de audiencia hasta que lo
   anterior esté hecho.
 - La **Fase 12** asume que la ciudad nunca se escribió a fuego en la lógica de

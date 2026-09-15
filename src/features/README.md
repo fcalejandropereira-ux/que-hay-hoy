@@ -59,10 +59,16 @@ salte con un mensaje claro en vez de como un fallo confuso del bundler.
 | `discovery`  | 4    | Implementado |
 | `analytics`  | 4    | Implementado |
 | `promotions` | 5    | Implementado |
+| `moderation` | 7    | Implementado |
 | `favorites`  | 9    | Pendiente    |
-| `admin`      | 7    | Pendiente    |
 
-### Dos módulos que no siguen la forma habitual
+`moderation` es lo que en el plan de la Fase 0 se llamaba `admin`. El nombre
+cambió porque el módulo tiene dos caras y solo una es el panel: la otra es el
+botón de aviso del perfil público, que usa cualquiera. Separarlas en dos
+módulos habría obligado a que uno importara del otro para compartir los mismos
+motivos y las mismas etiquetas.
+
+### Cuatro módulos que no siguen la forma habitual
 
 `discovery` **no tiene `queries.ts`**, y es deliberado: buscar negocios es
 asunto del módulo `businesses`, y buscar productos del de `products`. Lo que
@@ -77,3 +83,10 @@ sigue sin política de SELECT.
 existe sin su publicación, así que quien la lee y la escribe es `posts`, que
 es dueño del formulario y del ciclo de vida. Aquí viven su vocabulario — los
 tipos de descuento, cómo se resume en una etiqueta — y su presentación.
+
+`moderation` **no escribe ninguna tabla directamente**. Su `actions.ts` llama a
+funciones `admin_*` de la base de datos, porque el privilegio sobre las
+columnas que decide la plataforma no lo tiene `authenticated` y no debe
+tenerlo. La única escritura normal del módulo es la denuncia, y aun ahí el
+autor lo pone el servidor. Ver
+[ADR 0020](../../docs/decisions/0020-moderacion.md).
