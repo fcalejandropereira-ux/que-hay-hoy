@@ -1,0 +1,13 @@
+# Normaliza los finales de línea: el repositorio guarda siempre LF.
+# Evita diffs falsos entre Windows, macOS y los builds de Vercel.
+* text=auto eol=lf
+
+# Archivos binarios: sin conversión.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff binary
+*.woff2 binary

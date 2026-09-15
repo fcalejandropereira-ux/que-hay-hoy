@@ -1,0 +1,49 @@
+@AGENTS.md
+
+# ¿Qué hay hoy?
+
+Plataforma local de descubrimiento comercial para San Miguel, El Salvador.
+Lee [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) antes de escribir código.
+
+## Cómo se trabaja aquí
+
+El producto se construye **por fases** ([`docs/ROADMAP.md`](docs/ROADMAP.md)).
+Cada instrucción corresponde a una fase concreta. No adelantes fases
+posteriores: si algo hace falta antes de tiempo para no bloquear la
+arquitectura, dilo y justifícalo.
+
+Al terminar una fase: probarla, verificar que no rompe lo anterior, explicar
+qué se construyó y señalar las decisiones pendientes.
+
+## Reglas no negociables
+
+- **La autorización vive en RLS**, no en el frontend. Toda tabla nueva nace con
+  Row Level Security activado y políticas explícitas.
+  Ver [`docs/SECURITY.md`](docs/SECURITY.md).
+- Ningún secreto en variables `NEXT_PUBLIC_*`.
+- El esquema cambia solo por migraciones en `supabase/migrations/`, nunca a
+  mano desde el dashboard.
+- `src/types/database.ts` está generado: se regenera con `npm run db:types`, no
+  se edita.
+- Nada de tecnologías nuevas sin un problema presente que las justifique. Si se
+  añade una, se documenta como ADR en `docs/decisions/`.
+- Estilos con tokens (`bg-background`, `text-muted-foreground`), nunca colores
+  literales.
+
+## Dónde va cada cosa
+
+| Qué                        | Dónde                     |
+| -------------------------- | ------------------------- |
+| Rutas y pantallas          | `src/app/<grupo>/`        |
+| Lógica de dominio          | `src/features/<dominio>/` |
+| UI compartida              | `src/components/`         |
+| Componentes de shadcn/ui   | `src/components/ui/`      |
+| Clientes de Supabase, env  | `src/lib/`                |
+| Configuración del producto | `src/config/site.ts`      |
+| SQL                        | `supabase/migrations/`    |
+
+## Antes de cada commit
+
+```bash
+npm run check    # typecheck + lint + format:check
+```
