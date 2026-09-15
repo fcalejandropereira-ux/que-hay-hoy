@@ -13,7 +13,7 @@ verifica que no rompe lo anterior antes de empezar la siguiente.
 | **5** | Promociones, ofertas y contenido temporal (SOLO HOY) | **Terminada** |
 | **6** | Analytics                                            | **Terminada** |
 | **7** | Admin y moderación                                   | **Terminada** |
-| 8     | Lanzamiento MVP y validación real                    | Siguiente     |
+| 8     | Lanzamiento MVP y validación real                    | **En curso**  |
 | 9     | Monetización                                         | Pendiente     |
 | 10    | Recomendaciones avanzadas                            | Pendiente     |
 | 11    | IA                                                   | Pendiente     |
@@ -355,6 +355,48 @@ Aplazado: los intereses del usuario, que dependen de `categories`.
 
 ---
 
+## Fase 8 — Lanzamiento MVP (en curso)
+
+La parte de código está hecha. Lo que queda no es código: son cuentas,
+dominios y ajustes de panel, y está en [`DEPLOY.md`](DEPLOY.md).
+
+**Hecho**
+
+- **La escritura de analítica y denuncias deja de ser anónima.** Era el
+  bloqueo declarado desde la Fase 4, y resultó estar mal diagnosticado: el
+  problema no era la frecuencia sino que `anon` pudiera escribir. Ver
+  [ADR 0021](decisions/0021-escritura-de-confianza.md).
+- Cabeceras de seguridad, con una CSP mínima y el porqué de que no sea
+  completa.
+- `robots.txt` y `sitemap.xml`, este último con un cliente anónimo para que no
+  pueda publicar por accidente un negocio sin aprobar.
+- `docs/DEPLOY.md`: el guion de despliegue, paso a paso y con qué comprobar en
+  cada uno.
+- `supabase/limpiar-datos-de-prueba.sql`, que se niega a dejar la plataforma
+  sin administradores.
+- Un `try/catch` vacío que no tragaba nada: `insert()` devuelve el error, no lo
+  lanza. Ahora un secreto mal puesto se ve en el registro del servidor.
+
+**Pendiente, y no lo puede hacer el código**
+
+- Proyecto de Supabase de producción, con su propio secreto de escritura.
+- Proveedor de correo real. El SMTP integrado no sirve para producción.
+- Activar la protección contra contraseñas filtradas.
+- Dominio, y las tres URLs que tienen que coincidir.
+- Regla de frecuencia por IP en el firewall del despliegue. **Obligatoria antes
+  de facturar por las métricas (Fase 9)**, ahora ya solo como control de coste
+  y abuso: la integridad de la métrica la resuelve el ADR 0021.
+- Primera cuenta de administración real, y borrar las de prueba.
+
+**Aplazado a propósito**
+
+- **CSP completa con `nonce`.** Necesita generar un nonce por petición en el
+  proxy y propagarlo a cada render. Mal hecha deja la aplicación en blanco.
+- **Página de error propia por tipo de fallo.** Hoy hay una genérica.
+- **Medir rendimiento real.** Sin tráfico no hay nada que medir.
+
+---
+
 ## Notas sobre fases posteriores
 
 Antes de enseñar un solo número a un negocio tiene que resolver dos cosas:
@@ -362,12 +404,8 @@ deduplicar y limitar la frecuencia — cualquiera puede enviar eventos
 repetidos — y agregar, porque la privacidad exige que nunca se exponga la
 fila individual.
 
-- La **Fase 8** exige cerrar cuatro asuntos: un proveedor de correo real,
-  activar la protección contra contraseñas filtradas en Supabase Auth, borrar
-  los datos de prueba de `supabase/seed-dev.sql` —incluida la cuenta de
-  administración— y limitar la frecuencia en el borde, tanto de la escritura de
-  analítica como del envío de denuncias.
-- La **Fase 9** no puede facturar por las métricas de audiencia hasta que lo
-  anterior esté hecho.
+- La **Fase 9** no puede facturar por las métricas de audiencia hasta que la
+  Fase 8 esté cerrada entera, incluida la regla de frecuencia del paso 7 de
+  [`DEPLOY.md`](DEPLOY.md).
 - La **Fase 12** asume que la ciudad nunca se escribió a fuego en la lógica de
   negocio: hoy vive en `src/config/site.ts` y mañana en una tabla `cities`.

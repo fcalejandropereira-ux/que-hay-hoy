@@ -4,8 +4,9 @@
 
 Plataforma local de descubrimiento comercial para San Miguel, El Salvador.
 
-Fase actual: **7 terminada** (admin y moderación). La siguiente es la Fase 8,
-lanzamiento del MVP y validación real.
+Fase actual: **8 en curso** (lanzamiento del MVP). La parte de código está
+hecha; lo que queda son cuentas y ajustes de panel, en
+[`docs/DEPLOY.md`](docs/DEPLOY.md).
 Lee [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) antes de escribir código.
 
 ## Cómo se trabaja aquí
@@ -23,7 +24,12 @@ qué se construyó y señalar las decisiones pendientes.
 - **La autorización vive en RLS**, no en el frontend. Toda tabla nueva nace con
   Row Level Security activado y políticas explícitas.
   Ver [`docs/SECURITY.md`](docs/SECURITY.md).
-- Ningún secreto en variables `NEXT_PUBLIC_*`.
+- Ningún secreto en variables `NEXT_PUBLIC_*`. Los secretos viven en
+  `src/lib/env-server.ts`, que lleva `server-only`.
+- **La clave publicable no autoriza a escribir.** `analytics_events` y
+  `content_reports` exigen la cabecera `x-qhh-write`, que pone la fábrica del
+  cliente de servidor. El cliente de navegador no la lleva y no debe llevarla
+  (ADR 0021).
 - El esquema cambia solo por migraciones en `supabase/migrations/`, nunca a
   mano desde el dashboard.
 - `src/types/database.ts` está generado: se regenera con `npm run db:types`, no

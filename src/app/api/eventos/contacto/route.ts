@@ -12,12 +12,16 @@ import { recordEvent } from "@/features/analytics";
  * hay ningún render posterior donde apuntarlo. El navegador lo llama con
  * `keepalive`, así que la petición sobrevive a la navegación.
  *
- * Es público, como el resto de la escritura de analítica: la política RLS
- * exige que el negocio sea visible para quien lo envía, y el índice único de
- * deduplicación impide que la misma persona lo repita dentro de la hora. Lo
- * que no evita es que alguien llame a esto en bucle rotando la cookie; esa es
- * la limitación anotada en `docs/SECURITY.md`, y se resuelve limitando la
- * frecuencia en el borde cuando haya despliegue real.
+ * Es público, pero la escritura que provoca ya no lo es: desde la Fase 8 solo
+ * se aceptan eventos que lleven el secreto del servidor, así que este endpoint
+ * es el **único** camino para registrar un clic de contacto. Antes se podía
+ * escribir en `analytics_events` directamente contra PostgREST con la clave
+ * publicable, y eso hacía que los números de un negocio se pudieran inflar sin
+ * pasar por aquí. Ver `docs/decisions/0021-escritura-de-confianza.md`.
+ *
+ * Lo que queda: alguien puede llamar a esto en bucle rotando la cookie. Ahora
+ * cuesta una petición a la aplicación por cada persona falsa, que es ruidoso y
+ * se ve; limitarlo del todo es configuración del despliegue, no código.
  */
 const cuerpoSchema = z.object({
   businessId: z.uuid(),

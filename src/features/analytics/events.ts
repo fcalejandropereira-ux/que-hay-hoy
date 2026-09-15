@@ -72,9 +72,24 @@ export async function recordEvent(event: AnalyticsEvent): Promise<void> {
 
   after(async () => {
     try {
-      await supabase.from("analytics_events").insert(row);
-    } catch {
-      // Silencio deliberado: ver los puntos 2 y 3 de arriba.
+      const { error } = await supabase.from("analytics_events").insert(row);
+
+      // `insert` no lanza: devuelve el error. Un `catch` vacío alrededor no
+      // tragaba nada, solo daba la impresión de hacerlo.
+      //
+      // El duplicado es el caso normal y no se dice nada: la fila que hacía
+      // falta ya existe. Cualquier otro error sí se escribe en el registro del
+      // servidor, y en particular el 42501: significa que `QHH_WRITE_TOKEN` no
+      // coincide con el secreto de la base de datos, y sin este aviso la
+      // analítica se quedaría muda sin que nadie se enterara.
+      if (error && error.code !== "23505") {
+        console.warn(
+          `[analytics] evento descartado (${error.code}): ${error.message}`,
+        );
+      }
+    } catch (error) {
+      // Fallo de red o de DNS. Perder una métrica es un problema menor.
+      console.warn("[analytics] no se pudo registrar el evento", error);
     }
   });
 }

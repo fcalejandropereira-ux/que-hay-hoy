@@ -1,0 +1,42 @@
+import "server-only";
+
+/**
+ * Variables de entorno **secretas**. Nunca llegan al navegador.
+ *
+ * Están separadas de `@/lib/env` a propósito. Aquel archivo lo puede importar
+ * cualquier componente, también uno de cliente; este lleva `server-only`, así
+ * que si alguien lo importa desde el navegador el build falla con un mensaje
+ * claro en vez de empaquetar un secreto en el bundle.
+ *
+ * Ninguna variable de aquí puede llamarse `NEXT_PUBLIC_*`: ese prefijo es
+ * exactamente lo que hace que Next.js las sustituya en el código del cliente.
+ *
+ * Ver `docs/decisions/0008-validacion-de-entorno.md` y
+ * `docs/decisions/0021-escritura-de-confianza.md`.
+ */
+
+function required(name: string, value: string | undefined): string {
+  if (!value || value.trim() === "") {
+    throw new Error(
+      `[env] Falta la variable de entorno secreta ${name}. ` +
+        `Copia .env.example a .env.local y completa sus valores. ` +
+        `En producción se configura en el panel del despliegue.`,
+    );
+  }
+  return value.trim();
+}
+
+export const serverEnv = {
+  /**
+   * Secreto que comparten este servidor y la base de datos.
+   *
+   * Viaja en la cabecera `x-qhh-write` de servidor a Supabase y es lo único
+   * que distingue una escritura nuestra de la de cualquiera que copie la clave
+   * publicable del HTML. Sin él, la analítica y las denuncias se rechazan con
+   * un 42501.
+   *
+   * Tiene que valer lo mismo que la fila `write_token` de `private.app_secrets`
+   * en el proyecto de Supabase al que apunte esta instancia.
+   */
+  writeToken: required("QHH_WRITE_TOKEN", process.env.QHH_WRITE_TOKEN),
+} as const;

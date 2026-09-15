@@ -605,3 +605,90 @@ sitio: el borde, en la Fase 8.
 - La cadena completa sin JavaScript: enviar el formulario de decisión aprueba
   el negocio y su perfil público pasa de 404 a 200; el mismo envío hecho por
   quien no es administrador no cambia nada.
+
+---
+
+## 14. Qué añadió la Fase 8
+
+**El borde era el sitio equivocado**
+
+Las Fases 4 y 6 anotaron la misma deuda: «limitar la frecuencia en el borde»,
+obligatorio antes de facturar por las métricas. Al implementarlo, la primera
+comprobación tumbó el plan: **25 peticiones anónimas directas a PostgREST, con
+la clave publicable que está en el HTML de cualquier página, subieron la
+audiencia de un negocio de 16 personas a 41**. Ninguna pasó por la aplicación,
+así que ningún límite puesto en la aplicación las habría visto.
+
+El problema no era la frecuencia. Era que `anon` podía escribir en absoluto.
+
+**La escritura exige un secreto del servidor**
+
+`analytics_events` y `content_reports` solo aceptan filas que lleguen con la
+cabecera `x-qhh-write`, comprobada por `private.trusted_writer()` contra
+`private.app_secrets`. La cabecera se añade en la fábrica del cliente de
+servidor, no en cada llamada: «acordarse de ponerla» no es una garantía. El
+cliente de navegador no la lleva y no debe llevarla.
+
+Exigirlo no cerró ningún camino legítimo, y se comprobó antes de hacerlo: toda
+la escritura ya salía del servidor, y en todo el código no hay ni un solo uso
+del cliente de navegador.
+
+La función falla cerrada si la cabecera no viene, si `request.headers` no está
+definido o si el secreto no está puesto.
+
+Ver [ADR 0021](decisions/0021-escritura-de-confianza.md).
+
+**El secreto no concede nada por sí mismo**
+
+No es la clave de servicio y no la sustituye. Sin él no se puede escribir; con
+él tampoco se puede hacer nada que la política no permitiera ya. El negocio
+sigue teniendo que ser visible, el autor de una denuncia sigue siendo
+`auth.uid()`, y la lectura no cambia en absoluto.
+
+**Un `catch` que no tragaba nada**
+
+`recordEvent` envolvía el insert en un `try/catch` vacío, pero `insert()` no
+lanza: devuelve el error. Ese `catch` no capturaba nada, solo lo parecía. Ahora
+se mira el error: el duplicado sigue en silencio porque es el caso normal, y
+cualquier otro se escribe en el registro del servidor. Sin eso, un secreto mal
+configurado dejaría la analítica muda sin que nadie se enterara.
+
+**Cabeceras de seguridad**
+
+`nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
+`Permissions-Policy` con la geolocalización abierta solo para el propio sitio,
+y una CSP mínima: `frame-ancestors 'none'`, `base-uri 'self'`,
+`form-action 'self'`.
+
+La CSP **completa** —la que limita de dónde puede venir un script— no está, y
+es deliberado: Next.js inyecta scripts en línea para arrancar la hidratación,
+así que una CSP útil necesita un `nonce` por petición generado en el proxy y
+propagado a cada render. Mal hecha deja la aplicación en blanco sin que nadie
+se entere. Lo que sí se puede afirmar sin nonce es lo que está puesto.
+
+**El sitemap usa un cliente anónimo**
+
+`createPublicClient()`, sin cookies y sin sesión. Usar el cliente normal sería
+un error silencioso: leería la sesión de quien provocó la regeneración y podría
+publicar en el sitemap un negocio que solo ve su equipo. Comprobado: el sitemap
+lista los dos negocios aprobados y no el pendiente.
+
+**Lo que queda, ya en su sitio correcto**
+
+Alguien puede conducir la aplicación en bucle rotando la cookie de visitante.
+El coste cambió de orden —una carga de página completa por persona falsa, no
+una petición barata a la API— pero acotarlo es una regla de frecuencia por IP
+en el firewall del despliegue. Es control de coste y de abuso, **no integridad
+de la métrica**: eso ya está resuelto. Ver [`DEPLOY.md`](DEPLOY.md), paso 7.
+
+**Comprobado con pruebas reales**
+
+- 10 escrituras anónimas directas a `analytics_events`: las 10 rechazadas
+  (42501), y la audiencia no se movió.
+- Tener cuenta no da derecho a escribir: 403.
+- Inventarse el valor de la cabecera: 401.
+- Denunciar directamente contra la API: 403.
+- Una visita real por la aplicación sí cuenta, y el clic de contacto también.
+- Denunciar desde el formulario del perfil sigue funcionando.
+- Arrancando con el secreto equivocado, el servidor lo dice en cada evento:
+  `[analytics] evento descartado (42501)`.

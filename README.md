@@ -24,7 +24,11 @@ sentencia SQL**. En `/admin` se revisan los negocios que esperan, se retira
 contenido sin borrarlo y se atienden los avisos del público. Cada decisión
 queda firmada, fechada y con su motivo, que el negocio lee en su panel.
 
-Lo siguiente es la Fase 8: lanzamiento del MVP y validación real.
+**Fase 8 en curso — lanzamiento.** La parte de código está hecha: la escritura
+de analítica dejó de aceptar a cualquiera que copie la clave publicable,
+hay cabeceras de seguridad, `robots.txt` y `sitemap.xml`. Lo que queda no es
+código —proyecto de producción, correo, dominio— y está paso a paso en
+[`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 El roadmap completo está en [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
@@ -147,6 +151,7 @@ que-hay-hoy/
 ├── docs/                      Documentación viva del proyecto
 │   ├── ARCHITECTURE.md        Arquitectura, capas y convenciones
 │   ├── DATA-MODEL.md          Modelo de datos
+│   ├── DEPLOY.md              Guion de despliegue y lanzamiento
 │   ├── ROADMAP.md             Fases del producto
 │   ├── SECURITY.md            Modelo de seguridad y RLS
 │   └── decisions/             ADRs: decisiones técnicas y su porqué
