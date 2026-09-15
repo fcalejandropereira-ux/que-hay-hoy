@@ -453,6 +453,60 @@ export type Database = {
         }
         Relationships: []
       }
+      promotions: {
+        Row: {
+          code: string | null
+          conditions: string | null
+          created_at: string
+          discount_type: Database["public"]["Enums"]["discount_type"]
+          discount_value: number | null
+          post_id: string
+          post_type: Database["public"]["Enums"]["post_type"]
+          promo_price: number | null
+          stock: number | null
+          updated_at: string
+        }
+        Insert: {
+          code?: string | null
+          conditions?: string | null
+          created_at?: string
+          discount_type?: Database["public"]["Enums"]["discount_type"]
+          discount_value?: number | null
+          post_id: string
+          post_type?: Database["public"]["Enums"]["post_type"]
+          promo_price?: number | null
+          stock?: number | null
+          updated_at?: string
+        }
+        Update: {
+          code?: string | null
+          conditions?: string | null
+          created_at?: string
+          discount_type?: Database["public"]["Enums"]["discount_type"]
+          discount_value?: number | null
+          post_id?: string
+          post_type?: Database["public"]["Enums"]["post_type"]
+          promo_price?: number | null
+          stock?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promotions_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: true
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "promotions_post_id_post_type_fkey"
+            columns: ["post_id", "post_type"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id", "type"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -560,6 +614,7 @@ export type Database = {
       analytics_event_type: "search" | "business_view" | "category_view"
       business_role: "owner" | "manager" | "editor"
       business_status: "pending" | "approved" | "rejected" | "suspended"
+      discount_type: "percentage" | "fixed" | "price" | "freebie" | "other"
       post_status: "draft" | "published" | "archived"
       post_type: "promotion" | "product" | "announcement" | "event"
     }
@@ -692,6 +747,7 @@ export const Constants = {
       analytics_event_type: ["search", "business_view", "category_view"],
       business_role: ["owner", "manager", "editor"],
       business_status: ["pending", "approved", "rejected", "suspended"],
+      discount_type: ["percentage", "fixed", "price", "freebie", "other"],
       post_status: ["draft", "published", "archived"],
       post_type: ["promotion", "product", "announcement", "event"],
     },

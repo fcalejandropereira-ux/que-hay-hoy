@@ -54,3 +54,40 @@ export function formatDateTime(value: string): string {
 export function formatDate(value: string): string {
   return dateOnlyFormatter.format(new Date(value));
 }
+
+/**
+ * El día de hoy en la ciudad, como instantes UTC.
+ *
+ * "Hoy" no es un rango de UTC: entre las 18:00 y las 24:00 hora de San Miguel
+ * ya es el día siguiente en UTC. Calcularlo con `new Date()` a secas daría un
+ * día distinto según la zona del servidor, y en producción el servidor está en
+ * UTC — el mismo error que arregló el ADR 0014 para las horas que escribe un
+ * negocio, aquí aplicado al concepto SOLO HOY.
+ *
+ * `end` es exclusivo: es la medianoche de mañana.
+ */
+export function cityDayRange(now = new Date()): { start: string; end: string } {
+  // Llevar el instante a hora de la ciudad permite leer el día del calendario
+  // con los getters UTC, que no dependen de la zona del proceso.
+  const local = new Date(now.getTime() + OFFSET_MS);
+
+  const year = local.getUTCFullYear();
+  const month = local.getUTCMonth();
+  const day = local.getUTCDate();
+
+  return {
+    start: new Date(Date.UTC(year, month, day) - OFFSET_MS).toISOString(),
+    end: new Date(Date.UTC(year, month, day + 1) - OFFSET_MS).toISOString(),
+  };
+}
+
+const timeFormatter = new Intl.DateTimeFormat("es-SV", {
+  timeZone: siteConfig.city.timeZone,
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+/** Solo la hora, para decir "hasta las 19:00" sin repetir la fecha de hoy. */
+export function formatTime(value: string): string {
+  return timeFormatter.format(new Date(value));
+}

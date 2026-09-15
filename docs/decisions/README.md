@@ -6,21 +6,23 @@ decidió, por qué, qué alternativas se descartaron y cómo afecta al futuro.
 Una decisión no se borra: si se revierte, se escribe un ADR nuevo que la
 sustituya y se marca la anterior como superada.
 
-| #    | Decisión                                                                           | Fase |
-| ---- | ---------------------------------------------------------------------------------- | ---- |
-| 0001 | [App Router y arquitectura server-first](0001-app-router-server-first.md)          | 0    |
-| 0002 | [Supabase como backend y RLS como frontera](0002-supabase-backend-y-rls.md)        | 0    |
-| 0003 | [Usuarios y negocios vía business_members](0003-usuarios-y-negocios.md)            | 0    |
-| 0004 | [Publicaciones unificadas en una tabla](0004-publicaciones-unificadas.md)          | 0    |
-| 0005 | [Geolocalización con PostGIS](0005-geolocalizacion.md)                             | 0    |
-| 0006 | [Analytics como flujo central de eventos](0006-analytics-eventos-centralizados.md) | 0    |
-| 0007 | [Estructura por features](0007-estructura-por-features.md)                         | 0    |
-| 0008 | [Validación de entorno sin dependencias](0008-validacion-de-entorno.md)            | 0    |
-| 0009 | [shadcn/ui sobre Radix](0009-ui-shadcn-radix.md)                                   | 0    |
-| 0010 | [Zod para validar la entrada del usuario](0010-validacion-con-zod.md)              | 1    |
-| 0011 | [El rol de administrador en una tabla aparte](0011-rol-de-administrador.md)        | 1    |
-| 0012 | [Privilegios por columna para moderación](0012-privilegios-por-columna.md)         | 2    |
-| 0013 | [Coordenadas derivadas y captura manual](0013-coordenadas.md)                      | 2    |
-| 0014 | [Las horas se interpretan en la zona de la ciudad](0014-zona-horaria.md)           | 3    |
-| 0015 | [Búsqueda con el texto completo de PostgreSQL](0015-busqueda-texto-completo.md)    | 4    |
-| 0016 | [Cercanía sin mapa: geolocalización a petición](0016-ubicacion-del-visitante.md)   | 4    |
+| #    | Decisión                                                                                         | Fase |
+| ---- | ------------------------------------------------------------------------------------------------ | ---- |
+| 0001 | [App Router y arquitectura server-first](0001-app-router-server-first.md)                        | 0    |
+| 0002 | [Supabase como backend y RLS como frontera](0002-supabase-backend-y-rls.md)                      | 0    |
+| 0003 | [Usuarios y negocios vía business_members](0003-usuarios-y-negocios.md)                          | 0    |
+| 0004 | [Publicaciones unificadas en una tabla](0004-publicaciones-unificadas.md)                        | 0    |
+| 0005 | [Geolocalización con PostGIS](0005-geolocalizacion.md)                                           | 0    |
+| 0006 | [Analytics como flujo central de eventos](0006-analytics-eventos-centralizados.md)               | 0    |
+| 0007 | [Estructura por features](0007-estructura-por-features.md)                                       | 0    |
+| 0008 | [Validación de entorno sin dependencias](0008-validacion-de-entorno.md)                          | 0    |
+| 0009 | [shadcn/ui sobre Radix](0009-ui-shadcn-radix.md)                                                 | 0    |
+| 0010 | [Zod para validar la entrada del usuario](0010-validacion-con-zod.md)                            | 1    |
+| 0011 | [El rol de administrador en una tabla aparte](0011-rol-de-administrador.md)                      | 1    |
+| 0012 | [Privilegios por columna para moderación](0012-privilegios-por-columna.md)                       | 2    |
+| 0013 | [Coordenadas derivadas y captura manual](0013-coordenadas.md)                                    | 2    |
+| 0014 | [Las horas se interpretan en la zona de la ciudad](0014-zona-horaria.md)                         | 3    |
+| 0015 | [Búsqueda con el texto completo de PostgreSQL](0015-busqueda-texto-completo.md)                  | 4    |
+| 0016 | [Cercanía sin mapa: geolocalización a petición](0016-ubicacion-del-visitante.md)                 | 4    |
+| 0017 | [La promoción es una publicación, y el esquema lo garantiza](0017-promociones-tabla-satelite.md) | 5    |
+| 0018 | [SOLO HOY es lo que se acaba, no lo que hay](0018-solo-hoy.md)                                   | 5    |

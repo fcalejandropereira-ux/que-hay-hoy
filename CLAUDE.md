@@ -4,7 +4,7 @@
 
 Plataforma local de descubrimiento comercial para San Miguel, El Salvador.
 
-Fase actual: **4 terminada** (descubrimiento). La siguiente es la Fase 5, promociones y contenido temporal.
+Fase actual: **5 terminada** (promociones y SOLO HOY). La siguiente es la Fase 6, analytics.
 Lee [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) antes de escribir código.
 
 ## Cómo se trabaja aquí
@@ -45,6 +45,8 @@ qué se construyó y señalar las decisiones pendientes.
   ayudantes internos que lo necesiten de verdad.
 - La visibilidad de una tabla que cuelga de otra se delega con una subconsulta
   a la tabla padre, en vez de reescribir sus reglas de estado.
+- Un CHECK que evalúa a NULL **pasa**. Si una rama exige que haya un dato, hay
+  que escribir `is not null` explícitamente.
 
 ## Dónde va cada cosa
 

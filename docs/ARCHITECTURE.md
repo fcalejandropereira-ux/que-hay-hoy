@@ -52,6 +52,7 @@ añadirá en su fase correspondiente:
 | ------------ | ------------------------ | ----------------------------- | ---- |
 | `(public)`   | `/`, `/negocios/[slug]`  | Cualquier visitante           | 0 ✓  |
 | `(public)`   | `/buscar`, `/categorias` | Cualquier visitante           | 4 ✓  |
+| `(public)`   | `/hoy`                   | Cualquier visitante           | 5 ✓  |
 | `(auth)`     | `/login`, `/registro`    | Sin sesión                    | 1 ✓  |
 | `(app)`      | `/perfil`, `/onboarding` | Consumidor autenticado        | 1 ✓  |
 | `(business)` | `/mi-negocio/[id]`       | Miembros de un negocio        | 2 ✓  |
@@ -82,7 +83,7 @@ reescribir un módulo completo sin recorrer toda la aplicación. Ver
 [`decisions/0007-estructura-por-features.md`](decisions/0007-estructura-por-features.md).
 
 Módulos existentes: `auth`, `profiles`, `categories`, `businesses`,
-`products`, `posts`, `discovery`, `analytics`. Previstos: `promotions`,
+`products`, `posts`, `promotions`, `discovery`, `analytics`. Previstos:
 `favorites`, `admin`.
 
 **El `index.ts` es la API del módulo para el servidor.** Un componente de
@@ -158,6 +159,9 @@ provisional:
 - Desde la Fase 4, el contenido público depende de **cuándo** se pide: el Home
   enseña lo que está vigente en este momento, y una publicación caduca a una
   hora concreta. Una página cacheada enseñaría una oferta terminada.
+- Desde la Fase 5 eso deja de ser un matiz: `/hoy` existe precisamente para
+  enseñar lo que está a punto de expirar. Cachearla sería enseñar lo contrario
+  de lo que promete.
 
 Cachear el contenido público exigiría separar la cabecera del cuerpo y elegir
 un tiempo de revalidación más corto que la promoción más corta. Es una decisión

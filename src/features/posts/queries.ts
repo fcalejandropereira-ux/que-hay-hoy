@@ -4,10 +4,19 @@ import { notFound } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
 
-import type { PostWithBusiness, PostWithProduct } from "./types";
+import type { FeedPost, PostType, PostWithPromotion } from "./types";
 
-const POST_SELECT =
-  "id, business_id, type, title, body, image_url, product_id, starts_at, ends_at, status, created_at, updated_at, created_by, product:products(id, name, price, image_url)";
+/**
+ * `promotions` tiene DOS claves ajenas hacia `posts`: la simple sobre `id` y
+ * la compuesta sobre `(id, type)` que garantiza el tipo. PostgREST no sabe
+ * cuál usar y responde `PGRST201` si no se le dice, así que hay que nombrar
+ * la relación. Se elige la simple porque es la que declara uno a uno: con la
+ * compuesta, el embebido devolvería un array en vez de un objeto.
+ */
+const PROMOTION_EMBED =
+  "promotion:promotions!promotions_post_id_fkey(post_id, discount_type, discount_value, promo_price, conditions, code, stock, created_at, updated_at, post_type)";
+
+const POST_SELECT = `id, business_id, type, title, body, image_url, product_id, starts_at, ends_at, status, created_at, updated_at, created_by, product:products(id, name, price, image_url), ${PROMOTION_EMBED}`;
 
 /**
  * Publicaciones de un negocio.
@@ -18,7 +27,7 @@ const POST_SELECT =
  */
 export async function getBusinessPosts(
   businessId: string,
-): Promise<PostWithProduct[]> {
+): Promise<PostWithPromotion[]> {
   const supabase = await createClient();
 
   const { data } = await supabase
@@ -27,13 +36,13 @@ export async function getBusinessPosts(
     .eq("business_id", businessId)
     .order("starts_at", { ascending: false });
 
-  return (data ?? []) as unknown as PostWithProduct[];
+  return (data ?? []) as unknown as PostWithPromotion[];
 }
 
 export async function requirePost(
   businessId: string,
   postId: string,
-): Promise<PostWithProduct> {
+): Promise<PostWithPromotion> {
   const supabase = await createClient();
 
   const { data } = await supabase
@@ -47,7 +56,7 @@ export async function requirePost(
     notFound();
   }
 
-  return data as unknown as PostWithProduct;
+  return data as unknown as PostWithPromotion;
 }
 
 /**
@@ -56,8 +65,7 @@ export async function requirePost(
  * `!inner` sobre el negocio hace que la publicación de un negocio no aprobado
  * se excluya, en vez de aparecer con el negocio a null.
  */
-const FEED_SELECT =
-  "id, business_id, type, title, body, image_url, product_id, starts_at, ends_at, status, created_at, updated_at, created_by, business:businesses!inner(id, slug, name, logo_url, is_verified), product:products(id, name, price, image_url)";
+const FEED_SELECT = `id, business_id, type, title, body, image_url, product_id, starts_at, ends_at, status, created_at, updated_at, created_by, business:businesses!inner(id, slug, name, logo_url, is_verified), product:products(id, name, price, image_url), ${PROMOTION_EMBED}`;
 
 /**
  * Lo que está vigente ahora mismo en la ciudad. Es el Home.
@@ -70,7 +78,15 @@ const FEED_SELECT =
 export async function getLivePosts(options?: {
   limit?: number;
   categoryId?: string;
-}): Promise<PostWithBusiness[]> {
+  /** Solo de este tipo. Sin él, los cuatro. */
+  type?: PostType;
+  /**
+   * Solo lo que caduca antes de este instante. Es lo que separa "está vigente"
+   * de "se acaba hoy", y lo que hace que SOLO HOY sea una consulta y no una
+   * tabla nueva.
+   */
+  endsBefore?: string;
+}): Promise<FeedPost[]> {
   const supabase = await createClient();
   const now = new Date().toISOString();
 
@@ -80,15 +96,31 @@ export async function getLivePosts(options?: {
     .eq("status", "published")
     .eq("business.status", "approved")
     .lte("starts_at", now)
-    .or(`ends_at.is.null,ends_at.gt.${now}`)
-    .order("starts_at", { ascending: false })
     .limit(options?.limit ?? 12);
+
+  if (options?.endsBefore) {
+    // Lo que se acaba hoy tiene fecha de fin por definición, así que aquí no
+    // cabe el "o sin caducidad" del caso general.
+    query = query
+      .gt("ends_at", now)
+      .lte("ends_at", options.endsBefore)
+      // De lo que menos queda, primero: es el orden que pide la urgencia.
+      .order("ends_at", { ascending: true });
+  } else {
+    query = query
+      .or(`ends_at.is.null,ends_at.gt.${now}`)
+      .order("starts_at", { ascending: false });
+  }
 
   if (options?.categoryId) {
     query = query.eq("business.category_id", options.categoryId);
   }
 
+  if (options?.type) {
+    query = query.eq("type", options.type);
+  }
+
   const { data } = await query;
 
-  return (data ?? []) as unknown as PostWithBusiness[];
+  return (data ?? []) as unknown as FeedPost[];
 }

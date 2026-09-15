@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { promotionSchema } from "@/features/promotions/schemas";
+
 export const postSchema = z
   .object({
     type: z.enum(["announcement", "product", "promotion", "event"], {
@@ -25,6 +27,16 @@ export const postSchema = z
     message: "Elige el producto que quieres destacar.",
     path: ["productId"],
   });
+
+/**
+ * Los campos propios de una promoción solo se validan cuando el tipo lo es.
+ *
+ * Se valida aparte en vez de meterlo en `postSchema` porque el formulario
+ * envía siempre todos los campos: si el negocio escribe un porcentaje, cambia
+ * el tipo a "novedad" y guarda, ese porcentaje sobra y no debe hacer fallar
+ * nada.
+ */
+export { promotionSchema };
 
 export const POST_IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
 export const POST_IMAGE_MAX_BYTES = 3 * 1024 * 1024;

@@ -372,3 +372,53 @@ navegador y en los registros del servidor. Ver
 - Una búsqueda con `& ( ! | :*` se limpia y devuelve resultados normales en vez
   de un error de sintaxis.
 - Las cuatro funciones del esquema `private` responden 404 por la API.
+
+---
+
+## 11. Qué añadió la Fase 5
+
+**La integridad de una promoción no depende de la aplicación**
+
+`promotions` solo puede tener filas de publicaciones de tipo `promotion`, y lo
+garantiza una clave ajena compuesta `(post_id, post_type) → posts(id, type)`
+con `post_type` fijada por un CHECK. Ni un trigger ni una comprobación en la
+Server Action: el esquema. Ver
+[ADR 0017](decisions/0017-promociones-tabla-satelite.md).
+
+Eso cierra de paso un agujero que un trigger ingenuo habría dejado abierto: no
+se puede cambiar el tipo de una publicación mientras tenga condiciones
+colgando. Comprobado que el intento falla con `23503`.
+
+**`post_type` no se escribe desde el cliente**
+
+Es maquinaria de integridad, no un dato del negocio, así que se le retira el
+privilegio sobre esa columna igual que a los campos de moderación
+([ADR 0012](decisions/0012-privilegios-por-columna.md)). El `default` la
+rellena.
+
+**Un CHECK que evalúa a NULL pasa**
+
+Las restricciones por tipo de descuento llevan un `is not null` explícito en
+cada rama. Sin él, una promoción «del 20 %» con el porcentaje vacío se
+publicaría igual y la tarjeta diría `-null%`. Se detectó comparando las dos
+versiones antes de aplicar la migración, no después.
+
+**La visibilidad se delega, tres tablas de profundidad**
+
+`promotions` → `posts` → `businesses`. Una promoción se ve exactamente cuando
+se ve su publicación: si está en borrador, programada o caducada, sus
+condiciones y su código tampoco se ven. Una sola definición de qué es público.
+
+**Comprobado con pruebas reales contra la API**
+
+- No se puede colgar una promoción de una novedad (`23503`).
+- No se puede cambiar el tipo de una promoción que tiene condiciones (`23503`).
+- No se puede escribir `post_type` (`42501`).
+- Las nueve variantes incoherentes de descuento se rechazan: porcentaje sin
+  cifra, porcentaje de 150 y de 0, cantidad sin cifra, precio sin precio,
+  precio y porcentaje a la vez, regalo con cifra, unidades negativas y código
+  de una sola letra. Un cambio válido sí pasa.
+- Un anónimo no crea promociones; otro usuario no edita ni borra las ajenas, y
+  el valor queda intacto tras el intento.
+- Las condiciones de un borrador no las ve el público; su dueña sí.
+- Borrar la publicación arrastra sus condiciones.

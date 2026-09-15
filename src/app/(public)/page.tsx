@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ArrowRightIcon } from "lucide-react";
+import { ArrowRightIcon, ClockIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { BusinessCard, getRecentBusinesses } from "@/features/businesses";
 import { CategoryIcon, getCategories } from "@/features/categories";
 import { NearbyButton, SearchForm } from "@/features/discovery";
 import { PostCard, getLivePosts, limitPerBusiness } from "@/features/posts";
+import { cityDayRange } from "@/lib/datetime";
 
 /**
  * El Home.
@@ -32,13 +33,15 @@ import { PostCard, getLivePosts, limitPerBusiness } from "@/features/posts";
  * publica se queda con la pantalla entera.
  */
 export default async function HomePage() {
-  const [posts, categories, businesses] = await Promise.all([
+  const [posts, terminanHoy, categories, businesses] = await Promise.all([
     getLivePosts({ limit: 18 }),
+    getLivePosts({ endsBefore: cityDayRange().end, limit: 1 }),
     getCategories(),
     getRecentBusinesses(4),
   ]);
 
   const feed = limitPerBusiness(posts, 2).slice(0, 6);
+  const hayUrgencias = terminanHoy.length > 0;
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-12 px-6 py-12 sm:py-16">
@@ -62,6 +65,30 @@ export default async function HomePage() {
 
         <NearbyButton />
       </section>
+
+      {/* El aviso solo aparece cuando hay algo que de verdad se acaba hoy: un
+          enlace permanente a una pantalla vacía enseña a ignorarlo. */}
+      {hayUrgencias && (
+        <Link
+          href="/hoy"
+          className="flex items-center gap-3 rounded-xl border border-border/60 p-4 transition-colors hover:bg-muted/40"
+        >
+          <ClockIcon
+            className="size-5 shrink-0 text-muted-foreground"
+            aria-hidden
+          />
+          <span className="flex-1 text-sm">
+            <span className="font-medium">Hay cosas que terminan hoy.</span>{" "}
+            <span className="text-muted-foreground">
+              Míralas antes de que se acaben.
+            </span>
+          </span>
+          <ArrowRightIcon
+            className="size-4 shrink-0 text-muted-foreground"
+            aria-hidden
+          />
+        </Link>
+      )}
 
       <section>
         <h2 className="text-xl font-semibold tracking-tight">

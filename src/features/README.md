@@ -58,8 +58,8 @@ salte con un mensaje claro en vez de como un fallo confuso del bundler.
 | `posts`      | 3    | Implementado |
 | `discovery`  | 4    | Implementado |
 | `analytics`  | 4    | Implementado |
-| `favorites`  | 5    | Pendiente    |
-| `promotions` | 5    | Pendiente    |
+| `promotions` | 5    | Implementado |
+| `favorites`  | 9    | Pendiente    |
 | `admin`      | 7    | Pendiente    |
 
 ### Dos módulos que no siguen la forma habitual
@@ -72,3 +72,8 @@ no pertenecen a ningún dominio: el buscador y el botón de cercanía.
 `analytics` **no tiene `queries.ts` tampoco**, porque en esta fase nadie lee.
 La tabla no tiene política de SELECT a propósito. La lectura, siempre agregada,
 llega en la Fase 6.
+
+`promotions` **no tiene `queries.ts` ni `actions.ts`**: una promoción no
+existe sin su publicación, así que quien la lee y la escribe es `posts`, que
+es dueño del formulario y del ciclo de vida. Aquí viven su vocabulario — los
+tipos de descuento, cómo se resume en una etiqueta — y su presentación.

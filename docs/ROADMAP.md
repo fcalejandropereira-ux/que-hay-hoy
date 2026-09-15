@@ -10,8 +10,8 @@ verifica que no rompe lo anterior antes de empezar la siguiente.
 | **2** | Negocios, perfiles de negocio y panel de negocio     | **Terminada** |
 | **3** | Productos, catálogo y publicaciones                  | **Terminada** |
 | **4** | Descubrimiento: Home, categorías y búsqueda          | **Terminada** |
-| 5     | Promociones, ofertas y contenido temporal (SOLO HOY) | Siguiente     |
-| 6     | Analytics                                            | Pendiente     |
+| **5** | Promociones, ofertas y contenido temporal (SOLO HOY) | **Terminada** |
+| 6     | Analytics                                            | Siguiente     |
 | 7     | Admin y moderación                                   | Pendiente     |
 | 8     | Lanzamiento MVP y validación real                    | Pendiente     |
 | 9     | Monetización                                         | Pendiente     |
@@ -190,14 +190,61 @@ Aplazado: los intereses del usuario, que dependen de `categories`.
 
 ---
 
+## Fase 5 — Promociones y SOLO HOY (terminada)
+
+**Base de datos**
+
+- `promotions`: tabla satélite de `posts` con tipo de descuento, valor,
+  condiciones, código y unidades. Una clave ajena compuesta garantiza que solo
+  cuelgue de una publicación de tipo promoción y que a esa publicación no se le
+  pueda cambiar el tipo mientras las tenga. Ver
+  [ADR 0017](decisions/0017-promociones-tabla-satelite.md).
+
+**Aplicación**
+
+- Los cuatro tipos de publicación activos: promoción, novedad, producto
+  destacado y evento.
+- Formulario con los campos de la oferta, que aparecen solo cuando el tipo lo
+  pide.
+- `/hoy`: lo que termina hoy, de lo que menos queda a lo que más, y debajo las
+  promociones que siguen en pie.
+- Las tarjetas muestran la etiqueta del descuento, las condiciones, el código,
+  las unidades y un aviso de "termina hoy a las..." cuando toca.
+- Aviso en el Home, solo cuando hay algo que de verdad se acaba hoy.
+
+**Decisiones tomadas en esta fase**
+
+- **SOLO HOY es lo que se acaba, no lo que hay.** Ver
+  [ADR 0018](decisions/0018-solo-hoy.md).
+- **La integridad la garantiza el esquema, no un trigger ni la aplicación.**
+  Ver [ADR 0017](decisions/0017-promociones-tabla-satelite.md).
+- **Los eventos se activan sin tabla satélite.** Un evento ya tiene fecha de
+  inicio, de fin, título, texto e imagen, y su sitio es la dirección del
+  negocio. Una tabla `events` con aforo y entradas sería inventar un problema
+  que nadie ha pedido todavía.
+- **Sin contador de canjes.** `stock` lo declara el negocio y se muestra, pero
+  canjear necesita un flujo que no existe.
+
+**Aplazado a propósito**
+
+- **Canjear una promoción**: el cliente la guarda, la enseña, el negocio la
+  marca. Necesita identidad del cliente en el mostrador y es una fase entera.
+- **Promociones ligadas a un producto del catálogo.** Hoy la promoción se
+  describe con texto. Enlazarla a `products` permitiría calcular el precio
+  final solo, pero obliga a decidir qué pasa cuando el producto cambia de
+  precio o desaparece.
+- **Avisar de que una promoción está a punto de caducar.** Necesita
+  notificaciones, que no existen.
+
+---
+
 ## Notas sobre fases posteriores
 
-- La **Fase 5** construye sobre la temporalidad que ya tienen las
-  publicaciones: SOLO HOY será una consulta sobre `starts_at` y `ends_at`, más
-  la tabla satélite `promotions` y los dos tipos de publicación que quedan.
-  El Home ya muestra lo vigente; lo que falta es el tipo promoción y su
-  pantalla propia.
 - La **Fase 6** consume la tabla de eventos, que ya existe y ya se escribe.
+  Tendrá que medir `/hoy` aparte del Home: son dos intenciones distintas —
+  descubrir y aprovechar — y mezclarlas daría un número que no significa nada.
+  También le toca instrumentar las promociones, que esta fase dejó sin medir a
+  propósito para no inventar tipos de evento que nadie escribe.
   Antes de enseñar un solo número a un negocio tiene que resolver dos cosas:
   deduplicar y limitar la frecuencia — cualquiera puede enviar eventos
   repetidos — y agregar, porque la privacidad exige que nunca se exponga la

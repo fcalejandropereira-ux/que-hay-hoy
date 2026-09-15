@@ -15,6 +15,7 @@ import {
   POST_IMAGE_MAX_BYTES,
   POST_IMAGE_MIME_TYPES,
   postSchema,
+  promotionSchema,
 } from "./schemas";
 
 type Supabase = SupabaseClient<Database>;
@@ -116,14 +117,23 @@ export async function createPostAction(
     return { fieldErrors: { image: [imagen.error] } };
   }
 
-  const { error } = await supabase.from("posts").insert({
-    business_id: businessId,
-    ...parsed.valores,
-    ...(imagen ? { image_url: imagen.url } : {}),
-  });
+  const { data: creada, error } = await supabase
+    .from("posts")
+    .insert({
+      business_id: businessId,
+      ...parsed.valores,
+      ...(imagen ? { image_url: imagen.url } : {}),
+    })
+    .select("id")
+    .single();
 
-  if (error) {
+  if (error || !creada) {
     return { error: "No pudimos guardar la publicación. Inténtalo de nuevo." };
+  }
+
+  if (parsed.valores.type === "promotion") {
+    const errores = await syncPromotion(supabase, creada.id, formData);
+    if (errores) return { fieldErrors: errores };
   }
 
   revalidatePath("/mi-negocio", "layout");
@@ -157,6 +167,14 @@ export async function updatePostAction(
     return { fieldErrors: { image: [imagen.error] } };
   }
 
+  const esPromocion = parsed.valores.type === "promotion";
+
+  // Si deja de ser promoción hay que soltar la fila satélite ANTES: la clave
+  // ajena compuesta bloquea el cambio de tipo mientras exista.
+  if (!esPromocion) {
+    await removePromotion(supabase, postId);
+  }
+
   const { error } = await supabase
     .from("posts")
     .update({
@@ -168,6 +186,12 @@ export async function updatePostAction(
 
   if (error) {
     return { error: "No pudimos guardar los cambios. Inténtalo de nuevo." };
+  }
+
+  // Y si lo es, después: la fila necesita que el post ya sea de tipo promoción.
+  if (esPromocion) {
+    const errores = await syncPromotion(supabase, postId, formData);
+    if (errores) return { fieldErrors: errores };
   }
 
   revalidatePath("/mi-negocio", "layout");
@@ -236,4 +260,59 @@ async function maybeUploadImage(
   } = supabase.storage.from(BUCKET).getPublicUrl(path);
 
   return { url: publicUrl };
+}
+
+/**
+ * Deja la promoción del post exactamente como dice el formulario.
+ *
+ * Devuelve errores por campo, o null si fue bien.
+ *
+ * El orden importa y no es intercambiable: la clave ajena compuesta impide
+ * cambiar el tipo de una publicación mientras tenga fila en `promotions`. Por
+ * eso, cuando deja de ser promoción, primero se borra la fila y después se
+ * actualiza el post; y cuando pasa a serlo, al revés.
+ */
+async function syncPromotion(
+  supabase: Supabase,
+  postId: string,
+  formData: FormData,
+): Promise<Record<string, string[]> | null> {
+  const parsed = promotionSchema.safeParse({
+    discountType: readField(formData, "discountType") || "other",
+    discountValue: readField(formData, "discountValue"),
+    promoPrice: readField(formData, "promoPrice"),
+    conditions: readField(formData, "conditions") || undefined,
+    code: readField(formData, "code"),
+    stock: readField(formData, "stock"),
+  });
+
+  if (!parsed.success) {
+    return z.flattenError(parsed.error).fieldErrors as Record<string, string[]>;
+  }
+
+  const fila = {
+    post_id: postId,
+    discount_type: parsed.data.discountType,
+    discount_value: parsed.data.discountValue ?? null,
+    promo_price: parsed.data.promoPrice ?? null,
+    conditions: parsed.data.conditions ?? null,
+    code: parsed.data.code ? parsed.data.code : null,
+    stock: parsed.data.stock ?? null,
+  };
+
+  const { error } = await supabase
+    .from("promotions")
+    .upsert(fila, { onConflict: "post_id" });
+
+  return error
+    ? { discountType: ["No pudimos guardar los datos de la promoción."] }
+    : null;
+}
+
+/** Quita la fila de promoción, si la hay. Necesario antes de cambiar de tipo. */
+async function removePromotion(
+  supabase: Supabase,
+  postId: string,
+): Promise<void> {
+  await supabase.from("promotions").delete().eq("post_id", postId);
 }

@@ -7,10 +7,13 @@ import { Badge } from "@/components/ui/badge";
 import { VerifiedBadge } from "@/features/businesses/components/business-status-badge";
 import type { BusinessRef } from "@/features/businesses/types";
 import { formatPrice } from "@/features/products/utils";
-import { formatDateTime } from "@/lib/datetime";
+import { PromotionDetails } from "@/features/promotions/components/promotion-details";
+import type { Promotion } from "@/features/promotions/types";
+import { discountBadge } from "@/features/promotions/utils";
+import { cityDayRange, formatDateTime, formatTime } from "@/lib/datetime";
 
 import type { PostWithProduct } from "../types";
-import { POST_TYPE_LABEL } from "../utils";
+import { POST_TYPE_LABEL, endsToday } from "../utils";
 
 /**
  * Publicación.
@@ -22,9 +25,14 @@ export function PostCard({
   post,
   business,
 }: {
-  post: PostWithProduct;
+  post: PostWithProduct & { promotion?: Promotion | null };
   business?: BusinessRef | null;
 }) {
+  const promotion = post.promotion ?? null;
+  const oferta = promotion ? discountBadge(promotion) : null;
+  // El día se calcula en hora de la ciudad, no en la del servidor.
+  const acabaHoy = endsToday(post, cityDayRange().end);
+
   return (
     <article className="overflow-hidden rounded-xl border border-border/60">
       {business && (
@@ -68,6 +76,15 @@ export function PostCard({
       <div className="grid gap-2 p-4">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary">{POST_TYPE_LABEL[post.type]}</Badge>
+
+          {oferta && <Badge>{oferta}</Badge>}
+
+          {acabaHoy && (
+            <Badge variant="destructive">
+              Termina hoy a las {formatTime(post.ends_at!)}
+            </Badge>
+          )}
+
           <span className="text-xs text-muted-foreground">
             {formatDateTime(post.starts_at)}
           </span>
@@ -107,7 +124,9 @@ export function PostCard({
           </div>
         )}
 
-        {post.ends_at && (
+        {promotion && <PromotionDetails promotion={promotion} />}
+
+        {post.ends_at && !acabaHoy && (
           <p className="text-xs text-muted-foreground">
             Disponible hasta el {formatDateTime(post.ends_at)}
           </p>

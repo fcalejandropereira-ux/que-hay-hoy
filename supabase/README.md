@@ -123,6 +123,29 @@ Las credenciales están dentro del archivo.
   visible, en vez de dos que puedan divergir.
 - Después de aplicar, revisar los advisors de seguridad y de rendimiento.
 
+### Un CHECK que evalúa a NULL **pasa**
+
+Es la trampa que más veces cuela datos incoherentes. `check (valor > 0)` con
+`valor` a null da NULL, y PostgreSQL lo acepta. Si una rama de un CHECK exige
+que haya un dato, hay que decirlo:
+
+```sql
+when 'percentage' then discount_value is not null and discount_value between 1 and 99
+```
+
+### Una tabla satélite se ata con una clave ajena compuesta
+
+Para que una tabla que cuelga de otra solo exista para cierto tipo de fila
+padre, no hace falta un trigger: basta una columna fijada por CHECK y una clave
+ajena sobre el par. Ver
+[ADR 0017](../docs/decisions/0017-promociones-tabla-satelite.md).
+
+El precio es que PostgREST ve **dos** relaciones entre las dos tablas y
+responde `PGRST201` al embeber. Hay que nombrar la relación en el `select`:
+`promotion:promotions!promotions_post_id_fkey(...)`. El nombre de la
+restricción pasa a ser parte del contrato: si se renombra, hay que cambiar las
+consultas.
+
 ### La columna generada se evalúa con los privilegios de quien escribe
 
 Si una columna generada llama a una función, **quien inserta la fila necesita
@@ -146,6 +169,11 @@ Deliberados. Cualquier otro aviso hay que tratarlo como un problema real:
   denegar todo acceso desde el cliente.
 - `platform_admins.granted_by` no tiene índice: la tabla tendrá unas pocas
   filas y un índice ahí no aporta nada.
+- `promotions_post_id_post_type_fkey` aparece como clave ajena sin índice. No
+  lo es en la práctica: `post_id` es la clave primaria y su índice único
+  resuelve la búsqueda, con `post_type` como filtro sobre la única fila que
+  puede coincidir. Comprobado con `EXPLAIN`; un índice `(post_id, post_type)`
+  sería duplicar el que ya hay.
 - Índices "sin usar": existen para cuando haya volumen real. Con un puñado de
   filas de prueba, PostgreSQL recorre la tabla entera porque es más rápido.
   Comprobado con `set enable_seqscan = off` que el índice GIN de búsqueda y el

@@ -96,10 +96,10 @@ No se mezclan en una misma tabla. Ver
 
 ## Contenido
 
-| Tabla        | Para qué                                                            |
-| ------------ | ------------------------------------------------------------------- |
-| `posts` ✓    | Tabla central de publicaciones, con un campo de tipo — implementada |
-| `promotions` | Datos propios de una promoción (descuento, condiciones, cupo)       |
+| Tabla          | Para qué                                                                     |
+| -------------- | ---------------------------------------------------------------------------- |
+| `posts` ✓      | Tabla central de publicaciones, con un campo de tipo — implementada          |
+| `promotions` ✓ | Datos propios de una promoción (descuento, condiciones, cupo) — implementada |
 
 Tipos de publicación: `promotion`, `product`, `announcement`, `event`.
 
@@ -108,8 +108,19 @@ guardados, los reportes y la analítica apuntan todos a `posts`, y añadir un
 tipo nuevo no obliga a tocar esas consultas.
 
 **La temporalidad es parte del diseño, no un añadido**: toda publicación tiene
-`starts_at`, `ends_at` y estado. El concepto SOLO HOY de la Fase 5 es una
-consulta sobre esos campos, no una tabla nueva.
+`starts_at`, `ends_at` y estado. El concepto SOLO HOY de la Fase 5 acabó
+siendo, tal como se anticipó, una consulta sobre esos campos y no una tabla
+nueva. Ver [`decisions/0018-solo-hoy.md`](decisions/0018-solo-hoy.md).
+
+`promotions` es la primera tabla satélite. Cuelga de `posts` con `post_id`
+como clave primaria y una **clave ajena compuesta** `(post_id, post_type)` que
+garantiza que solo exista para publicaciones de tipo promoción y que a esas no
+se les pueda cambiar el tipo mientras la tengan. Ver
+[`decisions/0017-promociones-tabla-satelite.md`](decisions/0017-promociones-tabla-satelite.md).
+
+Los cuatro tipos están activos desde la Fase 5. Los **eventos no tienen tabla
+satélite**: ya tienen fecha, título, texto e imagen, y su sitio es la dirección
+del negocio.
 
 ---
 

@@ -24,6 +24,9 @@ export async function SiteHeader() {
           </Link>
 
           <nav className="flex items-center gap-4 text-sm text-muted-foreground">
+            <Link href="/hoy" className="font-medium hover:text-foreground">
+              Hoy
+            </Link>
             <Link href="/negocios" className="hover:text-foreground">
               Negocios
             </Link>

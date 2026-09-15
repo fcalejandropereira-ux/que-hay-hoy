@@ -8,13 +8,17 @@ export const POST_TYPE_LABEL: Record<PostType, string> = {
 };
 
 /**
- * Tipos que el negocio puede crear hoy.
+ * Tipos que el negocio puede crear.
  *
- * `promotion` y `event` existen en el enum desde el principio porque añadir un
- * valor a un enum es trivial, pero su interfaz y su tabla satélite llegan en
- * la Fase 5 junto con el contenido temporal.
+ * Los cuatro, desde la Fase 5. El orden es el del menú: primero lo que más se
+ * publica.
  */
-export const POST_TYPES_DISPONIBLES: PostType[] = ["announcement", "product"];
+export const POST_TYPES_DISPONIBLES: PostType[] = [
+  "promotion",
+  "announcement",
+  "product",
+  "event",
+];
 
 export const POST_STATUS_LABEL: Record<PostStatus, string> = {
   draft: "Borrador",
@@ -60,4 +64,25 @@ export function limitPerBusiness<T extends { business_id: string }>(
     cuenta.set(post.business_id, vistas + 1);
     return true;
   });
+}
+
+/**
+ * ¿Esta publicación termina hoy?
+ *
+ * Es la pregunta que da sentido a SOLO HOY. Una publicación sin caducidad
+ * nunca termina hoy, por muy vigente que esté: lo que crea urgencia es que se
+ * acabe, no que exista.
+ *
+ * El rango del día lo calcula `cityDayRange` en hora de la ciudad, no en la
+ * del servidor.
+ */
+export function endsToday(
+  post: Pick<Post, "ends_at">,
+  dayEnd: string,
+  now = new Date(),
+): boolean {
+  if (!post.ends_at) return false;
+
+  const ends = new Date(post.ends_at);
+  return ends > now && ends <= new Date(dayEnd);
 }
