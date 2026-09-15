@@ -128,6 +128,9 @@ export async function createPostAction(
 
   revalidatePath("/mi-negocio", "layout");
   revalidatePath("/negocios", "layout");
+  // Lo que se publica aparece en el Home y en su categoría.
+  revalidatePath("/", "page");
+  revalidatePath("/categorias", "layout");
   redirect(`/mi-negocio/${businessId}/publicaciones`);
 }
 
@@ -169,6 +172,9 @@ export async function updatePostAction(
 
   revalidatePath("/mi-negocio", "layout");
   revalidatePath("/negocios", "layout");
+  // Lo que se publica aparece en el Home y en su categoría.
+  revalidatePath("/", "page");
+  revalidatePath("/categorias", "layout");
 
   return { success: "Publicación actualizada." };
 }
@@ -189,6 +195,9 @@ export async function deletePostAction(formData: FormData): Promise<void> {
 
   revalidatePath("/mi-negocio", "layout");
   revalidatePath("/negocios", "layout");
+  // Lo que se publica aparece en el Home y en su categoría.
+  revalidatePath("/", "page");
+  revalidatePath("/categorias", "layout");
   redirect(`/mi-negocio/${businessId}/publicaciones`);
 }
 

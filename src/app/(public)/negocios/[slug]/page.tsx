@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { MapPinIcon, StoreIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { recordEvent } from "@/features/analytics";
 import { Separator } from "@/components/ui/separator";
 import {
   BusinessContact,
@@ -50,6 +51,13 @@ export default async function NegocioPage(
     getBusinessProducts(business.id),
   ]);
   const enRevision = business.status !== "approved";
+
+  // La visita se registra solo cuando el perfil es público: contabilizar la
+  // vista previa que ve su propio equipo falsearía la audiencia desde el
+  // primer día.
+  if (!enRevision) {
+    await recordEvent({ type: "business_view", businessId: business.id });
+  }
 
   return (
     <div className="mx-auto w-full max-w-3xl px-6 pb-16">

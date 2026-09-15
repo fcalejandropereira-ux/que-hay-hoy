@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { emptyFormState, type FormState } from "@/lib/forms";
 
-import type { Product } from "../types";
+import type { Product, ProductCategory } from "../types";
+import { MAX_PRODUCT_CATEGORIES } from "../schemas";
 
 type ProductAction = (
   state: FormState,
@@ -19,15 +20,21 @@ type ProductAction = (
 export function ProductForm({
   action,
   businessId,
+  categories,
   product,
   submitLabel,
 }: {
   action: ProductAction;
   businessId: string;
-  product?: Product;
+  /** Catálogo completo de categorías, que llega resuelto desde el servidor. */
+  categories: ProductCategory[];
+  product?: Product & { categories?: ProductCategory[] | null };
   submitLabel: string;
 }) {
   const [state, formAction] = useActionState(action, emptyFormState);
+  const seleccionadas = new Set(
+    (product?.categories ?? []).map((category) => category.id),
+  );
 
   return (
     <form action={formAction} className="grid gap-5">
@@ -129,6 +136,38 @@ export function ProductForm({
           </p>
         )}
       </div>
+
+      <fieldset className="grid gap-2">
+        <legend className="text-sm font-medium">Categorías</legend>
+        <p className="text-sm text-muted-foreground">
+          Dónde debe encontrarse este producto. Hasta {MAX_PRODUCT_CATEGORIES},
+          y pueden ser distintas de la categoría de tu negocio: una tienda de
+          barrio que vende pan aparece en panaderías.
+        </p>
+
+        <div className="mt-1 grid gap-2 sm:grid-cols-2">
+          {categories.map((category) => (
+            <label
+              key={category.id}
+              className="flex items-center gap-2 text-sm"
+            >
+              <input
+                type="checkbox"
+                name="categoryIds"
+                value={category.id}
+                defaultChecked={seleccionadas.has(category.id)}
+                className="size-4 accent-primary"
+              />
+              {category.name}
+            </label>
+          ))}
+        </div>
+
+        <FieldError
+          id="categoryIds-error"
+          errors={state.fieldErrors?.categoryIds}
+        />
+      </fieldset>
 
       <div className="grid gap-3">
         <label className="flex items-center gap-2 text-sm">

@@ -10,6 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { requireMyBusiness } from "@/features/businesses";
+import { getCategories } from "@/features/categories";
 import {
   ProductForm,
   deleteProductAction,
@@ -26,7 +27,10 @@ export default async function EditarProductoPage(
 ) {
   const { id, productId } = await props.params;
   const { business } = await requireMyBusiness(id);
-  const product = await requireProduct(business.id, productId);
+  const [product, categories] = await Promise.all([
+    requireProduct(business.id, productId),
+    getCategories(),
+  ]);
 
   return (
     <div className="mx-auto grid w-full max-w-xl gap-6 px-6 py-12">
@@ -45,6 +49,7 @@ export default async function EditarProductoPage(
           <ProductForm
             action={updateProductAction}
             businessId={business.id}
+            categories={categories}
             product={product}
             submitLabel="Guardar cambios"
           />

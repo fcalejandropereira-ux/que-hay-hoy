@@ -73,11 +73,15 @@ autorización sobre un negocio. Ver
 
 ## Catálogo
 
-| Tabla                | Para qué                                                                        |
-| -------------------- | ------------------------------------------------------------------------------- |
-| `categories` ✓       | Árbol de categorías — implementada, poblada en un solo nivel                    |
-| `products`           | Producto de un negocio: nombre, precio, precio anterior, imagen, disponibilidad |
-| `product_categories` | Relación N:M entre productos y categorías                                       |
+| Tabla                  | Para qué                                                                                       |
+| ---------------------- | ---------------------------------------------------------------------------------------------- |
+| `categories` ✓         | Árbol de categorías — implementada, poblada en un solo nivel                                   |
+| `products` ✓           | Producto de un negocio: nombre, precio, precio anterior, imagen, disponibilidad — implementada |
+| `product_categories` ✓ | Relación N:M entre productos y categorías — implementada                                       |
+
+Un producto puede estar hasta en **tres** categorías, y no tienen por qué
+coincidir con la de su negocio: una tienda de barrio que vende pan aparece en
+panaderías. El tope lo impone un trigger, no solo el formulario.
 
 Un **producto** es una entidad permanente del catálogo. Una **promoción** es
 contenido temporal que puede referirse a un producto. Son cosas distintas:
@@ -92,10 +96,10 @@ No se mezclan en una misma tabla. Ver
 
 ## Contenido
 
-| Tabla        | Para qué                                                      |
-| ------------ | ------------------------------------------------------------- |
-| `posts`      | Tabla central de publicaciones, con un campo de tipo          |
-| `promotions` | Datos propios de una promoción (descuento, condiciones, cupo) |
+| Tabla        | Para qué                                                            |
+| ------------ | ------------------------------------------------------------------- |
+| `posts` ✓    | Tabla central de publicaciones, con un campo de tipo — implementada |
+| `promotions` | Datos propios de una promoción (descuento, condiciones, cupo)       |
 
 Tipos de publicación: `promotion`, `product`, `announcement`, `event`.
 
@@ -125,18 +129,29 @@ reales permiten que PostgreSQL garantice la integridad y simplifican RLS.
 
 ## Analytics
 
-| Tabla              | Para qué                                        |
-| ------------------ | ----------------------------------------------- |
-| `analytics_events` | Un único flujo de eventos de toda la aplicación |
-
-Eventos previstos: `business_view`, `product_view`, `promotion_view`,
-`post_view`, `follow_business`, `favorite_product`, `favorite_promotion`,
-`share_post`, `whatsapp_click`, `phone_click`, `directions_click`, `search`,
-`category_view`.
+| Tabla                | Para qué                                                       |
+| -------------------- | -------------------------------------------------------------- |
+| `analytics_events` ✓ | Un único flujo de eventos de toda la aplicación — implementada |
 
 Un solo flujo alimenta tres cosas a la vez: el dashboard del negocio, la
 métrica de intención comercial y, más adelante, las recomendaciones. Ver
 [`decisions/0006-analytics-eventos-centralizados.md`](decisions/0006-analytics-eventos-centralizados.md).
+
+**Se registran hoy** (Fase 4): `search`, `business_view`, `category_view`.
+
+El enum tiene exactamente esos tres y crece a medida que se instrumenten
+pantallas. Un tipo de evento que existe pero que nadie escribe se convierte en
+un cero engañoso en el panel de un negocio.
+
+Previstos para fases siguientes: `product_view`, `post_view`,
+`promotion_view`, `follow_business`, `favorite_product`, `share_post`,
+`whatsapp_click`, `phone_click`, `directions_click`.
+
+**Privacidad, que es lo que manda aquí**: la tabla no tiene política de SELECT.
+Ninguna. Ni el público, ni un negocio sobre sus propios eventos, ni un usuario
+sobre los suyos. La audiencia solo se expondrá agregada, cuando la Fase 6
+escriba las consultas que la agregan. `user_id` lo pone un trigger con
+`auth.uid()`: el cliente no puede fijarlo.
 
 La tabla crecerá rápido: se diseñará pensando en particionado por fecha y en
 vistas materializadas para las métricas agregadas.

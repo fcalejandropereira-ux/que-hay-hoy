@@ -20,3 +20,17 @@ export type BusinessWithCategory = Business & {
 export type MyBusiness = BusinessWithCategory & {
   role: BusinessRole;
 };
+
+/**
+ * Lo mínimo del negocio para firmar un resultado que no está en su perfil:
+ * un producto encontrado en el buscador, una publicación en el Home.
+ */
+export type BusinessRef = Pick<
+  Business,
+  "id" | "slug" | "name" | "logo_url" | "is_verified"
+>;
+
+/** Negocio con la distancia al punto desde el que se buscó, en metros. */
+export type NearbyBusiness = BusinessWithCategory & {
+  distanceM: number | null;
+};

@@ -56,8 +56,19 @@ salte con un mensaje claro en vez de como un fallo confuso del bundler.
 | `businesses` | 2    | Implementado |
 | `products`   | 3    | Implementado |
 | `posts`      | 3    | Implementado |
-| `discovery`  | 4    | Pendiente    |
-| `favorites`  | 4    | Pendiente    |
+| `discovery`  | 4    | Implementado |
+| `analytics`  | 4    | Implementado |
+| `favorites`  | 5    | Pendiente    |
 | `promotions` | 5    | Pendiente    |
-| `analytics`  | 6    | Pendiente    |
 | `admin`      | 7    | Pendiente    |
+
+### Dos módulos que no siguen la forma habitual
+
+`discovery` **no tiene `queries.ts`**, y es deliberado: buscar negocios es
+asunto del módulo `businesses`, y buscar productos del de `products`. Lo que
+vive aquí son las piezas que el descubrimiento comparte entre pantallas y que
+no pertenecen a ningún dominio: el buscador y el botón de cercanía.
+
+`analytics` **no tiene `queries.ts` tampoco**, porque en esta fase nadie lee.
+La tabla no tiene política de SELECT a propósito. La lectura, siempre agregada,
+llega en la Fase 6.

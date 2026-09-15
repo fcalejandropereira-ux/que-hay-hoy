@@ -5,6 +5,16 @@ export {
 } from "./actions";
 export { ProductCard } from "./components/product-card";
 export { ProductForm } from "./components/product-form";
-export { getBusinessProducts, requireProduct } from "./queries";
-export type { Product } from "./types";
+export {
+  getBusinessProducts,
+  getProductsByCategory,
+  requireProduct,
+  searchProducts,
+} from "./queries";
+export type {
+  Product,
+  ProductCategory,
+  ProductWithBusiness,
+  ProductWithCategories,
+} from "./types";
 export { discountPercent, formatPrice } from "./utils";

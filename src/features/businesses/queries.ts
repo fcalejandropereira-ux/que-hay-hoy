@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { requireUser } from "@/features/auth/session";
+import { distanceMeters, type Coordinates } from "@/lib/geo";
 import { createClient } from "@/lib/supabase/server";
 
 import type {
@@ -11,6 +12,7 @@ import type {
   BusinessRole,
   BusinessWithCategory,
   MyBusiness,
+  NearbyBusiness,
 } from "./types";
 
 /**
@@ -129,4 +131,80 @@ export async function requireMyBusiness(businessId: string): Promise<{
   const { role, ...business } = found;
 
   return { business, role };
+}
+
+/**
+ * Busca negocios publicados por nombre, descripción o dirección.
+ *
+ * La consulta la resuelve `search_businesses()` en la base de datos: allí
+ * están el vector, el índice y los pesos que deciden el orden. Es una función
+ * SECURITY INVOKER, así que RLS sigue aplicándose igual que en cualquier otra
+ * lectura. Ver ADR 0015.
+ */
+export async function searchBusinesses(
+  query: string,
+  limit = 20,
+): Promise<BusinessWithCategory[]> {
+  const supabase = await createClient();
+
+  const { data } = await supabase
+    .rpc("search_businesses", { p_query: query, p_limit: limit })
+    .select(BUSINESS_SELECT);
+
+  return (data ?? []) as unknown as BusinessWithCategory[];
+}
+
+/**
+ * Negocios cerca de un punto, del más cercano al más lejano.
+ *
+ * El orden lo decide PostGIS sobre el elipsoide y con el índice GiST. La
+ * distancia que se muestra se recalcula aquí solo para la etiqueta, porque una
+ * función que devuelve `setof businesses` no puede añadir una columna extra
+ * sin escribir a mano la lista completa de columnas, que se quedaría
+ * desfasada al primer campo nuevo.
+ */
+export async function getNearbyBusinesses(options: {
+  origin: Coordinates;
+  radiusM?: number;
+  limit?: number;
+}): Promise<NearbyBusiness[]> {
+  const supabase = await createClient();
+
+  const { data } = await supabase
+    .rpc("businesses_near", {
+      p_lat: options.origin.lat,
+      p_lng: options.origin.lng,
+      p_radius_m: options.radiusM ?? 3000,
+      p_limit: options.limit ?? 20,
+    })
+    .select(BUSINESS_SELECT);
+
+  const businesses = (data ?? []) as unknown as BusinessWithCategory[];
+
+  return businesses.map((business) => ({
+    ...business,
+    distanceM:
+      business.latitude !== null && business.longitude !== null
+        ? distanceMeters(options.origin, {
+            lat: business.latitude,
+            lng: business.longitude,
+          })
+        : null,
+  }));
+}
+
+/** Últimos negocios que se han publicado, para el Home. */
+export async function getRecentBusinesses(
+  limit = 6,
+): Promise<BusinessWithCategory[]> {
+  const supabase = await createClient();
+
+  const { data } = await supabase
+    .from("businesses")
+    .select(BUSINESS_SELECT)
+    .eq("status", "approved")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  return (data ?? []) as unknown as BusinessWithCategory[];
 }

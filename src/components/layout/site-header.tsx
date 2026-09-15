@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { SearchIcon } from "lucide-react";
+
 import { UserMenu } from "@/components/layout/user-menu";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
@@ -16,16 +18,26 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">
       <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-6">
-        <div className="flex items-center gap-6">
-          <Link href="/" className="font-semibold tracking-tight">
+        <div className="flex min-w-0 items-center gap-4 sm:gap-6">
+          <Link href="/" className="truncate font-semibold tracking-tight">
             {siteConfig.name}
           </Link>
-          <Link
-            href="/negocios"
-            className="text-sm text-muted-foreground hover:text-foreground"
-          >
-            Negocios
-          </Link>
+
+          <nav className="flex items-center gap-4 text-sm text-muted-foreground">
+            <Link href="/negocios" className="hover:text-foreground">
+              Negocios
+            </Link>
+            <Link href="/categorias" className="hover:text-foreground">
+              Categorías
+            </Link>
+            <Link
+              href="/buscar"
+              className="hover:text-foreground"
+              aria-label="Buscar"
+            >
+              <SearchIcon className="size-4" aria-hidden />
+            </Link>
+          </nav>
         </div>
 
         {profile ? (

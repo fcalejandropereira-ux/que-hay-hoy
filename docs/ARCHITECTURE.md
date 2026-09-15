@@ -51,6 +51,7 @@ añadirá en su fase correspondiente:
 | Grupo        | URL ejemplo              | Audiencia                     | Fase |
 | ------------ | ------------------------ | ----------------------------- | ---- |
 | `(public)`   | `/`, `/negocios/[slug]`  | Cualquier visitante           | 0 ✓  |
+| `(public)`   | `/buscar`, `/categorias` | Cualquier visitante           | 4 ✓  |
 | `(auth)`     | `/login`, `/registro`    | Sin sesión                    | 1 ✓  |
 | `(app)`      | `/perfil`, `/onboarding` | Consumidor autenticado        | 1 ✓  |
 | `(business)` | `/mi-negocio/[id]`       | Miembros de un negocio        | 2 ✓  |
@@ -80,9 +81,9 @@ Motivo: una fase = uno o dos módulos nuevos. Se puede leer, revisar o
 reescribir un módulo completo sin recorrer toda la aplicación. Ver
 [`decisions/0007-estructura-por-features.md`](decisions/0007-estructura-por-features.md).
 
-Módulos existentes: `auth`, `profiles`, `categories`, `businesses`. Previstos:
-`products`, `posts`, `promotions`, `discovery`, `favorites`, `analytics`,
-`admin`.
+Módulos existentes: `auth`, `profiles`, `categories`, `businesses`,
+`products`, `posts`, `discovery`, `analytics`. Previstos: `promotions`,
+`favorites`, `admin`.
 
 **El `index.ts` es la API del módulo para el servidor.** Un componente de
 cliente no puede importarlo, porque reexporta consultas y helpers de sesión que
@@ -150,19 +151,53 @@ sitio: el servidor. Ver [ADR 0010](decisions/0010-validacion-con-zod.md).
 
 ## 9. Renderizado y caché
 
-Desde que la cabecera muestra el estado de sesión, todas las rutas se
-renderizan bajo demanda. Es lo correcto ahora: casi todo el contenido depende
-del usuario.
+Todas las rutas se renderizan bajo demanda. Hay dos razones, y ninguna es
+provisional:
 
-Cuando el contenido público crezca (Fase 4), habrá que decidir qué partes se
-cachean y separar la cabecera del contenido cacheable. Es una decisión de
-rendimiento que todavía no tenemos datos para tomar.
+- La cabecera muestra el estado de sesión, así que depende del usuario.
+- Desde la Fase 4, el contenido público depende de **cuándo** se pide: el Home
+  enseña lo que está vigente en este momento, y una publicación caduca a una
+  hora concreta. Una página cacheada enseñaría una oferta terminada.
+
+Cachear el contenido público exigiría separar la cabecera del cuerpo y elegir
+un tiempo de revalidación más corto que la promoción más corta. Es una decisión
+de rendimiento que sigue sin poder tomarse sin datos de tráfico reales, y el
+sitio para tomarla es la Fase 8, con el lanzamiento.
+
+## 10. Búsqueda y cercanía
+
+Las dos viven en la base de datos, no en la aplicación:
+
+- **Búsqueda**: columnas `search_vector` generadas, índice GIN y las funciones
+  `search_businesses()` / `search_products()`. Ver
+  [ADR 0015](decisions/0015-busqueda-texto-completo.md).
+- **Cercanía**: `businesses_near()` con `ST_DWithin` sobre el índice GiST. Ver
+  [ADR 0016](decisions/0016-ubicacion-del-visitante.md).
+
+Las tres son **SECURITY INVOKER**: se ejecutan con los permisos de quien llama,
+así que RLS sigue aplicándose. Es la razón de que ninguna repita las reglas de
+visibilidad.
+
+## 11. Analítica
+
+Un solo flujo de eventos (`analytics_events`), escrito desde
+`recordEvent()` dentro de `after()`: la escritura ocurre cuando la respuesta ya
+se envió, y cualquier fallo se traga. Perder una métrica es un problema menor;
+perder una pantalla no lo es.
+
+La tabla no tiene política de lectura. La explotación, siempre agregada, es de
+la Fase 6.
 
 ---
 
-## 10. Qué NO hay todavía (y es intencional)
+## 12. Qué NO hay todavía (y es intencional)
 
 No hay librería de estado global, ni ORM, ni capa de caché propia, ni sistema
-de tests, ni i18n. Cada una se añadirá cuando una fase concreta la necesite y
-se documentará su porqué como ADR. La regla es: **no introducir tecnología sin
-un problema presente que la justifique.**
+de tests, ni i18n, ni **librería de mapas**. Cada una se añadirá cuando una
+fase concreta la necesite y se documentará su porqué como ADR. La regla es:
+**no introducir tecnología sin un problema presente que la justifique.**
+
+La de mapas es la que está más cerca de hacer falta: mientras las coordenadas
+de un negocio se escriban a mano, casi ninguno las tendrá y el listado por
+cercanía enseñará muy poco. Ver
+[ADR 0016](decisions/0016-ubicacion-del-visitante.md).

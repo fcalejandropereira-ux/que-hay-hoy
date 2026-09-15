@@ -21,6 +21,9 @@ function priceField(nombre: string) {
   );
 }
 
+/** Cuántas categorías admite un producto. El mismo número lo impone un trigger. */
+export const MAX_PRODUCT_CATEGORIES = 3;
+
 export const productSchema = z
   .object({
     name: z
@@ -39,6 +42,14 @@ export const productSchema = z
     previousPrice: priceField("El precio anterior"),
     isAvailable: z.boolean(),
     isFeatured: z.boolean(),
+    // El tope no es cosmético: sin él, marcar las 18 categorías sería la forma
+    // más barata de aparecer en todas partes. La base de datos lo impone
+    // también, porque un límite que solo vive en el formulario no es un límite.
+    categoryIds: z
+      .array(z.uuid({ message: "Categoría no válida." }))
+      .max(MAX_PRODUCT_CATEGORIES, {
+        message: `Elige como máximo ${MAX_PRODUCT_CATEGORIES} categorías.`,
+      }),
   })
   .refine(
     (data) =>

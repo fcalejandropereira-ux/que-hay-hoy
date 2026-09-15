@@ -1,11 +1,3 @@
-/**
- * Tipos generados automáticamente desde el esquema de Supabase.
- *
- * NO editar a mano. Regenerar con:
- *   npm run db:types
- *
- * Última generación: Fase 3 (products, posts).
- */
 export type Json =
   | string
   | number
@@ -22,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      analytics_events: {
+        Row: {
+          business_id: string | null
+          category_id: string | null
+          id: number
+          occurred_at: string
+          query: string | null
+          type: Database["public"]["Enums"]["analytics_event_type"]
+          user_id: string | null
+        }
+        Insert: {
+          business_id?: string | null
+          category_id?: string | null
+          id?: never
+          occurred_at?: string
+          query?: string | null
+          type: Database["public"]["Enums"]["analytics_event_type"]
+          user_id?: string | null
+        }
+        Update: {
+          business_id?: string | null
+          category_id?: string | null
+          id?: never
+          occurred_at?: string
+          query?: string | null
+          type?: Database["public"]["Enums"]["analytics_event_type"]
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "analytics_events_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "analytics_events_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       business_hours: {
         Row: {
           business_id: string
@@ -104,6 +141,7 @@ export type Database = {
           longitude: number | null
           name: string
           phone: string | null
+          search_vector: unknown
           slug: string
           status: Database["public"]["Enums"]["business_status"]
           status_note: string | null
@@ -128,6 +166,7 @@ export type Database = {
           longitude?: number | null
           name: string
           phone?: string | null
+          search_vector?: unknown
           slug?: string
           status?: Database["public"]["Enums"]["business_status"]
           status_note?: string | null
@@ -152,6 +191,7 @@ export type Database = {
           longitude?: number | null
           name?: string
           phone?: string | null
+          search_vector?: unknown
           slug?: string
           status?: Database["public"]["Enums"]["business_status"]
           status_note?: string | null
@@ -297,6 +337,39 @@ export type Database = {
           },
         ]
       }
+      product_categories: {
+        Row: {
+          category_id: string
+          created_at: string
+          product_id: string
+        }
+        Insert: {
+          category_id: string
+          created_at?: string
+          product_id: string
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          product_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_categories_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_categories_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       products: {
         Row: {
           business_id: string
@@ -309,6 +382,7 @@ export type Database = {
           name: string
           previous_price: number | null
           price: number | null
+          search_vector: unknown
           updated_at: string
         }
         Insert: {
@@ -322,6 +396,7 @@ export type Database = {
           name: string
           previous_price?: number | null
           price?: number | null
+          search_vector?: unknown
           updated_at?: string
         }
         Update: {
@@ -335,6 +410,7 @@ export type Database = {
           name?: string
           previous_price?: number | null
           price?: number | null
+          search_vector?: unknown
           updated_at?: string
         }
         Relationships: [
@@ -382,9 +458,106 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      businesses_near: {
+        Args: {
+          p_lat: number
+          p_limit?: number
+          p_lng: number
+          p_radius_m?: number
+        }
+        Returns: {
+          address: string
+          category_id: string
+          cover_url: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          facebook: string | null
+          id: string
+          instagram: string | null
+          is_verified: boolean
+          latitude: number | null
+          location: unknown
+          logo_url: string | null
+          longitude: number | null
+          name: string
+          phone: string | null
+          search_vector: unknown
+          slug: string
+          status: Database["public"]["Enums"]["business_status"]
+          status_note: string | null
+          updated_at: string
+          website: string | null
+          whatsapp: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "businesses"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       generate_business_slug: { Args: { p_name: string }; Returns: string }
+      search_businesses: {
+        Args: { p_limit?: number; p_query: string }
+        Returns: {
+          address: string
+          category_id: string
+          cover_url: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          facebook: string | null
+          id: string
+          instagram: string | null
+          is_verified: boolean
+          latitude: number | null
+          location: unknown
+          logo_url: string | null
+          longitude: number | null
+          name: string
+          phone: string | null
+          search_vector: unknown
+          slug: string
+          status: Database["public"]["Enums"]["business_status"]
+          status_note: string | null
+          updated_at: string
+          website: string | null
+          whatsapp: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "businesses"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      search_products: {
+        Args: { p_limit?: number; p_query: string }
+        Returns: {
+          business_id: string
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          is_available: boolean
+          is_featured: boolean
+          name: string
+          previous_price: number | null
+          price: number | null
+          search_vector: unknown
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "products"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
     }
     Enums: {
+      analytics_event_type: "search" | "business_view" | "category_view"
       business_role: "owner" | "manager" | "editor"
       business_status: "pending" | "approved" | "rejected" | "suspended"
       post_status: "draft" | "published" | "archived"
@@ -516,6 +689,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      analytics_event_type: ["search", "business_view", "category_view"],
       business_role: ["owner", "manager", "editor"],
       business_status: ["pending", "approved", "rejected", "suspended"],
       post_status: ["draft", "published", "archived"],

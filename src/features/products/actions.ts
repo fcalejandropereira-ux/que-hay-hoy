@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
-import { readField, type FormState } from "@/lib/forms";
+import { readField, readFields, type FormState } from "@/lib/forms";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
@@ -55,6 +55,7 @@ function parseProduct(formData: FormData) {
     previousPrice: readField(formData, "previousPrice"),
     isAvailable: readField(formData, "isAvailable") === "on",
     isFeatured: readField(formData, "isFeatured") === "on",
+    categoryIds: readFields(formData, "categoryIds"),
   });
 }
 
@@ -80,23 +81,40 @@ export async function createProductAction(
     return { fieldErrors: { image: [imagen.error] } };
   }
 
-  const { error } = await supabase.from("products").insert({
-    business_id: businessId,
-    name: parsed.data.name,
-    description: parsed.data.description ?? null,
-    price: parsed.data.price ?? null,
-    previous_price: parsed.data.previousPrice ?? null,
-    is_available: parsed.data.isAvailable,
-    is_featured: parsed.data.isFeatured,
-    ...(imagen ? { image_url: imagen.url } : {}),
-  });
+  // Se pide el id de vuelta para poder clasificarlo. El RETURNING pasa por la
+  // política de lectura de products, que un miembro del negocio cumple.
+  const { data: creado, error } = await supabase
+    .from("products")
+    .insert({
+      business_id: businessId,
+      name: parsed.data.name,
+      description: parsed.data.description ?? null,
+      price: parsed.data.price ?? null,
+      previous_price: parsed.data.previousPrice ?? null,
+      is_available: parsed.data.isAvailable,
+      is_featured: parsed.data.isFeatured,
+      ...(imagen ? { image_url: imagen.url } : {}),
+    })
+    .select("id")
+    .single();
 
-  if (error) {
+  if (error || !creado) {
     return { error: "No pudimos guardar el producto. Inténtalo de nuevo." };
+  }
+
+  const categorias = await syncCategories(
+    supabase,
+    creado.id,
+    parsed.data.categoryIds,
+  );
+
+  if (categorias) {
+    return { fieldErrors: { categoryIds: [categorias] } };
   }
 
   revalidatePath("/mi-negocio", "layout");
   revalidatePath("/negocios", "layout");
+  revalidatePath("/categorias", "layout");
   redirect(`/mi-negocio/${businessId}/productos`);
 }
 
@@ -141,8 +159,19 @@ export async function updateProductAction(
     return { error: "No pudimos guardar los cambios. Inténtalo de nuevo." };
   }
 
+  const categorias = await syncCategories(
+    supabase,
+    productId,
+    parsed.data.categoryIds,
+  );
+
+  if (categorias) {
+    return { fieldErrors: { categoryIds: [categorias] } };
+  }
+
   revalidatePath("/mi-negocio", "layout");
   revalidatePath("/negocios", "layout");
+  revalidatePath("/categorias", "layout");
 
   return { success: "Producto actualizado." };
 }
@@ -172,7 +201,45 @@ export async function deleteProductAction(formData: FormData): Promise<void> {
 
   revalidatePath("/mi-negocio", "layout");
   revalidatePath("/negocios", "layout");
+  revalidatePath("/categorias", "layout");
   redirect(`/mi-negocio/${businessId}/productos`);
+}
+
+/**
+ * Deja las categorías del producto exactamente como dice el formulario.
+ *
+ * Se borra y se vuelve a insertar en vez de calcular la diferencia: la tabla
+ * no tiene nada más que las dos claves, son tres filas como mucho, y así no
+ * hay que mantener la lógica de qué sobra y qué falta. Devuelve un mensaje si
+ * algo falla, o null si fue bien.
+ *
+ * Las dos operaciones pasan por RLS: solo afectan a productos del negocio al
+ * que pertenece quien las ejecuta.
+ */
+async function syncCategories(
+  supabase: Supabase,
+  productId: string,
+  categoryIds: string[],
+): Promise<string | null> {
+  const { error: errorBorrado } = await supabase
+    .from("product_categories")
+    .delete()
+    .eq("product_id", productId);
+
+  if (errorBorrado) {
+    return "No pudimos actualizar las categorías del producto.";
+  }
+
+  if (categoryIds.length === 0) return null;
+
+  const { error } = await supabase.from("product_categories").insert(
+    categoryIds.map((categoryId) => ({
+      product_id: productId,
+      category_id: categoryId,
+    })),
+  );
+
+  return error ? "No pudimos guardar las categorías del producto." : null;
 }
 
 /** Sube la imagen del producto si el formulario trae una. */

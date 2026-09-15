@@ -18,13 +18,18 @@ export {
   getBusinessBySlug,
   getBusinessHours,
   getMyBusinesses,
+  getNearbyBusinesses,
+  getRecentBusinesses,
   requireMyBusiness,
+  searchBusinesses,
 } from "./queries";
 export type {
   Business,
   BusinessHour,
+  BusinessRef,
   BusinessRole,
   BusinessStatus,
   BusinessWithCategory,
   MyBusiness,
+  NearbyBusiness,
 } from "./types";

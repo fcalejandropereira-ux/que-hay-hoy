@@ -13,10 +13,13 @@ La pregunta que responde el producto:
 
 ## Estado actual
 
-**Fase 3 terminada — productos y publicaciones.** Un negocio ya puede
-registrarse, completar sus datos y horarios, publicar su catálogo y contar
-novedades, y todo eso se ve en su perfil público. Falta la experiencia de
-descubrimiento (Home, búsqueda, cercanía), que es la Fase 4.
+**Fase 4 terminada — descubrimiento.** Un negocio puede registrarse, completar
+sus datos y horarios, publicar su catálogo y contar novedades. Y ahora se le
+encuentra: hay un Home con lo que está vigente hoy en la ciudad, un buscador de
+negocios y productos, navegación por categorías y un listado por cercanía que
+usa PostGIS.
+
+Lo siguiente es la Fase 5: promociones y el contenido temporal de SOLO HOY.
 
 El roadmap completo está en [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
@@ -144,7 +147,7 @@ que-hay-hoy/
 │   └── decisions/             ADRs: decisiones técnicas y su porqué
 ├── src/
 │   ├── app/                   Rutas (App Router)
-│   │   ├── (public)/          Landing, directorio y perfiles de negocio
+│   │   ├── (public)/          Home, buscador, categorías, directorio y perfiles
 │   │   ├── (auth)/            Login, registro, recuperar contraseña
 │   │   ├── (app)/             Área autenticada: perfil, onboarding
 │   │   ├── (business)/        Panel del negocio: alta, datos, horarios
@@ -156,7 +159,8 @@ que-hay-hoy/
 │   │   └── ui/                Componentes de shadcn/ui
 │   ├── config/site.ts         Nombre, descripción y ciudad activa
 │   ├── features/              Dominio: auth, profiles, categories,
-│   │                          businesses, products, posts
+│   │                          businesses, products, posts, discovery,
+│   │                          analytics
 │   ├── lib/                   env, forms y clientes de Supabase
 │   ├── types/database.ts      Tipos generados desde el esquema (no editar)
 │   └── proxy.ts               Refresco de sesión en cada petición

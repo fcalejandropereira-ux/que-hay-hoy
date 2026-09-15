@@ -38,3 +38,26 @@ export const VIGENCIA_LABEL: Record<PostVigencia, string> = {
   caducada: "Caducada",
   borrador: "Borrador",
 };
+
+/**
+ * Limita cuántas publicaciones seguidas puede tener un mismo negocio en un
+ * feed, conservando el orden original.
+ *
+ * Sin esto, el Home es de quien más publica: un negocio que suba diez avisos
+ * hoy desplaza a todos los demás. No es un problema de permisos — publicar es
+ * su derecho — sino de para qué sirve la pantalla.
+ */
+export function limitPerBusiness<T extends { business_id: string }>(
+  posts: T[],
+  max = 2,
+): T[] {
+  const cuenta = new Map<string, number>();
+
+  return posts.filter((post) => {
+    const vistas = cuenta.get(post.business_id) ?? 0;
+    if (vistas >= max) return false;
+
+    cuenta.set(post.business_id, vistas + 1);
+    return true;
+  });
+}

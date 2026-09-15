@@ -17,20 +17,29 @@ latencia entre el servidor de la aplicación y la base de datos sea mínima.
 
 ## Estado del esquema
 
-| Objeto                      | Migración                    |
-| --------------------------- | ---------------------------- |
-| `public.profiles`           | `...120000_auth_y_perfiles`  |
-| `public.platform_admins`    | `...120000_auth_y_perfiles`  |
-| Bucket `avatars`            | `...120000_auth_y_perfiles`  |
-| Esquema `private`           | `...120200_esquema_privado`  |
-| `public.categories`         | `...130000_categorias`       |
-| `public.businesses`         | `...130100_negocios`         |
-| `public.business_members`   | `...130100_negocios`         |
-| `public.business_hours`     | `...130100_negocios`         |
-| Buckets de logos y portadas | `...130200_storage_negocios` |
+| Objeto                      | Migración                          | Fase |
+| --------------------------- | ---------------------------------- | ---- |
+| `public.profiles`           | `...120000_auth_y_perfiles`        | 1    |
+| `public.platform_admins`    | `...120000_auth_y_perfiles`        | 1    |
+| Bucket `avatars`            | `...120000_auth_y_perfiles`        | 1    |
+| Esquema `private`           | `...120200_esquema_privado`        | 1    |
+| `public.categories`         | `...130000_categorias`             | 2    |
+| `public.businesses`         | `...130100_negocios`               | 2    |
+| `public.business_members`   | `...130100_negocios`               | 2    |
+| `public.business_hours`     | `...130100_negocios`               | 2    |
+| Buckets de logos y portadas | `...130200_storage_negocios`       | 2    |
+| `public.products`           | `...140000_productos`              | 3    |
+| `public.posts`              | `...140100_publicaciones`          | 3    |
+| Buckets de imágenes         | `...140200_storage_contenido`      | 3    |
+| Búsqueda de texto completo  | `...150000_busqueda`               | 4    |
+| `public.product_categories` | `...150100_categorias_de_producto` | 4    |
+| `public.businesses_near()`  | `...150200_cercania`               | 4    |
+| `public.analytics_events`   | `...150300_eventos`                | 4    |
 
 Extensiones habilitadas: `postgis` 3.3.7 y `unaccent`, ambas en el esquema
-`extensions`.
+`extensions`. La búsqueda usa el texto completo que ya trae PostgreSQL: no hay
+`pg_trgm` ni PGroonga, ver
+[ADR 0015](../docs/decisions/0015-busqueda-texto-completo.md).
 
 ## Migraciones
 
@@ -91,8 +100,17 @@ Las credenciales están dentro del archivo.
   con RLS: hay que retirar el privilegio de esas columnas. Ver
   [ADR 0012](../docs/decisions/0012-privilegios-por-columna.md).
 - Las funciones llevan `set search_path = ''` y referencias cualificadas.
-- Las funciones auxiliares de RLS van en el esquema `private`, no en `public`:
-  `public` se publica como API REST.
+- Los ayudantes que solo deben ejecutarse dentro de la base de datos van en el
+  esquema `private`, no en `public`: `public` se publica como API REST. Desde
+  la Fase 4 eso incluye, además de los ayudantes de RLS, los de búsqueda.
+- Una función que expone la API se deja **SECURITY INVOKER**, que es el valor
+  por defecto: así las políticas RLS de las tablas que lee siguen aplicándose.
+  `SECURITY DEFINER` solo para ayudantes internos que la necesiten de verdad,
+  como los que consultan `business_members` desde una política sobre esa misma
+  tabla.
+- Los parámetros que llegan de fuera se acotan dentro de la función
+  (`limit least(greatest(coalesce(p_limit, 20), 1), 50)`): un límite sin tope
+  es una forma barata de pedir la tabla entera.
 - Las condiciones que no dependen de la fila se envuelven en un subselect
   (`(select private.is_platform_admin())`) para que se evalúen una vez por
   consulta y no una vez por fila.
@@ -104,6 +122,14 @@ Las credenciales están dentro del archivo.
   por las políticas de la tabla padre. Así hay una sola definición de qué es
   visible, en vez de dos que puedan divergir.
 - Después de aplicar, revisar los advisors de seguridad y de rendimiento.
+
+### La columna generada se evalúa con los privilegios de quien escribe
+
+Si una columna generada llama a una función, **quien inserta la fila necesita
+`execute` sobre esa función**, no el dueño de la tabla. Sin el GRANT, el INSERT
+falla con un `42501 permission denied for function` que no menciona la columna
+generada por ninguna parte. Es lo que obligó a conceder
+`private.immutable_unaccent()` a `anon` y `authenticated`.
 
 ### Nota sobre inserciones en lote
 
@@ -122,6 +148,8 @@ Deliberados. Cualquier otro aviso hay que tratarlo como un problema real:
   filas y un índice ahí no aporta nada.
 - Índices "sin usar": existen para cuando haya volumen real. Con un puñado de
   filas de prueba, PostgreSQL recorre la tabla entera porque es más rápido.
+  Comprobado con `set enable_seqscan = off` que el índice GIN de búsqueda y el
+  GiST de ubicación entran en el plan cuando el planificador los considera.
 
 Ver [`../docs/SECURITY.md`](../docs/SECURITY.md) y
 [`../docs/DATA-MODEL.md`](../docs/DATA-MODEL.md).

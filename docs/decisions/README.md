@@ -17,3 +17,10 @@ sustituya y se marca la anterior como superada.
 | 0007 | [Estructura por features](0007-estructura-por-features.md)                         | 0    |
 | 0008 | [Validación de entorno sin dependencias](0008-validacion-de-entorno.md)            | 0    |
 | 0009 | [shadcn/ui sobre Radix](0009-ui-shadcn-radix.md)                                   | 0    |
+| 0010 | [Zod para validar la entrada del usuario](0010-validacion-con-zod.md)              | 1    |
+| 0011 | [El rol de administrador en una tabla aparte](0011-rol-de-administrador.md)        | 1    |
+| 0012 | [Privilegios por columna para moderación](0012-privilegios-por-columna.md)         | 2    |
+| 0013 | [Coordenadas derivadas y captura manual](0013-coordenadas.md)                      | 2    |
+| 0014 | [Las horas se interpretan en la zona de la ciudad](0014-zona-horaria.md)           | 3    |
+| 0015 | [Búsqueda con el texto completo de PostgreSQL](0015-busqueda-texto-completo.md)    | 4    |
+| 0016 | [Cercanía sin mapa: geolocalización a petición](0016-ubicacion-del-visitante.md)   | 4    |

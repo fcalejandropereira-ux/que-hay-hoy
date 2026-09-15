@@ -24,3 +24,18 @@ export const getCategories = cache(async (): Promise<Category[]> => {
 
   return data ?? [];
 });
+
+/**
+ * Categoría por slug, buscando en la lista ya cargada.
+ *
+ * Son 18 filas cacheadas por petición: una consulta más a la base de datos
+ * costaría más que recorrerlas. Devuelve null si no existe o está desactivada,
+ * y la pantalla responde 404.
+ */
+export async function getCategoryBySlug(
+  slug: string,
+): Promise<Category | null> {
+  const categories = await getCategories();
+
+  return categories.find((category) => category.slug === slug) ?? null;
+}

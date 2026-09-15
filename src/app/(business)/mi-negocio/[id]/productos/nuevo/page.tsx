@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireMyBusiness } from "@/features/businesses";
+import { getCategories } from "@/features/categories";
 import { ProductForm, createProductAction } from "@/features/products";
 
 export const metadata: Metadata = {
@@ -14,6 +15,7 @@ export default async function NuevoProductoPage(
 ) {
   const { id } = await props.params;
   const { business } = await requireMyBusiness(id);
+  const categories = await getCategories();
 
   return (
     <div className="mx-auto w-full max-w-xl px-6 py-12">
@@ -32,6 +34,7 @@ export default async function NuevoProductoPage(
           <ProductForm
             action={createProductAction}
             businessId={business.id}
+            categories={categories}
             submitLabel="Añadir al catálogo"
           />
         </CardContent>

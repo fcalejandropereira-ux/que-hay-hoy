@@ -61,7 +61,17 @@ export default async function ProductosPage(
               href={`/mi-negocio/${business.id}/productos/${product.id}`}
               className="flex flex-wrap items-center gap-3 rounded-xl border border-border/60 p-4 transition-colors hover:bg-muted/40"
             >
-              <span className="flex-1 font-medium">{product.name}</span>
+              <div className="min-w-0 flex-1">
+                <span className="font-medium">{product.name}</span>
+
+                {/* En qué categorías se encuentra, para que no haya que abrir
+                    el producto para saberlo. */}
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  {product.categories.length === 0
+                    ? "Sin categoría"
+                    : product.categories.map((c) => c.name).join(" · ")}
+                </p>
+              </div>
 
               {product.is_featured && (
                 <Badge variant="outline">Destacado</Badge>

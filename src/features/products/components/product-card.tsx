@@ -1,17 +1,33 @@
 import Image from "next/image";
+import Link from "next/link";
 
 import { ImageIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import type { BusinessRef } from "@/features/businesses/types";
 
-import type { Product } from "../types";
+import type { Product, ProductCategory } from "../types";
 import { discountPercent, formatPrice } from "../utils";
 
-/** Tarjeta de producto para el catálogo público y para el panel. */
-export function ProductCard({ product }: { product: Product }) {
+/**
+ * Tarjeta de producto.
+ *
+ * La misma en el panel, en el catálogo del perfil y en los resultados de
+ * búsqueda. Lo que cambia es el contexto que se le pasa: fuera del perfil de
+ * su negocio hace falta decir de quién es el producto, y en una categoría
+ * conviene ver cómo está clasificado.
+ */
+export function ProductCard({
+  product,
+  business,
+}: {
+  product: Product & { categories?: ProductCategory[] | null };
+  business?: BusinessRef | null;
+}) {
   const price = formatPrice(product.price);
   const previousPrice = formatPrice(product.previous_price);
   const discount = discountPercent(product.price, product.previous_price);
+  const categories = product.categories ?? [];
 
   return (
     <article className="overflow-hidden rounded-xl border border-border/60">
@@ -47,6 +63,15 @@ export function ProductCard({ product }: { product: Product }) {
           )}
         </div>
 
+        {business && (
+          <Link
+            href={`/negocios/${business.slug}`}
+            className="truncate text-xs text-muted-foreground hover:text-foreground"
+          >
+            {business.name}
+          </Link>
+        )}
+
         {product.description && (
           <p className="line-clamp-2 text-sm text-muted-foreground">
             {product.description}
@@ -70,6 +95,18 @@ export function ProductCard({ product }: { product: Product }) {
 
           {discount !== null && <Badge variant="secondary">-{discount}%</Badge>}
         </div>
+
+        {categories.length > 0 && (
+          <div className="mt-1 flex flex-wrap gap-1">
+            {categories.map((category) => (
+              <Badge key={category.id} asChild variant="outline">
+                <Link href={`/categorias/${category.slug}`}>
+                  {category.name}
+                </Link>
+              </Badge>
+            ))}
+          </div>
+        )}
       </div>
     </article>
   );

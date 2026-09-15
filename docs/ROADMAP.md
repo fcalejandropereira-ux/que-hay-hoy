@@ -9,8 +9,8 @@ verifica que no rompe lo anterior antes de empezar la siguiente.
 | **1** | Auth, usuarios, perfiles y onboarding                | **Terminada** |
 | **2** | Negocios, perfiles de negocio y panel de negocio     | **Terminada** |
 | **3** | Productos, catálogo y publicaciones                  | **Terminada** |
-| 4     | Descubrimiento: Home, categorías y búsqueda          | Siguiente     |
-| 5     | Promociones, ofertas y contenido temporal (SOLO HOY) | Pendiente     |
+| **4** | Descubrimiento: Home, categorías y búsqueda          | **Terminada** |
+| 5     | Promociones, ofertas y contenido temporal (SOLO HOY) | Siguiente     |
 | 6     | Analytics                                            | Pendiente     |
 | 7     | Admin y moderación                                   | Pendiente     |
 | 8     | Lanzamiento MVP y validación real                    | Pendiente     |
@@ -129,24 +129,64 @@ Aplazado: los intereses del usuario, que dependen de `categories`.
 
 ---
 
-## Fase 4 — Descubrimiento (siguiente)
+## Fase 4 — Descubrimiento (terminada)
 
-Alcance previsto:
+**Base de datos**
 
-- Home de verdad: qué hay hoy en San Miguel, con lo reciente y lo vigente.
-- Búsqueda de negocios y productos.
-- Navegación por categorías, con `product_categories` para poder filtrar
-  productos por categoría y no solo por la del negocio.
-- Cercanía: consultas con PostGIS y, con ellas, un selector de ubicación en
-  mapa que sustituya los campos de coordenadas a mano.
-- Diseño de `analytics_events`, aunque su explotación sea de la Fase 6.
+- Búsqueda de texto completo: columnas `search_vector` generadas en
+  `businesses` y `products`, con pesos por campo e índice GIN, y las funciones
+  `search_businesses()` y `search_products()`. Ver
+  [ADR 0015](decisions/0015-busqueda-texto-completo.md).
+- `businesses_near()`: cercanía real con PostGIS, sobre el índice GiST que
+  existía desde la Fase 2 sin usarse.
+- `product_categories`: un producto puede estar hasta en tres categorías,
+  distintas de la de su negocio.
+- `analytics_events`: el flujo central de eventos, sin política de lectura.
 
-Decisiones a tomar al empezar:
+**Aplicación**
 
-- Qué ordena el Home antes de que existan datos de comportamiento.
-- Si la búsqueda usa `pg_trgm`, búsqueda de texto completo de PostgreSQL o
-  PGroonga, que también está disponible en el proyecto.
-- Si se pide la ubicación del navegador o se elige la zona a mano.
+- Home de verdad: qué hay vigente ahora en la ciudad, buscador, categorías y
+  negocios nuevos.
+- `/buscar`: negocios, productos y categorías que coinciden.
+- `/categorias` y `/categorias/[slug]`: cada categoría con lo que hay hoy, sus
+  negocios y sus productos.
+- `/negocios` con buscador y, si se concede la ubicación, ordenado por
+  cercanía con la distancia a la vista.
+- Clasificación de productos desde el panel del negocio.
+
+**Decisiones tomadas en esta fase**
+
+- **El Home ordena por vigencia y fecha.** Lo que está activo ahora, de lo más
+  reciente a lo más antiguo. Se descartó ordenar por popularidad (no hay datos,
+  y cuando los haya consagraría a quien llegó primero), al azar (recargar
+  cambiaría el orden) y poner arriba a los verificados (verificar dice que el
+  negocio es quien dice ser, no que su contenido sea mejor; mezclarlo convierte
+  un sello de identidad en un puesto de pago encubierto).
+- **Un tope de publicaciones por negocio en el feed.** Lo único que corrige la
+  cronología: sin él, quien más publica se queda con la pantalla entera.
+- **Texto completo de PostgreSQL, ni `pg_trgm` ni PGroonga.** Lo que ya estaba
+  instalado resuelve el problema presente. Ver
+  [ADR 0015](decisions/0015-busqueda-texto-completo.md).
+- **Geolocalización a petición, sin librería de mapas.** Ver
+  [ADR 0016](decisions/0016-ubicacion-del-visitante.md).
+- **Se registran eventos desde ya**, aunque la explotación sea de la Fase 6:
+  los datos que no se capturan hoy no se pueden analizar mañana. El enum tiene
+  solo los tres eventos que de verdad se escriben.
+- **El filtro por categoría sale de `/negocios`** y cada categoría tiene su
+  pantalla. El enlace antiguo redirige en vez de romperse.
+
+**Aplazado a propósito**
+
+- **El selector de ubicación en mapa.** Es la deuda más importante que deja
+  esta fase: mientras las coordenadas se escriban a mano, casi ningún negocio
+  las tendrá y el listado por cercanía enseñará muy poco. Ver
+  [ADR 0016](decisions/0016-ubicacion-del-visitante.md).
+- **Tolerancia a erratas en el buscador.** `pg_trgm` se puede añadir encima
+  como red de seguridad si resulta ser un problema real.
+- **Paginación.** Los listados se acotan por límite. Con los volúmenes de una
+  ciudad no hace falta todavía.
+- **Deduplicación y limitación de frecuencia de eventos.** Obligatorio antes de
+  que la Fase 6 enseñe estos números a un negocio.
 
 ---
 
@@ -155,8 +195,13 @@ Decisiones a tomar al empezar:
 - La **Fase 5** construye sobre la temporalidad que ya tienen las
   publicaciones: SOLO HOY será una consulta sobre `starts_at` y `ends_at`, más
   la tabla satélite `promotions` y los dos tipos de publicación que quedan.
-- La **Fase 6** consume la tabla de eventos, que se diseña en la Fase 4 aunque
-  no se explote hasta más tarde.
+  El Home ya muestra lo vigente; lo que falta es el tipo promoción y su
+  pantalla propia.
+- La **Fase 6** consume la tabla de eventos, que ya existe y ya se escribe.
+  Antes de enseñar un solo número a un negocio tiene que resolver dos cosas:
+  deduplicar y limitar la frecuencia — cualquiera puede enviar eventos
+  repetidos — y agregar, porque la privacidad exige que nunca se exponga la
+  fila individual.
 - La **Fase 7** debe sustituir la aprobación por SQL por un panel real.
 - La **Fase 8** exige cerrar tres asuntos: un proveedor de correo real, activar
   la protección contra contraseñas filtradas en Supabase Auth y borrar los

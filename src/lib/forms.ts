@@ -41,3 +41,15 @@ export function safeRedirect(
   if (next.startsWith("//")) return fallback;
   return next;
 }
+
+/**
+ * Lee todos los valores de un campo repetido, como un grupo de casillas.
+ *
+ * `formData.get` devolvería solo el primero, que es la forma más silenciosa de
+ * perder la mitad de lo que marcó el usuario.
+ */
+export function readFields(formData: FormData, name: string): string[] {
+  return formData
+    .getAll(name)
+    .filter((value): value is string => typeof value === "string");
+}

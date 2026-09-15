@@ -1,16 +1,58 @@
 import Image from "next/image";
+import Link from "next/link";
+
+import { StoreIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { VerifiedBadge } from "@/features/businesses/components/business-status-badge";
+import type { BusinessRef } from "@/features/businesses/types";
 import { formatPrice } from "@/features/products/utils";
 import { formatDateTime } from "@/lib/datetime";
 
 import type { PostWithProduct } from "../types";
 import { POST_TYPE_LABEL } from "../utils";
 
-/** Publicación tal como la ve el público en el perfil del negocio. */
-export function PostCard({ post }: { post: PostWithProduct }) {
+/**
+ * Publicación.
+ *
+ * En el perfil de un negocio se muestra sin cabecera, porque ya se sabe de
+ * quién es. En un feed se le pasa `business` y la tarjeta se firma sola.
+ */
+export function PostCard({
+  post,
+  business,
+}: {
+  post: PostWithProduct;
+  business?: BusinessRef | null;
+}) {
   return (
     <article className="overflow-hidden rounded-xl border border-border/60">
+      {business && (
+        <Link
+          href={`/negocios/${business.slug}`}
+          className="flex items-center gap-2 border-b border-border/60 p-3 transition-colors hover:bg-muted/40"
+        >
+          <div className="relative size-8 shrink-0 overflow-hidden rounded-full bg-muted">
+            {business.logo_url ? (
+              <Image
+                src={business.logo_url}
+                alt=""
+                fill
+                sizes="32px"
+                className="object-cover"
+              />
+            ) : (
+              <div className="flex size-full items-center justify-center text-muted-foreground">
+                <StoreIcon className="size-4" aria-hidden />
+              </div>
+            )}
+          </div>
+
+          <span className="truncate text-sm font-medium">{business.name}</span>
+          {business.is_verified && <VerifiedBadge />}
+        </Link>
+      )}
+
       {post.image_url && (
         <div className="relative aspect-[16/9] bg-muted">
           <Image

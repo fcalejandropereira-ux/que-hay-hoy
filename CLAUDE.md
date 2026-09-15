@@ -4,7 +4,7 @@
 
 Plataforma local de descubrimiento comercial para San Miguel, El Salvador.
 
-Fase actual: **3 terminada** (productos y publicaciones). La siguiente es la Fase 4, descubrimiento.
+Fase actual: **4 terminada** (descubrimiento). La siguiente es la Fase 5, promociones y contenido temporal.
 Lee [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) antes de escribir código.
 
 ## Cómo se trabaja aquí
@@ -40,6 +40,11 @@ qué se construyó y señalar las decisiones pendientes.
   columnas a `authenticated`.
 - Una sola política permisiva por rol y acción: varias se evalúan todas en
   cada consulta.
+- Las funciones que expone la API se dejan **SECURITY INVOKER** (el valor por
+  defecto), para que RLS siga aplicándose. `SECURITY DEFINER` solo para
+  ayudantes internos que lo necesiten de verdad.
+- La visibilidad de una tabla que cuelga de otra se delega con una subconsulta
+  a la tabla padre, en vez de reescribir sus reglas de estado.
 
 ## Dónde va cada cosa
 

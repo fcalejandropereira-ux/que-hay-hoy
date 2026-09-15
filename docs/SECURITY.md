@@ -280,3 +280,95 @@ consulte la API directamente obtiene lo mismo.
 - Las tres restricciones anteriores rechazan los datos incoherentes.
 - Una hora escrita como las 10:00 se guarda como las 16:00 UTC y se vuelve a
   leer como las 10:00 en San Miguel.
+
+---
+
+## 10. Qué añadió la Fase 4
+
+**El buscador no es una puerta trasera**
+
+`search_businesses()` y `search_products()` son **SECURITY INVOKER**, el valor
+por defecto: se ejecutan con los permisos de quien llama, así que las políticas
+RLS de las tablas que leen siguen aplicándose. Una función de búsqueda
+`SECURITY DEFINER` habría sido exactamente eso, una vía para leer lo que RLS
+oculta. Lo mismo vale para `businesses_near()`.
+
+Además filtran por `approved`, que **no es seguridad sino criterio**: RLS ya
+oculta lo que no es público, pero un miembro tiene visibilidad sobre su propio
+negocio pendiente y no debe encontrárselo mezclado en un buscador público.
+
+**La entrada del buscador se limpia en la base de datos**
+
+`to_tsquery()` falla con un error de sintaxis en cuanto alguien escribe `&` o
+un paréntesis, y es entrada pública. La conversión de texto libre a `tsquery`
+vive en `private.to_search_query()`, no en la aplicación: así no se puede
+saltar llamando a la API directamente. La consulta se acota a 8 palabras y el
+límite de resultados a 50, ambos dentro de la función.
+
+**`private` sigue sin exponerse**
+
+Dar `usage` del esquema `private` a `anon` era necesario para que las funciones
+públicas de búsqueda llamen a sus ayudantes. No cambia nada de fuera: PostgREST
+no expone ese esquema, y está comprobado que `/rpc/to_search_query`,
+`/rpc/immutable_unaccent`, `/rpc/is_business_member` y `/rpc/is_platform_admin`
+responden 404.
+
+**`analytics_events`: nadie lee, y es a propósito**
+
+La tabla tiene RLS activado y **ninguna política de SELECT**. Ni el público, ni
+un negocio sobre sus propios eventos, ni un usuario sobre los suyos. Además se
+retira el privilegio `select`: son dos capas distintas, y la segunda sigue en
+pie si alguien añadiera una política por error.
+
+Un negocio verá audiencia **agregada** cuando la Fase 6 escriba las consultas
+que la agregan. Nunca la fila individual, nunca quién.
+
+Lo que el cliente **no** puede escribir:
+
+- `user_id`: lo impone un trigger con `auth.uid()`. No está en el GRANT.
+- `occurred_at`: fuera del GRANT, así que no se puede fechar un evento en el
+  pasado.
+- Un evento contra un negocio que no puede ver: el `with check` lo comprueba
+  con una subconsulta que pasa por las políticas de `businesses`. Eso cierra
+  también el uso de la clave ajena como oráculo para averiguar qué negocios
+  existen.
+
+**Límite conocido, y lo que hay que hacer con él**
+
+Cualquiera puede enviar eventos repetidos. Es inherente a la analítica escrita
+desde el cliente y no se resuelve con permisos. **Antes de que la Fase 6
+enseñe estos números a un negocio o los use para facturar**, hace falta
+limitación de frecuencia y deduplicación. Queda anotado aquí y en el roadmap.
+
+**`product_categories`**
+
+La lectura se delega en `products`, que a su vez la delega en `businesses`:
+tres tablas y una sola definición de "esto es público". Escribir exige ser
+miembro del negocio dueño del producto. No hay política de UPDATE, porque una
+fila de esa tabla no tiene nada que actualizar.
+
+El tope de 3 categorías por producto lo impone un trigger, no el formulario.
+No es un problema de permisos — el negocio es dueño de su producto — sino de
+calidad del descubrimiento: marcar las 18 categorías sería la forma más barata
+de aparecer en todas partes.
+
+**La ubicación del visitante**
+
+Se pide al pulsar, nunca al cargar la página, y se redondea a tres decimales
+(unos 110 metros) antes de ponerla en la URL, donde acaba en el historial del
+navegador y en los registros del servidor. Ver
+[ADR 0016](decisions/0016-ubicacion-del-visitante.md).
+
+**Comprobado con pruebas reales contra la API**
+
+- Ni un anónimo ni un usuario con sesión pueden leer un solo evento (42501).
+- No se puede atribuir un evento a otra persona, fecharlo en el pasado, ponerle
+  texto de búsqueda si no es una búsqueda, ni dirigirlo a un negocio oculto.
+- El propio dueño de un negocio pendiente no lo saca por el buscador, ni por el
+  directorio, ni por su categoría; sí lo ve en su panel y en su vista previa.
+- Un anónimo no clasifica productos; un usuario no clasifica ni desclasifica
+  productos ajenos; nadie actualiza filas de `product_categories`.
+- La base de datos rechaza la cuarta categoría de un producto.
+- Una búsqueda con `& ( ! | :*` se limpia y devuelve resultados normales en vez
+  de un error de sintaxis.
+- Las cuatro funciones del esquema `private` responden 404 por la API.
