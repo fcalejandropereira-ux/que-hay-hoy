@@ -2,6 +2,12 @@
 
 **Fecha:** 2026-09-15 · **Estado:** aceptada · **Fase:** 0
 
+> Actualización (Fase 1): Zod ya forma parte del proyecto para validar
+> formularios, ver [0010](0010-validacion-con-zod.md). Aun así la validación
+> del entorno sigue sin dependencias: son cuatro comprobaciones que deben
+> ejecutarse al importar el módulo, incluido el proxy, y no ganan nada con un
+> esquema.
+
 ## Contexto
 
 Si falta `NEXT_PUBLIC_SUPABASE_URL`, el error que ve quien desarrolla llega

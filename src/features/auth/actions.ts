@@ -1,0 +1,158 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+import { z } from "zod";
+
+import { env } from "@/lib/env";
+import { readField, safeRedirect, type FormState } from "@/lib/forms";
+import { createClient } from "@/lib/supabase/server";
+
+import { authErrorMessage } from "./errors";
+import {
+  requestPasswordResetSchema,
+  signInSchema,
+  signUpSchema,
+  updatePasswordSchema,
+} from "./schemas";
+
+/**
+ * Acciones de autenticación.
+ *
+ * Todas validan en el servidor y devuelven un `FormState` que el formulario
+ * consume con `useActionState`. Las redirecciones se hacen fuera de bloques
+ * try/catch: `redirect()` funciona lanzando una excepción de control.
+ */
+
+export async function signInAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const parsed = signInSchema.safeParse({
+    email: readField(formData, "email"),
+    password: readField(formData, "password"),
+  });
+
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+
+  if (error) {
+    return { error: authErrorMessage(error) };
+  }
+
+  revalidatePath("/", "layout");
+  redirect(safeRedirect(readField(formData, "next"), "/perfil"));
+}
+
+export async function signUpAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const parsed = signUpSchema.safeParse({
+    displayName: readField(formData, "displayName"),
+    email: readField(formData, "email"),
+    password: readField(formData, "password"),
+    passwordConfirm: readField(formData, "passwordConfirm"),
+  });
+
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    email: parsed.data.email,
+    password: parsed.data.password,
+    options: {
+      // El trigger handle_new_user lee display_name de estos metadatos.
+      data: { display_name: parsed.data.displayName },
+      emailRedirectTo: `${env.siteUrl}/auth/callback?next=/onboarding`,
+    },
+  });
+
+  if (error) {
+    return { error: authErrorMessage(error) };
+  }
+
+  // Si el proyecto no exige confirmación por correo, el registro ya devuelve
+  // sesión y se puede continuar directamente.
+  if (data.session) {
+    revalidatePath("/", "layout");
+    redirect("/onboarding");
+  }
+
+  // Cuando el correo ya está registrado, Supabase responde con un usuario sin
+  // identidades en lugar de un error, precisamente para que no se pueda
+  // averiguar quién tiene cuenta. Mostramos el mismo mensaje en ambos casos.
+  redirect(`/revisa-tu-correo?email=${encodeURIComponent(parsed.data.email)}`);
+}
+
+export async function signOutAction(): Promise<void> {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+
+  revalidatePath("/", "layout");
+  redirect("/");
+}
+
+export async function requestPasswordResetAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const parsed = requestPasswordResetSchema.safeParse({
+    email: readField(formData, "email"),
+  });
+
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    parsed.data.email,
+    { redirectTo: `${env.siteUrl}/auth/callback?next=/actualizar-clave` },
+  );
+
+  // Solo se informa del límite de envíos, que no revela nada sobre la cuenta.
+  if (error && error.code === "over_email_send_rate_limit") {
+    return { error: authErrorMessage(error) };
+  }
+
+  // Respuesta idéntica exista o no la cuenta: no se puede deducir quién está
+  // registrado en la plataforma.
+  return {
+    success:
+      "Si existe una cuenta con ese correo, te enviamos un enlace para restablecer la contraseña.",
+  };
+}
+
+export async function updatePasswordAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const parsed = updatePasswordSchema.safeParse({
+    password: readField(formData, "password"),
+    passwordConfirm: readField(formData, "passwordConfirm"),
+  });
+
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({
+    password: parsed.data.password,
+  });
+
+  if (error) {
+    return { error: authErrorMessage(error) };
+  }
+
+  revalidatePath("/", "layout");
+  redirect("/perfil");
+}

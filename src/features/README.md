@@ -1,18 +1,18 @@
 # `src/features` — módulos de dominio
 
-Cada capacidad del producto vive aquí, con todo lo suyo junto. La carpeta está
-vacía a propósito: los módulos llegan con su fase.
+Cada capacidad del producto vive aquí, con todo lo suyo junto.
 
 ## Forma de un módulo
 
 ```
-src/features/businesses/
+src/features/profiles/
 ├── components/     Componentes específicos del dominio
 ├── queries.ts      Lecturas, para Server Components
 ├── actions.ts      Escrituras, con la directiva de servidor
-├── schemas.ts      Validación de la entrada del usuario
+├── schemas.ts      Validación de la entrada del usuario (Zod)
 ├── types.ts        Tipos derivados de src/types/database.ts
-└── index.ts        API pública del módulo
+├── utils.ts        Funciones puras, seguras en cliente y servidor
+└── index.ts        API pública del módulo, para el servidor
 ```
 
 ## Reglas
@@ -21,20 +21,42 @@ src/features/businesses/
 - La UI compartida entre dominios va a `src/components/`, no aquí.
 - Las consultas devuelven tipos derivados de `database.ts`; no se reescriben a
   mano los tipos de las tablas.
-- Toda escritura verifica la pertenencia en el servidor, aunque RLS ya la
-  proteja: un error claro es mejor que un fallo silencioso de política.
+- Toda escritura verifica la sesión y la pertenencia en el servidor, aunque RLS
+  ya la proteja: una Server Action es un endpoint público y no puede dar por
+  hecho que se ha llegado a ella desde la pantalla esperada.
 
-## Módulos previstos
+### El `index.ts` es la API del módulo para el servidor
 
-| Módulo       | Fase |
-| ------------ | ---- |
-| `auth`       | 1    |
-| `profiles`   | 1    |
-| `businesses` | 2    |
-| `products`   | 3    |
-| `posts`      | 3    |
-| `discovery`  | 4    |
-| `favorites`  | 4    |
-| `promotions` | 5    |
-| `analytics`  | 6    |
-| `admin`      | 7    |
+Un componente de cliente **no puede** importar del `index.ts`: ese barrel
+reexporta consultas y helpers de sesión que solo existen en el servidor, y
+arrastrarlos al navegador rompe el build.
+
+Desde un componente de cliente, importa el módulo concreto:
+
+```ts
+// ✗ en un componente "use client"
+import { initials } from "@/features/profiles";
+
+// ✓
+import { initials } from "@/features/profiles/utils";
+import type { Profile } from "@/features/profiles/types";
+import { signOutAction } from "@/features/auth/actions"; // "use server": sí vale
+```
+
+Los módulos de solo servidor llevan `import "server-only"` para que el error
+salte con un mensaje claro en vez de como un fallo confuso del bundler.
+
+## Módulos
+
+| Módulo       | Fase | Estado       |
+| ------------ | ---- | ------------ |
+| `auth`       | 1    | Implementado |
+| `profiles`   | 1    | Implementado |
+| `businesses` | 2    | Pendiente    |
+| `products`   | 3    | Pendiente    |
+| `posts`      | 3    | Pendiente    |
+| `discovery`  | 4    | Pendiente    |
+| `favorites`  | 4    | Pendiente    |
+| `promotions` | 5    | Pendiente    |
+| `analytics`  | 6    | Pendiente    |
+| `admin`      | 7    | Pendiente    |

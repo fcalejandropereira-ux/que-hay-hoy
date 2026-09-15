@@ -45,16 +45,16 @@ su índice público (`features/<x>/index.ts`).
 ## 3. Routing
 
 Usamos **grupos de rutas** (carpetas entre paréntesis) para separar audiencias
-sin ensuciar las URLs. En la Fase 0 solo existe `(public)`; el resto se
+sin ensuciar las URLs. Los grupos marcados con ✓ ya existen; el resto se
 añadirá en su fase correspondiente:
 
-| Grupo        | URL ejemplo             | Audiencia                     | Fase |
-| ------------ | ----------------------- | ----------------------------- | ---- |
-| `(public)`   | `/`, `/negocios/[slug]` | Cualquier visitante           | 0    |
-| `(auth)`     | `/login`, `/registro`   | Sin sesión                    | 1    |
-| `(app)`      | `/guardados`, `/perfil` | Consumidor autenticado        | 1–4  |
-| `(business)` | `/negocio/[id]/...`     | Miembros de un negocio        | 2    |
-| `(admin)`    | `/admin/...`            | Administradores de plataforma | 7    |
+| Grupo        | URL ejemplo              | Audiencia                     | Fase |
+| ------------ | ------------------------ | ----------------------------- | ---- |
+| `(public)`   | `/`, `/negocios/[slug]`  | Cualquier visitante           | 0 ✓  |
+| `(auth)`     | `/login`, `/registro`    | Sin sesión                    | 1 ✓  |
+| `(app)`      | `/perfil`, `/onboarding` | Consumidor autenticado        | 1 ✓  |
+| `(business)` | `/negocio/[id]/...`      | Miembros de un negocio        | 2    |
+| `(admin)`    | `/admin/...`             | Administradores de plataforma | 7    |
 
 Cada grupo tiene su propio `layout.tsx` con su navegación y su comprobación de
 sesión. La comprobación en el layout es **defensa en profundidad**, no la
@@ -80,8 +80,15 @@ Motivo: una fase = uno o dos módulos nuevos. Se puede leer, revisar o
 reescribir un módulo completo sin recorrer toda la aplicación. Ver
 [`decisions/0007-estructura-por-features.md`](decisions/0007-estructura-por-features.md).
 
-Módulos previstos: `auth`, `profiles`, `businesses`, `products`, `posts`,
-`promotions`, `discovery`, `favorites`, `analytics`, `admin`.
+Módulos existentes: `auth`, `profiles`. Previstos: `businesses`, `products`,
+`posts`, `promotions`, `discovery`, `favorites`, `analytics`, `admin`.
+
+**El `index.ts` es la API del módulo para el servidor.** Un componente de
+cliente no puede importarlo, porque reexporta consultas y helpers de sesión que
+solo existen en el servidor: debe importar el módulo concreto
+(`@/features/profiles/utils`). Los módulos de servidor llevan
+`import "server-only"` para que ese error salte con un mensaje claro en vez de
+como un fallo confuso del bundler.
 
 ---
 
@@ -125,7 +132,34 @@ la sesión. No toma decisiones de autorización.
 
 ---
 
-## 8. Qué NO hay todavía (y es intencional)
+## 8. Formularios
+
+Los formularios son HTML normal apuntando a Server Actions, sin librería de
+formularios:
+
+- La acción valida con Zod y devuelve un `FormState` (`src/lib/forms.ts`).
+- El componente lo consume con `useActionState` y pinta los errores por campo.
+- `SubmitButton` lee `useFormStatus`, así que el estado de envío no se duplica
+  en cada pantalla.
+
+Funcionan aunque el JavaScript no haya cargado, y la validación vive en un solo
+sitio: el servidor. Ver [ADR 0010](decisions/0010-validacion-con-zod.md).
+
+---
+
+## 9. Renderizado y caché
+
+Desde que la cabecera muestra el estado de sesión, todas las rutas se
+renderizan bajo demanda. Es lo correcto ahora: casi todo el contenido depende
+del usuario.
+
+Cuando el contenido público crezca (Fase 4), habrá que decidir qué partes se
+cachean y separar la cabecera del contenido cacheable. Es una decisión de
+rendimiento que todavía no tenemos datos para tomar.
+
+---
+
+## 10. Qué NO hay todavía (y es intencional)
 
 No hay librería de estado global, ni ORM, ni capa de caché propia, ni sistema
 de tests, ni i18n. Cada una se añadirá cuando una fase concreta la necesite y

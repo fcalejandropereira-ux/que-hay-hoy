@@ -3,6 +3,8 @@
 # ¿Qué hay hoy?
 
 Plataforma local de descubrimiento comercial para San Miguel, El Salvador.
+
+Fase actual: **1 terminada** (auth y perfiles). La siguiente es la Fase 2, negocios.
 Lee [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) antes de escribir código.
 
 ## Cómo se trabaja aquí
@@ -29,6 +31,10 @@ qué se construyó y señalar las decisiones pendientes.
   añade una, se documenta como ADR en `docs/decisions/`.
 - Estilos con tokens (`bg-background`, `text-muted-foreground`), nunca colores
   literales.
+- Los componentes de cliente no importan del `index.ts` de un feature: ese
+  barrel arrastra código de servidor al navegador. Importa el módulo concreto.
+- Las migraciones son append-only: una aplicada no se edita, se corrige con
+  otra encima.
 
 ## Dónde va cada cosa
 

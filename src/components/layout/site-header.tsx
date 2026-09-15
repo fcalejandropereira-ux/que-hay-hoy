@@ -1,14 +1,37 @@
 import Link from "next/link";
 
+import { UserMenu } from "@/components/layout/user-menu";
+import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
+import { getCurrentProfile } from "@/features/profiles";
 
-export function SiteHeader() {
+/**
+ * Cabecera del sitio. Lee la sesión en el servidor, así que el estado de
+ * autenticación llega ya resuelto en el HTML: no hay parpadeo entre
+ * "iniciar sesión" y el menú de usuario.
+ */
+export async function SiteHeader() {
+  const profile = await getCurrentProfile();
+
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur">
-      <div className="mx-auto flex h-14 w-full max-w-5xl items-center px-6">
+      <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-6">
         <Link href="/" className="font-semibold tracking-tight">
           {siteConfig.name}
         </Link>
+
+        {profile ? (
+          <UserMenu profile={profile} />
+        ) : (
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/login">Iniciar sesión</Link>
+            </Button>
+            <Button asChild size="sm">
+              <Link href="/registro">Crear cuenta</Link>
+            </Button>
+          </div>
+        )}
       </div>
     </header>
   );

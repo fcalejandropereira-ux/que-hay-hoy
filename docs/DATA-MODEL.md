@@ -1,8 +1,8 @@
 # Modelo de datos (conceptual)
 
-> **Nada de esto está implementado todavía.** En la Fase 0 la base de datos
-> está vacía a propósito. Este documento fija el destino para que cada fase
-> añada tablas sin contradecir a las anteriores.
+> **Estado:** la Fase 1 ha creado `profiles` y `platform_admins`. Todo lo demás
+> sigue siendo un plan: fija el destino para que cada fase añada tablas sin
+> contradecir a las anteriores.
 
 Las tablas se crearán como migraciones SQL en `supabase/migrations/`, cada una
 con RLS activado desde su creación.
@@ -38,11 +38,11 @@ auth.users (Supabase)
 
 | Tabla              | Para qué                                                  |
 | ------------------ | --------------------------------------------------------- |
-| `profiles`         | Perfil público del usuario, 1:1 con `auth.users`          |
+| `profiles` ✓       | Perfil del usuario, 1:1 con `auth.users` — implementada   |
 | `user_preferences` | Ajustes: notificaciones, radio de búsqueda, ciudad activa |
 | `user_interests`   | Categorías que le interesan; alimenta las recomendaciones |
 
-`profiles` se crea por trigger al registrarse el usuario, para que nunca exista
+El trigger `handle_new_user` crea `profiles` al registrarse el usuario, para que nunca exista
 un usuario autenticado sin perfil.
 
 ---
@@ -144,10 +144,11 @@ vistas materializadas para las métricas agregadas.
 
 ## Plataforma
 
-| Tabla           | Para qué                                          |
-| --------------- | ------------------------------------------------- |
-| `notifications` | Avisos al usuario                                 |
-| `reports`       | Reportes de contenido o de negocios, y moderación |
+| Tabla               | Para qué                                          |
+| ------------------- | ------------------------------------------------- |
+| `platform_admins` ✓ | Administradores de la plataforma — implementada   |
+| `notifications`     | Avisos al usuario                                 |
+| `reports`           | Reportes de contenido o de negocios, y moderación |
 
 ---
 

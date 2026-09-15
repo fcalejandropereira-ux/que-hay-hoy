@@ -4,9 +4,9 @@
 > Ocultar un botón no es seguridad. Si un dato no debe verse, la base de datos
 > debe negarse a devolverlo.
 
-Estado: este documento describe el modelo que se aplicará. En la Fase 0 no hay
-todavía tablas ni políticas; el primer conjunto de políticas llega con la
-Fase 1.
+Estado: la Fase 1 ha implementado la primera parte de este modelo — `profiles`,
+`platform_admins` y el bucket `avatars`. El resto describe cómo deben
+construirse las tablas de las fases siguientes.
 
 ---
 
@@ -126,3 +126,50 @@ Antes de dar una fase por terminada:
       sin verificar la pertenencia.
 - [ ] Ningún secreto ha entrado en una variable `NEXT_PUBLIC_*`.
 - [ ] Los advisors de seguridad de Supabase no reportan problemas nuevos.
+
+---
+
+## 7. Qué está implementado hoy (Fase 1)
+
+**Tablas**
+
+| Tabla             | RLS | Políticas                                                              |
+| ----------------- | --- | ---------------------------------------------------------------------- |
+| `profiles`        | Sí  | SELECT, INSERT y UPDATE, siempre sobre la propia fila                  |
+| `platform_admins` | Sí  | Ninguna, y privilegios revocados: nadie accede con la clave publicable |
+
+No hay política de DELETE en `profiles`: el perfil se borra en cascada al
+eliminar la cuenta en `auth.users`.
+
+**Storage**
+
+El bucket `avatars` es de lectura pública y de escritura restringida: la ruta
+del archivo empieza por el id del usuario y la política comprueba esa primera
+carpeta. Límite de 2 MB y solo JPG, PNG o WebP, tanto en el bucket como en la
+validación de la Server Action.
+
+**Comprobado con pruebas reales contra la API**
+
+- Un visitante sin sesión no obtiene ninguna fila de `profiles`.
+- Un usuario autenticado solo ve su propio perfil.
+- Un usuario no puede modificar el perfil de otro: la actualización afecta a
+  cero filas, sin error engañoso.
+- `platform_admins` responde "permission denied" a un usuario autenticado.
+- `is_platform_admin` ya no existe como endpoint RPC (404).
+- `?next=https://otro-sitio` en el login se descarta: no hay redirector
+  abierto.
+
+**Avisos de los advisors aceptados a propósito**
+
+- `platform_admins` tiene RLS sin políticas. Es justo lo que se busca:
+  denegar todo acceso desde el cliente.
+- La clave foránea `platform_admins.granted_by` no tiene índice. La tabla
+  tendrá unas pocas filas; un índice ahí no aporta nada.
+
+**Pendiente antes de producción**
+
+- Proveedor de correo real. El SMTP integrado de Supabase está limitado a unos
+  pocos envíos por hora y no sirve para usuarios reales.
+- Borrar las cuentas de prueba creadas por `supabase/seed-dev.sql`.
+- Revisar la política de contraseñas y activar la protección contra
+  contraseñas filtradas en Supabase Auth.

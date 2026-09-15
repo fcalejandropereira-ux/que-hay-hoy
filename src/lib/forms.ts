@@ -1,0 +1,43 @@
+/**
+ * Contrato común de las Server Actions que respaldan un formulario.
+ *
+ * Se consume desde los componentes con `useActionState`. Mantener una sola
+ * forma para todos los formularios evita reinventar el manejo de errores en
+ * cada pantalla.
+ */
+export type FormState = {
+  /** Error general: credenciales incorrectas, fallo de red, límite de envíos. */
+  error?: string;
+  /** Errores por campo, tal como los devuelve `z.flattenError`. */
+  fieldErrors?: Record<string, string[] | undefined>;
+  /** Mensaje de confirmación cuando la acción no navega a otra pantalla. */
+  success?: string;
+};
+
+export const emptyFormState: FormState = {};
+
+/**
+ * Lee un campo de texto de un FormData. Devuelve cadena vacía si no existe,
+ * para que la validación de Zod produzca un mensaje claro en vez de un error
+ * de tipos.
+ */
+export function readField(formData: FormData, name: string): string {
+  const value = formData.get(name);
+  return typeof value === "string" ? value : "";
+}
+
+/**
+ * Valida que una URL de redirección sea interna.
+ *
+ * Sin esta comprobación, `?next=https://sitio-malicioso.com` convertiría el
+ * login en un redirector abierto y utilizable para phishing.
+ */
+export function safeRedirect(
+  next: string | null | undefined,
+  fallback: string,
+): string {
+  if (!next) return fallback;
+  if (!next.startsWith("/")) return fallback;
+  if (next.startsWith("//")) return fallback;
+  return next;
+}

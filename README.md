@@ -13,10 +13,9 @@ La pregunta que responde el producto:
 
 ## Estado actual
 
-**Fase 0 — Fundación.** El proyecto está inicializado y funcionando, pero
-todavía no tiene funcionalidad de producto: no hay autenticación, negocios,
-productos ni publicaciones. Solo existe una landing mínima que confirma que
-la aplicación arranca y que la conexión con Supabase es correcta.
+**Fase 1 terminada — auth y perfiles.** Ya se puede crear una cuenta, iniciar
+sesión, completar el onboarding y editar el perfil con foto. Todavía no hay
+negocios, productos ni publicaciones: eso empieza en la Fase 2.
 
 El roadmap completo está en [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
@@ -29,10 +28,11 @@ El roadmap completo está en [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | Framework       | Next.js 16 (App Router, React Server Components) |
 | Lenguaje        | TypeScript (modo estricto)                       |
 | UI              | React 19, Tailwind CSS v4, shadcn/ui (Radix)     |
+| Validación      | Zod, dentro de Server Actions                    |
 | Backend / datos | Supabase (PostgreSQL 17, Auth, Storage)          |
 | Seguridad       | Row Level Security de PostgreSQL                 |
-| Hosting         | Vercel                                           |
-| Calidad         | ESLint 9, Prettier, `tsc --noEmit`               |
+| Hosting         | Vercel (pendiente de configurar)                 |
+| Calidad         | ESLint 9, Prettier, tsc --noEmit                 |
 
 ---
 
@@ -40,8 +40,7 @@ El roadmap completo está en [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 - **Node.js 20.9 o superior** (probado con Node 24)
 - **npm 10 o superior**
-- Una cuenta de [Supabase](https://supabase.com) (el proyecto ya está creado,
-  ver más abajo)
+- Acceso al proyecto de Supabase (ya creado, ver más abajo)
 
 ---
 
@@ -65,10 +64,29 @@ Para comprobar que la conexión con Supabase funciona:
 
 ```bash
 curl http://localhost:3000/api/health
-# {"status":"ok", ... "checks":{"supabase":{"ok":true,"httpStatus":200}}}
 ```
 
-Si `status` es `degraded`, revisa las variables de entorno.
+Debe responder `status: ok`. Si responde `degraded`, revisa las variables de
+entorno.
+
+### Entrar con una cuenta de prueba
+
+La base de datos de desarrollo tiene dos cuentas ya confirmadas:
+
+| Correo                       | Contraseña           |
+| ---------------------------- | -------------------- |
+| `prueba.fase1@quehayhoy.dev` | `Prueba-Fase1-2026!` |
+| `prueba.ajeno@quehayhoy.dev` | `Prueba-Ajeno-2026!` |
+
+Se crean con [`supabase/seed-dev.sql`](supabase/seed-dev.sql) y hay que
+borrarlas antes del lanzamiento.
+
+> **Registrarte con tu propio correo no funcionará todavía.** Supabase exige
+> confirmación por correo y el SMTP integrado está limitado a unos pocos
+> envíos por hora. Para probar el registro de principio a fin, desactiva
+> temporalmente la confirmación en
+> **Dashboard → Authentication → Sign In / Providers → Email → Confirm email**.
+> Antes de producción hay que configurar un proveedor de correo real.
 
 ---
 
@@ -115,34 +133,29 @@ mensaje explícito en vez de con un error críptico más adelante.
 que-hay-hoy/
 ├── docs/                      Documentación viva del proyecto
 │   ├── ARCHITECTURE.md        Arquitectura, capas y convenciones
-│   ├── DATA-MODEL.md          Modelo de datos conceptual (aún no implementado)
+│   ├── DATA-MODEL.md          Modelo de datos
 │   ├── ROADMAP.md             Fases del producto
 │   ├── SECURITY.md            Modelo de seguridad y RLS
 │   └── decisions/             ADRs: decisiones técnicas y su porqué
-├── public/                    Assets estáticos
 ├── src/
 │   ├── app/                   Rutas (App Router)
-│   │   ├── (public)/          Área pública: landing y, más adelante, explorar
-│   │   ├── api/health/        Endpoint de diagnóstico
-│   │   ├── layout.tsx         Layout raíz: fuentes, metadata, <html lang="es">
-│   │   ├── not-found.tsx      404
-│   │   └── globals.css        Tailwind + tokens de diseño de shadcn/ui
+│   │   ├── (public)/          Área pública: landing
+│   │   ├── (auth)/            Login, registro, recuperar contraseña
+│   │   ├── (app)/             Área autenticada: perfil, onboarding
+│   │   ├── auth/callback/     Aterrizaje de los enlaces de correo
+│   │   └── api/health/        Endpoint de diagnóstico
 │   ├── components/
-│   │   ├── layout/            Header y footer del sitio
-│   │   └── ui/                Componentes de shadcn/ui (generados por su CLI)
-│   ├── config/
-│   │   └── site.ts            Nombre, descripción y ciudad activa
-│   ├── features/              Módulos de dominio (ver features/README.md)
-│   ├── hooks/                 Hooks de React compartidos
-│   ├── lib/
-│   │   ├── env.ts             Validación de variables de entorno
-│   │   ├── utils.ts           Utilidades (cn)
-│   │   └── supabase/          Clientes de Supabase (browser, server, sesión)
-│   ├── types/
-│   │   └── database.ts        Tipos generados desde el esquema (no editar)
-│   └── proxy.ts               Refresco de sesión en cada petición (Next 16)
+│   │   ├── form/              Botón de envío, errores de campo, avisos
+│   │   ├── layout/            Cabecera, pie y menú de usuario
+│   │   └── ui/                Componentes de shadcn/ui
+│   ├── config/site.ts         Nombre, descripción y ciudad activa
+│   ├── features/              Módulos de dominio: auth, profiles
+│   ├── lib/                   env, forms y clientes de Supabase
+│   ├── types/database.ts      Tipos generados desde el esquema (no editar)
+│   └── proxy.ts               Refresco de sesión en cada petición
 ├── supabase/
-│   └── migrations/            Migraciones SQL versionadas (vacío en Fase 0)
+│   ├── migrations/            Migraciones SQL versionadas
+│   └── seed-dev.sql           Cuentas de prueba (solo desarrollo)
 └── .env.example               Plantilla de variables de entorno
 ```
 
@@ -159,13 +172,13 @@ Ya existe un proyecto creado para desarrollo: **`que-hay-hoy`**
 Para obtener sus credenciales o crear uno nuevo:
 
 1. Entra a [supabase.com/dashboard](https://supabase.com/dashboard).
-2. Abre el proyecto (o **New project** para crear uno; elige una región
-   cercana a El Salvador, por ejemplo `us-east-1`).
+2. Abre el proyecto, o pulsa **New project** para crear uno; elige una región
+   cercana a El Salvador, por ejemplo `us-east-1`.
 3. Ve a **Project Settings → Data API** y copia la **Project URL** a
    `NEXT_PUBLIC_SUPABASE_URL`.
 4. Ve a **Project Settings → API Keys** y copia la clave **publishable**
-   (`sb_publishable_...`) a `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
-5. Nunca copies la clave `service_role` / secret a un archivo `NEXT_PUBLIC_*`.
+   a `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+5. Nunca copies la clave secreta a una variable `NEXT_PUBLIC_*`.
 
 Las migraciones y los tipos se manejan con la CLI de Supabase:
 
