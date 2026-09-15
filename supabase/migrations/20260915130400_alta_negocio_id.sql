@@ -1,0 +1,25 @@
+-- ===========================================================================
+-- Fase 2 — El cliente genera el id del negocio al darlo de alta
+--
+-- Problema detectado al probar el alta contra la API real:
+--
+--   insert into businesses (...) returning id
+--   ERROR 42501: new row violates row-level security policy
+--
+-- La inserción en sí es válida. Lo que falla es la política de SELECT
+-- aplicada a la cláusula RETURNING: PostgreSQL la evalúa durante la
+-- inserción, y el trigger AFTER INSERT que da de alta al propietario en
+-- business_members todavía no se ha ejecutado. En ese instante el usuario
+-- aún no es miembro, así que no puede leer la fila que acaba de crear.
+--
+-- Alternativa descartada: añadir una política de SELECT con
+-- `created_by = auth.uid()`. Funcionaría, pero dejaría al creador viendo el
+-- negocio para siempre aunque más adelante se le retire del equipo.
+--
+-- Solución: la aplicación genera el uuid con crypto.randomUUID() y lo envía
+-- en la inserción, de modo que no necesita RETURNING para saber a dónde
+-- redirigir. Que el cliente elija el id es inofensivo: la unicidad la
+-- garantiza la clave primaria y el negocio es suyo de todas formas.
+-- ===========================================================================
+
+grant insert (id) on public.businesses to authenticated;

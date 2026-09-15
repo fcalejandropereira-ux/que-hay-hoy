@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { KeyRoundIcon, LogOutIcon, UserIcon } from "lucide-react";
+import { KeyRoundIcon, LogOutIcon, StoreIcon, UserIcon } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -49,6 +49,13 @@ export function UserMenu({
           <Link href="/perfil">
             <UserIcon aria-hidden />
             Mi perfil
+          </Link>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem asChild>
+          <Link href="/mi-negocio">
+            <StoreIcon aria-hidden />
+            Mis negocios
           </Link>
         </DropdownMenuItem>
 

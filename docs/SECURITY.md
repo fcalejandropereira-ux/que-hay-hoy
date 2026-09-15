@@ -173,3 +173,62 @@ validación de la Server Action.
 - Borrar las cuentas de prueba creadas por `supabase/seed-dev.sql`.
 - Revisar la política de contraseñas y activar la protección contra
   contraseñas filtradas en Supabase Auth.
+
+---
+
+## 8. Qué añadió la Fase 2
+
+**Tablas**
+
+| Tabla              | RLS | Lectura                                          | Escritura                            |
+| ------------------ | --- | ------------------------------------------------ | ------------------------------------ |
+| `categories`       | Sí  | Públicas si están activas                        | Solo administradores                 |
+| `businesses`       | Sí  | Aprobados, o cualquier estado si eres del equipo | Propietarios y gerentes, por columna |
+| `business_members` | Sí  | Los miembros del propio negocio                  | Solo propietarios                    |
+| `business_hours`   | Sí  | La que tenga el negocio                          | Cualquier miembro                    |
+
+**Privilegios por columna**
+
+RLS decide qué filas, no qué columnas. `status`, `is_verified`, `status_note`,
+`slug` y `created_by` están fuera de los `GRANT` de `authenticated`, así que un
+negocio no puede aprobarse ni verificarse a sí mismo aunque la política de
+actualización le deje editar su fila. Ver
+[ADR 0012](decisions/0012-privilegios-por-columna.md).
+
+Tampoco hay `DELETE`: un negocio se suspende, no se borra.
+
+**Storage**
+
+`business-logos` (2 MB) y `business-covers` (5 MB), de lectura pública. La ruta
+empieza por el id del negocio y la política comprueba esa carpeta contra
+`business_members`.
+
+**Comprobado con pruebas reales contra la API**
+
+- Un anónimo no ve los negocios `pending`, ni por el directorio ni por su URL.
+- Un usuario no ve ni puede abrir el panel del negocio de otro: responde 404,
+  sin distinguir entre "no existe" y "no es tuyo".
+- Autoaprobarse, autoverificarse, cambiar el slug y borrar el negocio devuelven
+  los cuatro `42501 permission denied`.
+- Editar un campo legítimo del propio negocio funciona.
+- El propietario sí ve la vista previa de su negocio en revisión.
+
+**Moderación mientras no exista el panel de administración**
+
+Aprobar un negocio es, hoy, una sentencia en el SQL editor de Supabase:
+
+```sql
+update public.businesses
+set status = 'approved', is_verified = false
+where slug = 'el-slug-del-negocio';
+```
+
+Es deliberado que no haya forma de hacerlo desde la aplicación: el panel de
+administración llega en la Fase 7, y hasta entonces aprobar exige acceso con
+la clave secreta.
+
+**Sigue pendiente antes de producción**
+
+- Proveedor de correo real.
+- Activar la protección contra contraseñas filtradas en Supabase Auth.
+- Borrar los datos de prueba de `supabase/seed-dev.sql`.

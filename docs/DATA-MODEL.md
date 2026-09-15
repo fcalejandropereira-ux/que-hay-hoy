@@ -1,8 +1,9 @@
 # Modelo de datos (conceptual)
 
-> **Estado:** la Fase 1 ha creado `profiles` y `platform_admins`. Todo lo demás
-> sigue siendo un plan: fija el destino para que cada fase añada tablas sin
-> contradecir a las anteriores.
+> **Estado:** implementadas `profiles`, `platform_admins`, `categories`,
+> `businesses`, `business_members` y `business_hours` (marcadas con ✓). El
+> resto sigue siendo un plan: fija el destino para que cada fase añada tablas
+> sin contradecir a las anteriores.
 
 Las tablas se crearán como migraciones SQL en `supabase/migrations/`, cada una
 con RLS activado desde su creación.
@@ -49,11 +50,11 @@ un usuario autenticado sin perfil.
 
 ## Negocios
 
-| Tabla              | Para qué                                                                             |
-| ------------------ | ------------------------------------------------------------------------------------ |
-| `businesses`       | El negocio: nombre, slug, descripción, logo, portada, contacto, dirección, ubicación |
-| `business_members` | Qué usuarios administran qué negocio, y con qué rol                                  |
-| `business_hours`   | Horarios de apertura por día                                                         |
+| Tabla                | Para qué                                                                                            |
+| -------------------- | --------------------------------------------------------------------------------------------------- |
+| `businesses` ✓       | El negocio: nombre, slug, descripción, logo, portada, contacto, dirección, ubicación — implementada |
+| `business_members` ✓ | Qué usuarios administran qué negocio, y con qué rol — implementada                                  |
+| `business_hours` ✓   | Tramos horarios por día; varios tramos permiten cerrar al mediodía — implementada                   |
 
 Dos conceptos **independientes**, y esto es deliberado:
 
@@ -74,7 +75,7 @@ autorización sobre un negocio. Ver
 
 | Tabla                | Para qué                                                                        |
 | -------------------- | ------------------------------------------------------------------------------- |
-| `categories`         | Árbol de categorías (comida, ropa, servicios...)                                |
+| `categories` ✓       | Árbol de categorías — implementada, poblada en un solo nivel                    |
 | `products`           | Producto de un negocio: nombre, precio, precio anterior, imagen, disponibilidad |
 | `product_categories` | Relación N:M entre productos y categorías                                       |
 
@@ -154,9 +155,11 @@ vistas materializadas para las métricas agregadas.
 
 ## Geografía
 
-`businesses` guardará su ubicación como `geography(Point, 4326)` de PostGIS,
-no como dos columnas sueltas de latitud y longitud. Ver
-[`decisions/0005-geolocalizacion.md`](decisions/0005-geolocalizacion.md).
+`businesses` guarda su ubicación como `geography(Point, 4326)` de PostGIS con
+índice GiST, y expone `latitude` y `longitude` como columnas generadas para que
+la aplicación no tenga que interpretar el formato binario. Ver
+[`decisions/0005-geolocalizacion.md`](decisions/0005-geolocalizacion.md) y
+[`decisions/0013-coordenadas.md`](decisions/0013-coordenadas.md).
 
 Hoy la ciudad es una constante en `src/config/site.ts`. Cuando llegue la
 expansión geográfica (Fase 12) se convertirá en una tabla `cities` y las

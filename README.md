@@ -13,9 +13,10 @@ La pregunta que responde el producto:
 
 ## Estado actual
 
-**Fase 1 terminada — auth y perfiles.** Ya se puede crear una cuenta, iniciar
-sesión, completar el onboarding y editar el perfil con foto. Todavía no hay
-negocios, productos ni publicaciones: eso empieza en la Fase 2.
+**Fase 2 terminada — negocios.** Ya se puede crear una cuenta, registrar un
+negocio, completar sus datos, imágenes y horarios, y verlo publicado en el
+directorio con sus botones de contacto. Todavía no hay productos ni
+publicaciones: eso empieza en la Fase 3.
 
 El roadmap completo está en [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
@@ -81,6 +82,10 @@ La base de datos de desarrollo tiene dos cuentas ya confirmadas:
 Se crean con [`supabase/seed-dev.sql`](supabase/seed-dev.sql) y hay que
 borrarlas antes del lanzamiento.
 
+La base de datos de desarrollo tiene además dos negocios de prueba:
+**Cafe El Volcan** (de Ana, publicado y verificado) y **Ferreteria La Union**
+(de Beto, en revisión, así que solo la ve él).
+
 > **Registrarte con tu propio correo no funcionará todavía.** Supabase exige
 > confirmación por correo y el SMTP integrado está limitado a unos pocos
 > envíos por hora. Para probar el registro de principio a fin, desactiva
@@ -139,9 +144,10 @@ que-hay-hoy/
 │   └── decisions/             ADRs: decisiones técnicas y su porqué
 ├── src/
 │   ├── app/                   Rutas (App Router)
-│   │   ├── (public)/          Área pública: landing
+│   │   ├── (public)/          Landing, directorio y perfiles de negocio
 │   │   ├── (auth)/            Login, registro, recuperar contraseña
 │   │   ├── (app)/             Área autenticada: perfil, onboarding
+│   │   ├── (business)/        Panel del negocio: alta, datos, horarios
 │   │   ├── auth/callback/     Aterrizaje de los enlaces de correo
 │   │   └── api/health/        Endpoint de diagnóstico
 │   ├── components/
@@ -149,7 +155,7 @@ que-hay-hoy/
 │   │   ├── layout/            Cabecera, pie y menú de usuario
 │   │   └── ui/                Componentes de shadcn/ui
 │   ├── config/site.ts         Nombre, descripción y ciudad activa
-│   ├── features/              Módulos de dominio: auth, profiles
+│   ├── features/              Dominio: auth, profiles, categories, businesses
 │   ├── lib/                   env, forms y clientes de Supabase
 │   ├── types/database.ts      Tipos generados desde el esquema (no editar)
 │   └── proxy.ts               Refresco de sesión en cada petición

@@ -1,0 +1,35 @@
+import type { Metadata } from "next";
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { CreateBusinessForm } from "@/features/businesses";
+import { getCategories } from "@/features/categories";
+
+export const metadata: Metadata = {
+  title: "Registrar negocio",
+};
+
+export default async function NuevoNegocioPage() {
+  const categories = await getCategories();
+
+  return (
+    <div className="mx-auto w-full max-w-xl px-6 py-12">
+      <Card>
+        <CardHeader>
+          <CardTitle>Registra tu negocio</CardTitle>
+          <CardDescription>
+            Con estos datos basta para empezar. El resto se completa después.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <CreateBusinessForm categories={categories} />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

@@ -4,7 +4,7 @@
 
 Plataforma local de descubrimiento comercial para San Miguel, El Salvador.
 
-Fase actual: **1 terminada** (auth y perfiles). La siguiente es la Fase 2, negocios.
+Fase actual: **2 terminada** (negocios). La siguiente es la Fase 3, productos y publicaciones.
 Lee [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) antes de escribir código.
 
 ## Cómo se trabaja aquí
@@ -35,6 +35,11 @@ qué se construyó y señalar las decisiones pendientes.
   barrel arrastra código de servidor al navegador. Importa el módulo concreto.
 - Las migraciones son append-only: una aplicada no se edita, se corrige con
   otra encima.
+- RLS decide qué filas, no qué columnas. Si una tabla tiene campos que decide
+  la plataforma (estado, verificación), hay que retirar el privilegio de esas
+  columnas a `authenticated`.
+- Una sola política permisiva por rol y acción: varias se evalúan todas en
+  cada consulta.
 
 ## Dónde va cada cosa
 

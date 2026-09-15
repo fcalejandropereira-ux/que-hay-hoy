@@ -4,7 +4,7 @@
  * NO editar a mano. Regenerar con:
  *   npm run db:types
  *
- * Última generación: Fase 1 (profiles, platform_admins).
+ * Última generación: Fase 2 (categories, businesses, business_members, business_hours).
  */
 export type Json =
   | string
@@ -22,6 +22,197 @@ export type Database = {
   }
   public: {
     Tables: {
+      business_hours: {
+        Row: {
+          business_id: string
+          closes_at: string
+          created_at: string
+          id: string
+          opens_at: string
+          weekday: number
+        }
+        Insert: {
+          business_id: string
+          closes_at: string
+          created_at?: string
+          id?: string
+          opens_at: string
+          weekday: number
+        }
+        Update: {
+          business_id?: string
+          closes_at?: string
+          created_at?: string
+          id?: string
+          opens_at?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_hours_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_members: {
+        Row: {
+          business_id: string
+          created_at: string
+          role: Database["public"]["Enums"]["business_role"]
+          user_id: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          role?: Database["public"]["Enums"]["business_role"]
+          user_id: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          role?: Database["public"]["Enums"]["business_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_members_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      businesses: {
+        Row: {
+          address: string
+          category_id: string
+          cover_url: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          facebook: string | null
+          id: string
+          instagram: string | null
+          is_verified: boolean
+          latitude: number | null
+          location: unknown
+          logo_url: string | null
+          longitude: number | null
+          name: string
+          phone: string | null
+          slug: string
+          status: Database["public"]["Enums"]["business_status"]
+          status_note: string | null
+          updated_at: string
+          website: string | null
+          whatsapp: string | null
+        }
+        Insert: {
+          address: string
+          category_id: string
+          cover_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          facebook?: string | null
+          id?: string
+          instagram?: string | null
+          is_verified?: boolean
+          latitude?: number | null
+          location?: unknown
+          logo_url?: string | null
+          longitude?: number | null
+          name: string
+          phone?: string | null
+          slug?: string
+          status?: Database["public"]["Enums"]["business_status"]
+          status_note?: string | null
+          updated_at?: string
+          website?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          address?: string
+          category_id?: string
+          cover_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          facebook?: string | null
+          id?: string
+          instagram?: string | null
+          is_verified?: boolean
+          latitude?: number | null
+          location?: unknown
+          logo_url?: string | null
+          longitude?: number | null
+          name?: string
+          phone?: string | null
+          slug?: string
+          status?: Database["public"]["Enums"]["business_status"]
+          status_note?: string | null
+          updated_at?: string
+          website?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "businesses_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      categories: {
+        Row: {
+          created_at: string
+          icon: string | null
+          id: string
+          is_active: boolean
+          name: string
+          parent_id: string | null
+          position: number
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          parent_id?: string | null
+          position?: number
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          icon?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          parent_id?: string | null
+          position?: number
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "categories_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_admins: {
         Row: {
           granted_at: string
@@ -78,10 +269,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      generate_business_slug: { Args: { p_name: string }; Returns: string }
     }
     Enums: {
-      [_ in never]: never
+      business_role: "owner" | "manager" | "editor"
+      business_status: "pending" | "approved" | "rejected" | "suspended"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -208,6 +400,9 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      business_role: ["owner", "manager", "editor"],
+      business_status: ["pending", "approved", "rejected", "suspended"],
+    },
   },
 } as const

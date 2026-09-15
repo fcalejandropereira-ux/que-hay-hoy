@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
@@ -20,11 +22,11 @@ export default function HomePage() {
         </p>
 
         <div className="flex flex-wrap items-center gap-3">
-          <Button size="lg" disabled>
-            Explorar (próximamente)
+          <Button asChild size="lg">
+            <Link href="/negocios">Explorar negocios</Link>
           </Button>
-          <Button size="lg" variant="outline" disabled>
-            Registrar mi negocio
+          <Button asChild size="lg" variant="outline">
+            <Link href="/mi-negocio/nuevo">Registrar mi negocio</Link>
           </Button>
         </div>
       </div>

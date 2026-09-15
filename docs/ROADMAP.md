@@ -7,8 +7,8 @@ verifica que no rompe lo anterior antes de empezar la siguiente.
 | ----- | ---------------------------------------------------- | ------------- |
 | **0** | Fundación y arquitectura                             | **Terminada** |
 | **1** | Auth, usuarios, perfiles y onboarding                | **Terminada** |
-| 2     | Negocios, perfiles de negocio y dashboard de negocio | Siguiente     |
-| 3     | Productos, catálogo y publicaciones                  | Pendiente     |
+| **2** | Negocios, perfiles de negocio y panel de negocio     | **Terminada** |
+| 3     | Productos, catálogo y publicaciones                  | Siguiente     |
 | 4     | Descubrimiento: Home, categorías y búsqueda          | Pendiente     |
 | 5     | Promociones, ofertas y contenido temporal (SOLO HOY) | Pendiente     |
 | 6     | Analytics                                            | Pendiente     |
@@ -23,89 +23,96 @@ verifica que no rompe lo anterior antes de empezar la siguiente.
 
 ## Fase 0 — Fundación (terminada)
 
-- Proyecto Next.js 16 y TypeScript estricto, con Tailwind v4 y shadcn/ui.
-- Estructura de carpetas por capas y por dominios.
-- Integración con Supabase: clientes de servidor y de navegador, refresco de
-  sesión, tipos generados y proyecto creado.
-- Variables de entorno validadas y documentadas.
-- Landing mínima, página 404 y endpoint de diagnóstico `/api/health`.
-- Linting, formato y comprobación de tipos.
-- Documentación: arquitectura, seguridad, modelo de datos y ADRs.
+Proyecto Next.js 16 con TypeScript estricto, Tailwind v4 y shadcn/ui;
+estructura por capas y por dominios; integración con Supabase; variables de
+entorno validadas; landing, 404 y `/api/health`; linting, formato y tipos;
+documentación de arquitectura, seguridad, modelo de datos y ADRs.
 
 ---
 
 ## Fase 1 — Auth y perfiles (terminada)
 
-**Base de datos** (tres migraciones en `supabase/migrations/`)
+`profiles` creada por trigger, RLS sobre la propia fila, `platform_admins` y
+`private.is_platform_admin()`, bucket `avatars`. Registro, login, logout,
+recuperación y cambio de contraseña, confirmación por correo, onboarding y
+perfil editable.
 
-- `profiles`, 1:1 con `auth.users`, creada por el trigger `handle_new_user`:
-  nunca puede existir un usuario autenticado sin perfil.
-- RLS: cada usuario solo lee y modifica su propio perfil.
-- `platform_admins` y `private.is_platform_admin()`, la primitiva que usarán
-  las políticas de las fases siguientes. Ver
-  [ADR 0011](decisions/0011-rol-de-administrador.md).
-- Bucket `avatars` en Storage, con políticas por carpeta de usuario.
-
-**Aplicación**
-
-- Registro, inicio de sesión y cierre de sesión con correo y contraseña.
-- Recuperación y cambio de contraseña.
-- Confirmación de cuenta por correo, con `/auth/callback` compatible con los
-  dos formatos de enlace que puede generar Supabase.
-- Onboarding: nombre y foto antes de entrar al resto de la aplicación.
-- Pantalla de perfil con edición de nombre, descripción y avatar.
-- Cabecera con menú de usuario, resuelta en el servidor.
-
-**Decisiones tomadas en esta fase**
-
-- Autenticación solo con correo y contraseña. Google se añadirá más adelante:
-  el modelo de datos no cambia, `auth.identities` ya contempla varios
-  proveedores para un mismo usuario.
-- El rol de administrador vive en una tabla aparte, no en `profiles`.
-- Zod para validar formularios, sin `react-hook-form`. Ver
-  [ADR 0010](decisions/0010-validacion-con-zod.md).
-
-**Aplazado a propósito**
-
-- **Intereses del usuario.** El onboarding iba a pedirlos, pero los intereses
-  son categorías y la tabla `categories` no existe hasta la Fase 2. Pedirlos
-  ahora como texto libre generaría datos que habría que migrar. Se añadirán al
-  onboarding cuando existan categorías reales.
-- **Perfiles públicos.** Hoy un usuario solo puede leer su propio perfil.
-  Cuando haga falta mostrar quién publicó algo, se abrirá con una vista de
-  columnas limitadas, no abriendo la tabla entera.
+Aplazado: los intereses del usuario, que dependen de `categories`.
 
 ---
 
-## Fase 2 — Negocios (siguiente)
+## Fase 2 — Negocios (terminada)
+
+**Base de datos**
+
+- `categories`, con jerarquía prevista (`parent_id`) y 18 categorías sembradas.
+- `businesses`, con estado y verificación independientes, PostGIS para la
+  ubicación y slug generado por trigger a partir del nombre.
+- `business_members`: la pertenencia que autoriza todo lo demás. Quien registra
+  el negocio queda como propietario por trigger.
+- `business_hours` por tramos, para poder cerrar al mediodía.
+- Buckets `business-logos` y `business-covers`.
+
+**Aplicación**
+
+- Alta de negocio con lo mínimo: nombre, categoría y dirección.
+- Panel del negocio con su estado explicado, edición de datos y horarios.
+- Perfil público con logo, portada, categoría, descripción, horarios y botones
+  de contacto (WhatsApp, llamar, cómo llegar, web, redes).
+- Directorio público con filtro por categoría.
+
+**Decisiones tomadas en esta fase**
+
+- El alta pide solo tres campos; el resto se completa desde el panel. Menos
+  fricción para que un negocio entre.
+- Los negocios nacen `pending` y solo los ve su equipo. Aprobarlos es una
+  sentencia SQL documentada hasta que exista el panel de administración
+  (Fase 7).
+- Las categorías admiten jerarquía en el esquema, pero se siembran en un solo
+  nivel.
+- Privilegios por columna para los campos de moderación, ver
+  [ADR 0012](decisions/0012-privilegios-por-columna.md).
+- Coordenadas con columnas derivadas y captura manual, ver
+  [ADR 0013](decisions/0013-coordenadas.md).
+
+**Aplazado a propósito**
+
+- **Gestión de equipo.** El esquema y las políticas ya permiten varios
+  miembros con rol, pero no hay pantalla para invitar: hace falta un flujo de
+  invitación por correo, y el correo todavía no está resuelto.
+- **Mapa interactivo.** Las coordenadas se escriben a mano hasta la Fase 4.
+- **Abierto ahora.** Los horarios se muestran, pero no se calcula si el
+  negocio está abierto en este momento.
+
+---
+
+## Fase 3 — Productos y publicaciones (siguiente)
 
 Alcance previsto:
 
-- Tabla `businesses` con estado (`pending`, `approved`, `rejected`,
-  `suspended`) y verificación independiente del estado.
-- `business_members` con rol, la única vía de autorización sobre un negocio.
-- `business_hours` y `categories`.
-- PostGIS: ubicación como `geography(Point, 4326)` con índice GiST.
-- Alta de negocio, perfil público del negocio y dashboard básico.
-- Buckets `business-logos` y `business-covers`.
+- `products` con precio, precio anterior, imagen y disponibilidad.
+- `product_categories`, la relación N:M con el catálogo de categorías.
+- `posts`: la tabla central de publicaciones con su campo de tipo y, desde el
+  principio, `starts_at` y `ends_at`. Ver
+  [ADR 0004](decisions/0004-publicaciones-unificadas.md).
+- Gestión de productos y publicaciones desde el panel del negocio.
+- Productos y publicaciones visibles en el perfil público.
 
 Decisiones a tomar al empezar:
 
-- Qué datos son obligatorios para dar de alta un negocio.
-- Si un negocio recién creado queda `pending` y quién lo aprueba mientras no
-  exista el panel de administración (Fase 7).
-- Si las categorías son un árbol o una lista plana en esta primera versión.
+- Si un producto puede existir sin imagen y sin precio.
+- Qué tipos de publicación entran en esta fase y cuáles esperan a la Fase 5.
+- Si los productos se ordenan a mano o por fecha.
 
 ---
 
 ## Notas sobre fases posteriores
 
-- La **Fase 5** depende de que las publicaciones tengan fechas de inicio y de
-  expiración desde la Fase 3: ese campo se diseña antes de necesitarlo.
 - La **Fase 6** consume la tabla de eventos, que se diseña en la Fase 4 aunque
   no se explote hasta más tarde.
-- La **Fase 8** exige cerrar dos asuntos que hoy están pendientes: un
-  proveedor de correo real (el SMTP integrado de Supabase no sirve para
-  producción) y borrar las cuentas de prueba de `supabase/seed-dev.sql`.
+- La **Fase 7** debe sustituir la aprobación por SQL por un panel real.
+- La **Fase 8** exige cerrar tres asuntos: un proveedor de correo real, activar
+  la protección contra contraseñas filtradas en Supabase Auth y borrar los
+  datos de prueba de `supabase/seed-dev.sql`.
 - La **Fase 12** asume que la ciudad nunca se escribió a fuego en la lógica de
   negocio: hoy vive en `src/config/site.ts` y mañana en una tabla `cities`.

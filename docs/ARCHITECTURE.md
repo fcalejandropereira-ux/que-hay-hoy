@@ -53,7 +53,7 @@ añadirá en su fase correspondiente:
 | `(public)`   | `/`, `/negocios/[slug]`  | Cualquier visitante           | 0 ✓  |
 | `(auth)`     | `/login`, `/registro`    | Sin sesión                    | 1 ✓  |
 | `(app)`      | `/perfil`, `/onboarding` | Consumidor autenticado        | 1 ✓  |
-| `(business)` | `/negocio/[id]/...`      | Miembros de un negocio        | 2    |
+| `(business)` | `/mi-negocio/[id]`       | Miembros de un negocio        | 2 ✓  |
 | `(admin)`    | `/admin/...`             | Administradores de plataforma | 7    |
 
 Cada grupo tiene su propio `layout.tsx` con su navegación y su comprobación de
@@ -80,8 +80,9 @@ Motivo: una fase = uno o dos módulos nuevos. Se puede leer, revisar o
 reescribir un módulo completo sin recorrer toda la aplicación. Ver
 [`decisions/0007-estructura-por-features.md`](decisions/0007-estructura-por-features.md).
 
-Módulos existentes: `auth`, `profiles`. Previstos: `businesses`, `products`,
-`posts`, `promotions`, `discovery`, `favorites`, `analytics`, `admin`.
+Módulos existentes: `auth`, `profiles`, `categories`, `businesses`. Previstos:
+`products`, `posts`, `promotions`, `discovery`, `favorites`, `analytics`,
+`admin`.
 
 **El `index.ts` es la API del módulo para el servidor.** Un componente de
 cliente no puede importarlo, porque reexporta consultas y helpers de sesión que
