@@ -11,8 +11,8 @@ verifica que no rompe lo anterior antes de empezar la siguiente.
 | **3** | Productos, catálogo y publicaciones                  | **Terminada** |
 | **4** | Descubrimiento: Home, categorías y búsqueda          | **Terminada** |
 | **5** | Promociones, ofertas y contenido temporal (SOLO HOY) | **Terminada** |
-| 6     | Analytics                                            | Siguiente     |
-| 7     | Admin y moderación                                   | Pendiente     |
+| **6** | Analytics                                            | **Terminada** |
+| 7     | Admin y moderación                                   | Siguiente     |
 | 8     | Lanzamiento MVP y validación real                    | Pendiente     |
 | 9     | Monetización                                         | Pendiente     |
 | 10    | Recomendaciones avanzadas                            | Pendiente     |
@@ -238,20 +238,69 @@ Aplazado: los intereses del usuario, que dependen de `categories`.
 
 ---
 
+## Fase 6 — Analytics (terminada)
+
+**Base de datos**
+
+- `session_id`: identidad anónima de visitante, de una cookie propia. Permite
+  contar personas en vez de recargas.
+- Índice único de deduplicación: la misma persona, el mismo evento y la misma
+  hora escriben una fila.
+- Dos tipos de evento nuevos, `contact_click` (con el método) y `today_view`.
+- Tres funciones agregadas SECURITY DEFINER, única vía de lectura de
+  `analytics_events`. Ver
+  [ADR 0019](decisions/0019-audiencia-agregada.md).
+
+**Aplicación**
+
+- `/mi-negocio/[id]/audiencia`: personas que te vieron, personas que te
+  contactaron, comparación con el periodo anterior, serie diaria y desglose por
+  método de contacto. Periodos de 7, 30 y 90 días.
+- Los botones de contacto del perfil público registran la pulsación.
+- SOLO HOY se mide aparte del Home.
+- Una tarjeta explica al negocio qué miden esos números y qué no.
+
+**Decisiones tomadas en esta fase**
+
+- **Se cuentan personas, no visitas.** No hay contador de visitas en ninguna
+  pantalla: sería vanidad y además inflable con F5.
+- **El propio equipo no cuenta** como audiencia de su negocio.
+- **La deduplicación vive en el esquema**, no en la aplicación.
+- **Excepción documentada a SECURITY INVOKER**: leer agregados sin exponer
+  filas no se puede expresar con RLS.
+- **Gráfica con CSS, sin librería.** Un valor por día, sin ejes ni
+  interacción: no justifica una dependencia de visualización.
+- **Solo se instrumenta lo que se puede afirmar.** Visitas al perfil y clics de
+  contacto son hechos. Las impresiones de una publicación en un feed serían
+  estimaciones, y no se miden.
+
+**Aplazado a propósito**
+
+- **Limitar la frecuencia en el borde.** Es lo único que queda entre estos
+  números y alguien decidido a inflarlos. Obligatorio antes de facturar por
+  ellos (Fase 9), y el sitio para hacerlo es el despliegue (Fase 8).
+- **Impresiones por publicación.** Necesitan seguimiento de visibilidad en el
+  navegador y una pantalla de detalle que hoy no existe.
+- **Recorte por antigüedad.** La tabla tiene su índice por fecha listo, pero
+  todavía no hay volumen que recortar.
+- **Panel de la plataforma.** Las funciones ya admiten a un administrador; la
+  pantalla es de la Fase 7.
+
+---
+
 ## Notas sobre fases posteriores
 
-- La **Fase 6** consume la tabla de eventos, que ya existe y ya se escribe.
-  Tendrá que medir `/hoy` aparte del Home: son dos intenciones distintas —
-  descubrir y aprovechar — y mezclarlas daría un número que no significa nada.
-  También le toca instrumentar las promociones, que esta fase dejó sin medir a
-  propósito para no inventar tipos de evento que nadie escribe.
-  Antes de enseñar un solo número a un negocio tiene que resolver dos cosas:
-  deduplicar y limitar la frecuencia — cualquiera puede enviar eventos
-  repetidos — y agregar, porque la privacidad exige que nunca se exponga la
-  fila individual.
+Antes de enseñar un solo número a un negocio tiene que resolver dos cosas:
+deduplicar y limitar la frecuencia — cualquiera puede enviar eventos
+repetidos — y agregar, porque la privacidad exige que nunca se exponga la
+fila individual.
+
 - La **Fase 7** debe sustituir la aprobación por SQL por un panel real.
-- La **Fase 8** exige cerrar tres asuntos: un proveedor de correo real, activar
-  la protección contra contraseñas filtradas en Supabase Auth y borrar los
-  datos de prueba de `supabase/seed-dev.sql`.
+- La **Fase 8** exige cerrar cuatro asuntos: un proveedor de correo real,
+  activar la protección contra contraseñas filtradas en Supabase Auth, borrar
+  los datos de prueba de `supabase/seed-dev.sql` y limitar la frecuencia de
+  escritura de analítica en el borde.
+- La **Fase 9** no puede facturar por las métricas de audiencia hasta que lo
+  anterior esté hecho.
 - La **Fase 12** asume que la ciudad nunca se escribió a fuego en la lógica de
   negocio: hoy vive en `src/config/site.ts` y mañana en una tabla `cities`.

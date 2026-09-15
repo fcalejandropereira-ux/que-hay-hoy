@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import {
+  ChartNoAxesColumnIcon,
   ClockIcon,
   ExternalLinkIcon,
   MegaphoneIcon,
@@ -122,6 +123,23 @@ export default async function PanelNegocioPage(
               <Link href={`/mi-negocio/${business.id}/productos`}>
                 <PackageIcon aria-hidden />
                 Gestionar catálogo
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Audiencia</CardTitle>
+            <CardDescription>
+              Cuánta gente te vio y cuánta te contactó.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/mi-negocio/${business.id}/audiencia`}>
+                <ChartNoAxesColumnIcon aria-hidden />
+                Ver audiencia
               </Link>
             </Button>
           </CardContent>

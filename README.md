@@ -13,13 +13,13 @@ La pregunta que responde el producto:
 
 ## Estado actual
 
-**Fase 5 terminada — promociones y SOLO HOY.** Un negocio puede registrarse,
-completar sus datos y horarios, publicar su catálogo, contar novedades y lanzar
-promociones con descuento, condiciones, código y unidades. Se le encuentra por
-búsqueda, por categoría y por cercanía. Y la pantalla `/hoy` enseña lo que está
-a punto de acabarse, de lo que menos queda a lo que más.
+**Fase 6 terminada — analytics.** Un negocio puede registrarse, completar sus
+datos y horarios, publicar su catálogo, contar novedades y lanzar promociones.
+Se le encuentra por búsqueda, por categoría y por cercanía, y `/hoy` enseña lo
+que está a punto de acabarse. Ahora además ve **cuánta gente le vio y cuánta le
+contactó**, siempre en agregado: personas distintas, nunca quiénes.
 
-Lo siguiente es la Fase 6: analytics.
+Lo siguiente es la Fase 7: administración y moderación.
 
 El roadmap completo está en [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
@@ -150,7 +150,7 @@ que-hay-hoy/
 │   │   ├── (public)/          Home, SOLO HOY, buscador, categorías y perfiles
 │   │   ├── (auth)/            Login, registro, recuperar contraseña
 │   │   ├── (app)/             Área autenticada: perfil, onboarding
-│   │   ├── (business)/        Panel del negocio: alta, datos, horarios
+│   │   ├── (business)/        Panel del negocio: datos, horarios, audiencia
 │   │   ├── auth/callback/     Aterrizaje de los enlaces de correo
 │   │   └── api/health/        Endpoint de diagnóstico
 │   ├── components/

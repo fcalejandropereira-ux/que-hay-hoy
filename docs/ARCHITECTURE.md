@@ -48,15 +48,16 @@ Usamos **grupos de rutas** (carpetas entre paréntesis) para separar audiencias
 sin ensuciar las URLs. Los grupos marcados con ✓ ya existen; el resto se
 añadirá en su fase correspondiente:
 
-| Grupo        | URL ejemplo              | Audiencia                     | Fase |
-| ------------ | ------------------------ | ----------------------------- | ---- |
-| `(public)`   | `/`, `/negocios/[slug]`  | Cualquier visitante           | 0 ✓  |
-| `(public)`   | `/buscar`, `/categorias` | Cualquier visitante           | 4 ✓  |
-| `(public)`   | `/hoy`                   | Cualquier visitante           | 5 ✓  |
-| `(auth)`     | `/login`, `/registro`    | Sin sesión                    | 1 ✓  |
-| `(app)`      | `/perfil`, `/onboarding` | Consumidor autenticado        | 1 ✓  |
-| `(business)` | `/mi-negocio/[id]`       | Miembros de un negocio        | 2 ✓  |
-| `(admin)`    | `/admin/...`             | Administradores de plataforma | 7    |
+| Grupo        | URL ejemplo                  | Audiencia                     | Fase |
+| ------------ | ---------------------------- | ----------------------------- | ---- |
+| `(public)`   | `/`, `/negocios/[slug]`      | Cualquier visitante           | 0 ✓  |
+| `(public)`   | `/buscar`, `/categorias`     | Cualquier visitante           | 4 ✓  |
+| `(public)`   | `/hoy`                       | Cualquier visitante           | 5 ✓  |
+| `(business)` | `/mi-negocio/[id]/audiencia` | Miembros de un negocio        | 6 ✓  |
+| `(auth)`     | `/login`, `/registro`        | Sin sesión                    | 1 ✓  |
+| `(app)`      | `/perfil`, `/onboarding`     | Consumidor autenticado        | 1 ✓  |
+| `(business)` | `/mi-negocio/[id]`           | Miembros de un negocio        | 2 ✓  |
+| `(admin)`    | `/admin/...`                 | Administradores de plataforma | 7    |
 
 Cada grupo tiene su propio `layout.tsx` con su navegación y su comprobación de
 sesión. La comprobación en el layout es **defensa en profundidad**, no la
@@ -184,13 +185,21 @@ visibilidad.
 
 ## 11. Analítica
 
-Un solo flujo de eventos (`analytics_events`), escrito desde
-`recordEvent()` dentro de `after()`: la escritura ocurre cuando la respuesta ya
-se envió, y cualquier fallo se traga. Perder una métrica es un problema menor;
-perder una pantalla no lo es.
+Un solo flujo de eventos (`analytics_events`), escrito desde `recordEvent()`
+dentro de `after()`: la escritura ocurre cuando la respuesta ya se envió, y
+cualquier fallo se traga. Perder una métrica es un problema menor; perder una
+pantalla no lo es.
 
-La tabla no tiene política de lectura. La explotación, siempre agregada, es de
-la Fase 6.
+**Escritura.** Cada evento lleva un `session_id` que sale de una cookie propia
+puesta por `src/proxy.ts`. Sin ese identificador no se escribe nada: una fila
+sin él no contaría para ninguna métrica. Los clics de contacto sacan al
+visitante de la aplicación, así que se registran desde un endpoint
+(`POST /api/eventos/contacto`) al que el navegador llama con `keepalive`.
+
+**Lectura.** La tabla no tiene política de SELECT y no la va a tener. Un
+negocio ve su audiencia por tres funciones agregadas `SECURITY DEFINER`, que
+son la excepción documentada a la regla de la sección 10. Ver
+[ADR 0019](decisions/0019-audiencia-agregada.md).
 
 ---
 

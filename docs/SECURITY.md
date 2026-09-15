@@ -422,3 +422,81 @@ condiciones y su código tampoco se ven. Una sola definición de qué es públic
   el valor queda intacto tras el intento.
 - Las condiciones de un borrador no las ve el público; su dueña sí.
 - Borrar la publicación arrastra sus condiciones.
+
+---
+
+## 12. Qué añadió la Fase 6
+
+**La excepción a la regla de SECURITY INVOKER, y por qué es segura**
+
+`analytics_events` sigue sin política de SELECT, así que por la API no se lee
+ni una fila. Un negocio ve sus números a través de tres funciones
+`SECURITY DEFINER` — `business_audience_totals`, `business_audience_daily` y
+`business_contact_methods` — que son la única vía de lectura de esa tabla.
+
+Lo que las hace seguras no es RLS sino tres propiedades. **Si alguien las toca,
+las tres tienen que seguir siendo ciertas:**
+
+1. Comprueban la autorización en la primera línea y abortan con un 42501.
+2. Devuelven exclusivamente agregados. Ninguna devuelve una fila, ni un
+   `user_id`, ni un `session_id`.
+3. No construyen SQL dinámico. De fuera solo entran un uuid y un número de
+   días, acotado entre 1 y 365.
+
+Ver [ADR 0019](decisions/0019-audiencia-agregada.md).
+
+**Se cuentan personas, no visitas**
+
+`count(distinct session_id)`, nunca `count(*)`. El panel no enseña un contador
+de visitas en ninguna parte: sería vanidad y además inflable con F5.
+
+El identificador de visitante es un uuid aleatorio en una cookie propia,
+**httpOnly** (ningún script de la página puede leerla), `SameSite=lax`, de 90
+días **sin renovar** — caduca 90 días después de la primera visita, no de la
+última. No lleva correo, ni nombre, ni IP, y no se cruza con nada.
+
+Al salir de El Salvador (Fase 12) habrá que revisar el consentimiento: en la UE
+una cookie de analítica sí lo requiere.
+
+**El propio equipo no cuenta**
+
+Las tres funciones excluyen los eventos cuyo `user_id` pertenece a
+`business_members` del negocio. Sin eso, el primer número que vería un dueño
+sería el de sus propias recargas.
+
+**Deduplicación en el esquema**
+
+Índice único sobre `(session_id, type, occurred_hour, business_id,
+category_id, contact_method, query)` con `nulls not distinct`. La misma
+persona, el mismo evento y la misma hora escriben una fila. Comprobado: seis
+visitas al mismo perfil desde dos navegadores dejan dos filas, no seis.
+
+**Sin identificador no hay evento**
+
+`session_id` es `not null`. Una fila sin él no contaría para nada — las
+métricas cuentan personas distintas — y solo engordaría la tabla.
+
+**El endpoint de clics de contacto**
+
+`POST /api/eventos/contacto` es público, como el resto de la escritura de
+analítica. Valida con Zod, la política RLS exige que el negocio sea visible
+para quien envía, y el índice único impide repetir dentro de la hora.
+
+**Límite conocido, y cuándo deja de ser aceptable**
+
+Quien llame a la API directamente puede rotar el uuid e inflar los números. No
+lo arregla ningún permiso: es analítica escrita desde el cliente. La defensa es
+limitar la frecuencia en el borde, y pertenece a la Fase 8. **Antes de facturar
+por estos números hay que hacerlo.**
+
+**Comprobado con pruebas reales contra la API**
+
+- Ni el propio dueño puede leer `analytics_events` en crudo (42501).
+- Las tres funciones: 401 para un anónimo, 403 para un usuario ajeno, 200 para
+  el equipo del negocio.
+- `/mi-negocio/[id]/audiencia` responde 404 a un usuario ajeno y redirige al
+  login sin sesión.
+- Seis visitas al mismo perfil desde dos navegadores distintos: dos personas.
+- Dos clics de contacto iguales de la misma persona: una fila.
+- El endpoint rechaza un uuid mal formado y un método de contacto inventado.
+- La dueña mirando su propio perfil no aparece en su audiencia.

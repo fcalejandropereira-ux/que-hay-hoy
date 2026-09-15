@@ -148,21 +148,28 @@ Un solo flujo alimenta tres cosas a la vez: el dashboard del negocio, la
 métrica de intención comercial y, más adelante, las recomendaciones. Ver
 [`decisions/0006-analytics-eventos-centralizados.md`](decisions/0006-analytics-eventos-centralizados.md).
 
-**Se registran hoy** (Fase 4): `search`, `business_view`, `category_view`.
+**Se registran hoy**: `search`, `business_view`, `category_view` (Fase 4);
+`contact_click` y `today_view` (Fase 6).
 
 El enum tiene exactamente esos tres y crece a medida que se instrumenten
 pantallas. Un tipo de evento que existe pero que nadie escribe se convierte en
 un cero engañoso en el panel de un negocio.
 
 Previstos para fases siguientes: `product_view`, `post_view`,
-`promotion_view`, `follow_business`, `favorite_product`, `share_post`,
-`whatsapp_click`, `phone_click`, `directions_click`.
+`follow_business`, `favorite_product`, `share_post`.
+
+Cada fila lleva `session_id`, un uuid aleatorio de una cookie propia que
+permite contar **personas** en vez de recargas, y un índice único la
+deduplica por sesión, tipo, sujeto y hora.
 
 **Privacidad, que es lo que manda aquí**: la tabla no tiene política de SELECT.
 Ninguna. Ni el público, ni un negocio sobre sus propios eventos, ni un usuario
-sobre los suyos. La audiencia solo se expondrá agregada, cuando la Fase 6
-escriba las consultas que la agregan. `user_id` lo pone un trigger con
-`auth.uid()`: el cliente no puede fijarlo.
+sobre los suyos. `user_id` lo pone un trigger con `auth.uid()`: el cliente no
+puede fijarlo.
+
+Desde la Fase 6, un negocio ve su audiencia a través de tres funciones
+agregadas SECURITY DEFINER, que son la única vía de lectura de esta tabla. Ver
+[`decisions/0019-audiencia-agregada.md`](decisions/0019-audiencia-agregada.md).
 
 La tabla crecerá rápido: se diseñará pensando en particionado por fecha y en
 vistas materializadas para las métricas agregadas.

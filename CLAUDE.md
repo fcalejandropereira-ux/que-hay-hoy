@@ -4,7 +4,7 @@
 
 Plataforma local de descubrimiento comercial para San Miguel, El Salvador.
 
-Fase actual: **5 terminada** (promociones y SOLO HOY). La siguiente es la Fase 6, analytics.
+Fase actual: **6 terminada** (analytics). La siguiente es la Fase 7, admin y moderación.
 Lee [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) antes de escribir código.
 
 ## Cómo se trabaja aquí
@@ -42,7 +42,9 @@ qué se construyó y señalar las decisiones pendientes.
   cada consulta.
 - Las funciones que expone la API se dejan **SECURITY INVOKER** (el valor por
   defecto), para que RLS siga aplicándose. `SECURITY DEFINER` solo para
-  ayudantes internos que lo necesiten de verdad.
+  ayudantes internos y para devolver agregados que RLS no sabe expresar; en ese
+  caso, autorización en la primera línea, solo agregados y nada de SQL
+  dinámico (ADR 0019).
 - La visibilidad de una tabla que cuelga de otra se delega con una subconsulta
   a la tabla padre, en vez de reescribir sus reglas de estado.
 - Un CHECK que evalúa a NULL **pasa**. Si una rama exige que haya un dato, hay

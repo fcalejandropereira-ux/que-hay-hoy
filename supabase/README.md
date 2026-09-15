@@ -123,6 +123,23 @@ Las credenciales están dentro del archivo.
   visible, en vez de dos que puedan divergir.
 - Después de aplicar, revisar los advisors de seguridad y de rendimiento.
 
+### Un valor de enum no se puede usar en la misma transacción que lo crea
+
+`alter type ... add value` funciona dentro de una transacción, pero el valor
+nuevo **no puede usarse hasta que esa transacción confirme**. Si una migración
+lo añade y otra sentencia suya lo referencia — en un CHECK, por ejemplo —,
+falla. Hay que separarlo en dos migraciones.
+
+### `nulls not distinct` en un índice único
+
+Por defecto, dos nulos son distintos en un índice único, así que las filas con
+columnas nulas nunca chocan entre sí. Para deduplicar sobre una clave que puede
+llevar nulos hay que decirlo:
+
+```sql
+create unique index ... on tabla (a, b, c) nulls not distinct;
+```
+
 ### Un CHECK que evalúa a NULL **pasa**
 
 Es la trampa que más veces cuela datos incoherentes. `check (valor > 0)` con
@@ -169,6 +186,12 @@ Deliberados. Cualquier otro aviso hay que tratarlo como un problema real:
   denegar todo acceso desde el cliente.
 - `platform_admins.granted_by` no tiene índice: la tabla tendrá unas pocas
   filas y un índice ahí no aporta nada.
+- Las tres funciones `business_audience_*` aparecen como SECURITY DEFINER
+  ejecutables por `authenticated` (WARN). Es intencionado y es la única forma
+  de exponer agregados sin exponer filas; lo que las hace seguras está en el
+  [ADR 0019](../docs/decisions/0019-audiencia-agregada.md). Si alguien añade
+  una función SECURITY DEFINER más, este aviso deja de ser rutina: hay que
+  comprobar que cumple las tres propiedades.
 - `promotions_post_id_post_type_fkey` aparece como clave ajena sin índice. No
   lo es en la práctica: `post_id` es la clave primaria y su índice único
   resuelve la búsqueda, con `post_type` como filtro sobre la única fila que

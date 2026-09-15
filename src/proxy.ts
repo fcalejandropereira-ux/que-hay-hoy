@@ -1,17 +1,33 @@
 import type { NextRequest } from "next/server";
 
 import { updateSession } from "@/lib/supabase/session";
+import { ensureVisitorId, setVisitorCookie } from "@/lib/visitor";
 
 /**
  * Proxy (antes `middleware`, renombrado en Next.js 16).
  *
- * Única responsabilidad por ahora: mantener viva la sesión de Supabase
- * refrescando el token en cada navegación. La autorización real NO se decide
- * aquí — vive en las políticas RLS de Postgres y en las comprobaciones
- * server-side de cada ruta. Ver `docs/SECURITY.md`.
+ * Dos responsabilidades, ninguna de ellas de autorización — esa vive en las
+ * políticas RLS de Postgres y en las comprobaciones server-side de cada ruta,
+ * ver `docs/SECURITY.md`:
+ *
+ *   1. Mantener viva la sesión de Supabase refrescando el token.
+ *   2. Dar al visitante un identificador anónimo para la analítica.
+ *
+ * El orden importa: el identificador se escribe en la petición ANTES de
+ * construir la respuesta, porque `NextResponse.next({ request })` congela las
+ * cabeceras en ese momento. Al revés, el primer evento de cada visitante se
+ * perdería.
  */
 export async function proxy(request: NextRequest) {
-  return updateSession(request);
+  const { visitorId, esNuevo } = ensureVisitorId(request);
+
+  const response = await updateSession(request);
+
+  if (esNuevo) {
+    setVisitorCookie(response, visitorId);
+  }
+
+  return response;
 }
 
 export const config = {

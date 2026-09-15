@@ -91,3 +91,23 @@ const timeFormatter = new Intl.DateTimeFormat("es-SV", {
 export function formatTime(value: string): string {
   return timeFormatter.format(new Date(value));
 }
+
+const dayLabelFormatter = new Intl.DateTimeFormat("es-SV", {
+  timeZone: "UTC",
+  day: "numeric",
+  month: "short",
+});
+
+/**
+ * "2026-09-15" -> "15 sept".
+ *
+ * Deliberadamente NO usa la zona de la ciudad, al revés que el resto de este
+ * archivo. Un `date` de PostgreSQL ya es un día del calendario, no un
+ * instante: pasarlo por `new Date()` lo convierte en medianoche UTC, y
+ * formatearlo en hora de San Miguel lo retrasaría un día. Comprobado: el 15 se
+ * mostraba como 14.
+ */
+export function formatDayLabel(dia: string): string {
+  const [year, month, day] = dia.split("-").map(Number);
+  return dayLabelFormatter.format(new Date(Date.UTC(year, month - 1, day)));
+}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { siteConfig } from "@/config/site";
+import { recordEvent } from "@/features/analytics";
 import { PostCard, getLivePosts, limitPerBusiness } from "@/features/posts";
 import { cityDayRange, formatTime } from "@/lib/datetime";
 
@@ -43,6 +44,10 @@ export default async function HoyPage() {
   ).slice(0, 8);
 
   const vacio = urgentes.length === 0 && vigentes.length === 0;
+
+  // Se mide aparte del Home a propósito: descubrir y aprovechar son dos
+  // intenciones distintas, y mezclarlas daría un número que no dice nada.
+  await recordEvent({ type: "today_view" });
 
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-12">

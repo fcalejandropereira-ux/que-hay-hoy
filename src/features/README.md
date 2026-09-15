@@ -69,9 +69,9 @@ asunto del módulo `businesses`, y buscar productos del de `products`. Lo que
 vive aquí son las piezas que el descubrimiento comparte entre pantallas y que
 no pertenecen a ningún dominio: el buscador y el botón de cercanía.
 
-`analytics` **no tiene `queries.ts` tampoco**, porque en esta fase nadie lee.
-La tabla no tiene política de SELECT a propósito. La lectura, siempre agregada,
-llega en la Fase 6.
+`analytics` **lee solo agregados**. Su `queries.ts` no consulta la tabla: llama
+a funciones de la base de datos que devuelven cuentas y nunca filas. La tabla
+sigue sin política de SELECT.
 
 `promotions` **no tiene `queries.ts` ni `actions.ts`**: una promoción no
 existe sin su publicación, así que quien la lee y la escribe es `posts`, que

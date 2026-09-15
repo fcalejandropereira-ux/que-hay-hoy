@@ -18,27 +18,36 @@ export type Database = {
         Row: {
           business_id: string | null
           category_id: string | null
+          contact_method: Database["public"]["Enums"]["contact_method"] | null
           id: number
           occurred_at: string
+          occurred_hour: string | null
           query: string | null
+          session_id: string
           type: Database["public"]["Enums"]["analytics_event_type"]
           user_id: string | null
         }
         Insert: {
           business_id?: string | null
           category_id?: string | null
+          contact_method?: Database["public"]["Enums"]["contact_method"] | null
           id?: never
           occurred_at?: string
+          occurred_hour?: string | null
           query?: string | null
+          session_id: string
           type: Database["public"]["Enums"]["analytics_event_type"]
           user_id?: string | null
         }
         Update: {
           business_id?: string | null
           category_id?: string | null
+          contact_method?: Database["public"]["Enums"]["contact_method"] | null
           id?: never
           occurred_at?: string
+          occurred_hour?: string | null
           query?: string | null
+          session_id?: string
           type?: Database["public"]["Enums"]["analytics_event_type"]
           user_id?: string | null
         }
@@ -512,6 +521,30 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      business_audience_daily: {
+        Args: { p_business_id: string; p_days?: number }
+        Returns: {
+          contactos: number
+          dia: string
+          personas: number
+        }[]
+      }
+      business_audience_totals: {
+        Args: { p_business_id: string; p_days?: number }
+        Returns: {
+          contactos: number
+          contactos_previos: number
+          personas: number
+          personas_previas: number
+        }[]
+      }
+      business_contact_methods: {
+        Args: { p_business_id: string; p_days?: number }
+        Returns: {
+          metodo: Database["public"]["Enums"]["contact_method"]
+          personas: number
+        }[]
+      }
       businesses_near: {
         Args: {
           p_lat: number
@@ -611,9 +644,21 @@ export type Database = {
       }
     }
     Enums: {
-      analytics_event_type: "search" | "business_view" | "category_view"
+      analytics_event_type:
+        | "search"
+        | "business_view"
+        | "category_view"
+        | "contact_click"
+        | "today_view"
       business_role: "owner" | "manager" | "editor"
       business_status: "pending" | "approved" | "rejected" | "suspended"
+      contact_method:
+        | "whatsapp"
+        | "phone"
+        | "directions"
+        | "website"
+        | "instagram"
+        | "facebook"
       discount_type: "percentage" | "fixed" | "price" | "freebie" | "other"
       post_status: "draft" | "published" | "archived"
       post_type: "promotion" | "product" | "announcement" | "event"
@@ -744,9 +789,23 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      analytics_event_type: ["search", "business_view", "category_view"],
+      analytics_event_type: [
+        "search",
+        "business_view",
+        "category_view",
+        "contact_click",
+        "today_view",
+      ],
       business_role: ["owner", "manager", "editor"],
       business_status: ["pending", "approved", "rejected", "suspended"],
+      contact_method: [
+        "whatsapp",
+        "phone",
+        "directions",
+        "website",
+        "instagram",
+        "facebook",
+      ],
       discount_type: ["percentage", "fixed", "price", "freebie", "other"],
       post_status: ["draft", "published", "archived"],
       post_type: ["promotion", "product", "announcement", "event"],

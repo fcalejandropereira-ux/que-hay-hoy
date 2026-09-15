@@ -26,3 +26,4 @@ sustituya y se marca la anterior como superada.
 | 0016 | [Cercanía sin mapa: geolocalización a petición](0016-ubicacion-del-visitante.md)                 | 4    |
 | 0017 | [La promoción es una publicación, y el esquema lo garantiza](0017-promociones-tabla-satelite.md) | 5    |
 | 0018 | [SOLO HOY es lo que se acaba, no lo que hay](0018-solo-hoy.md)                                   | 5    |
+| 0019 | [La audiencia se lee por funciones agregadas, no por RLS](0019-audiencia-agregada.md)            | 6    |
