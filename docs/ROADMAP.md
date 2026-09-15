@@ -8,8 +8,8 @@ verifica que no rompe lo anterior antes de empezar la siguiente.
 | **0** | Fundación y arquitectura                             | **Terminada** |
 | **1** | Auth, usuarios, perfiles y onboarding                | **Terminada** |
 | **2** | Negocios, perfiles de negocio y panel de negocio     | **Terminada** |
-| 3     | Productos, catálogo y publicaciones                  | Siguiente     |
-| 4     | Descubrimiento: Home, categorías y búsqueda          | Pendiente     |
+| **3** | Productos, catálogo y publicaciones                  | **Terminada** |
+| 4     | Descubrimiento: Home, categorías y búsqueda          | Siguiente     |
 | 5     | Promociones, ofertas y contenido temporal (SOLO HOY) | Pendiente     |
 | 6     | Analytics                                            | Pendiente     |
 | 7     | Admin y moderación                                   | Pendiente     |
@@ -86,28 +86,75 @@ Aplazado: los intereses del usuario, que dependen de `categories`.
 
 ---
 
-## Fase 3 — Productos y publicaciones (siguiente)
+## Fase 3 — Productos y publicaciones (terminada)
+
+**Base de datos**
+
+- `products`: catálogo permanente del negocio, con precio, precio anterior,
+  imagen, disponibilidad y destacado.
+- `posts`: la tabla central de contenido, con tipo, temporalidad
+  (`starts_at` / `ends_at`) y estado.
+- Buckets `product-images` y `post-images`.
+
+**Aplicación**
+
+- Gestión del catálogo desde el panel: crear, editar y eliminar productos.
+- Gestión de publicaciones, con estado visible de un vistazo: visible,
+  programada, caducada o borrador.
+- Perfil público con secciones de novedades y catálogo.
+
+**Decisiones tomadas en esta fase**
+
+- **Precio e imagen son opcionales.** Muchos negocios ofrecen servicios con
+  precio a consultar; exigir una cifra haría que se inventen números o que no
+  publiquen. Un producto sin precio se muestra como "Precio a consultar".
+- **El precio anterior debe ser mayor que el actual**, con una restricción en
+  la base de datos: si no lo es, no es un descuento.
+- **Solo se pueden crear publicaciones de tipo novedad y producto destacado.**
+  El enum incluye `promotion` y `event` desde el principio porque añadir un
+  valor es trivial, pero su interfaz llega en la Fase 5.
+- **El orden es por destacados y fecha**, no manual. Reordenar a mano pide
+  arrastrar y soltar, que hoy no se justifica.
+- **Las horas se interpretan en la zona de la ciudad**, ver
+  [ADR 0014](decisions/0014-zona-horaria.md).
+
+**Aplazado a propósito**
+
+- **`product_categories`.** Estaba en el plan de esta fase, pero una tabla de
+  unión que nadie escribe ni lee todavía es peso muerto. Llega en la Fase 4,
+  con los filtros del descubrimiento que la necesitan.
+- **Reordenar el catálogo a mano.**
+- **Borrado de imágenes antiguas** al reemplazar la de un producto: se
+  conservan en el bucket. Con volumen real habrá que limpiarlas.
+
+---
+
+## Fase 4 — Descubrimiento (siguiente)
 
 Alcance previsto:
 
-- `products` con precio, precio anterior, imagen y disponibilidad.
-- `product_categories`, la relación N:M con el catálogo de categorías.
-- `posts`: la tabla central de publicaciones con su campo de tipo y, desde el
-  principio, `starts_at` y `ends_at`. Ver
-  [ADR 0004](decisions/0004-publicaciones-unificadas.md).
-- Gestión de productos y publicaciones desde el panel del negocio.
-- Productos y publicaciones visibles en el perfil público.
+- Home de verdad: qué hay hoy en San Miguel, con lo reciente y lo vigente.
+- Búsqueda de negocios y productos.
+- Navegación por categorías, con `product_categories` para poder filtrar
+  productos por categoría y no solo por la del negocio.
+- Cercanía: consultas con PostGIS y, con ellas, un selector de ubicación en
+  mapa que sustituya los campos de coordenadas a mano.
+- Diseño de `analytics_events`, aunque su explotación sea de la Fase 6.
 
 Decisiones a tomar al empezar:
 
-- Si un producto puede existir sin imagen y sin precio.
-- Qué tipos de publicación entran en esta fase y cuáles esperan a la Fase 5.
-- Si los productos se ordenan a mano o por fecha.
+- Qué ordena el Home antes de que existan datos de comportamiento.
+- Si la búsqueda usa `pg_trgm`, búsqueda de texto completo de PostgreSQL o
+  PGroonga, que también está disponible en el proyecto.
+- Si se pide la ubicación del navegador o se elige la zona a mano.
 
 ---
 
 ## Notas sobre fases posteriores
 
+- La **Fase 5** construye sobre la temporalidad que ya tienen las
+  publicaciones: SOLO HOY será una consulta sobre `starts_at` y `ends_at`, más
+  la tabla satélite `promotions` y los dos tipos de publicación que quedan.
 - La **Fase 6** consume la tabla de eventos, que se diseña en la Fase 4 aunque
   no se explote hasta más tarde.
 - La **Fase 7** debe sustituir la aprobación por SQL por un panel real.

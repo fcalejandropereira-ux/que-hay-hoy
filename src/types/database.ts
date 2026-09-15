@@ -4,7 +4,7 @@
  * NO editar a mano. Regenerar con:
  *   npm run db:types
  *
- * Última generación: Fase 2 (categories, businesses, business_members, business_hours).
+ * Última generación: Fase 3 (products, posts).
  */
 export type Json =
   | string
@@ -234,6 +234,119 @@ export type Database = {
         }
         Relationships: []
       }
+      posts: {
+        Row: {
+          body: string | null
+          business_id: string
+          created_at: string
+          created_by: string | null
+          ends_at: string | null
+          id: string
+          image_url: string | null
+          product_id: string | null
+          starts_at: string
+          status: Database["public"]["Enums"]["post_status"]
+          title: string
+          type: Database["public"]["Enums"]["post_type"]
+          updated_at: string
+        }
+        Insert: {
+          body?: string | null
+          business_id: string
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          id?: string
+          image_url?: string | null
+          product_id?: string | null
+          starts_at?: string
+          status?: Database["public"]["Enums"]["post_status"]
+          title: string
+          type?: Database["public"]["Enums"]["post_type"]
+          updated_at?: string
+        }
+        Update: {
+          body?: string | null
+          business_id?: string
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          id?: string
+          image_url?: string | null
+          product_id?: string | null
+          starts_at?: string
+          status?: Database["public"]["Enums"]["post_status"]
+          title?: string
+          type?: Database["public"]["Enums"]["post_type"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "posts_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          business_id: string
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          is_available: boolean
+          is_featured: boolean
+          name: string
+          previous_price: number | null
+          price: number | null
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          is_available?: boolean
+          is_featured?: boolean
+          name: string
+          previous_price?: number | null
+          price?: number | null
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          is_available?: boolean
+          is_featured?: boolean
+          name?: string
+          previous_price?: number | null
+          price?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "products_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -274,6 +387,8 @@ export type Database = {
     Enums: {
       business_role: "owner" | "manager" | "editor"
       business_status: "pending" | "approved" | "rejected" | "suspended"
+      post_status: "draft" | "published" | "archived"
+      post_type: "promotion" | "product" | "announcement" | "event"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -403,6 +518,8 @@ export const Constants = {
     Enums: {
       business_role: ["owner", "manager", "editor"],
       business_status: ["pending", "approved", "rejected", "suspended"],
+      post_status: ["draft", "published", "archived"],
+      post_type: ["promotion", "product", "announcement", "event"],
     },
   },
 } as const

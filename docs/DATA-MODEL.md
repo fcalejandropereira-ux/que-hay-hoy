@@ -1,9 +1,9 @@
 # Modelo de datos (conceptual)
 
 > **Estado:** implementadas `profiles`, `platform_admins`, `categories`,
-> `businesses`, `business_members` y `business_hours` (marcadas con ✓). El
-> resto sigue siendo un plan: fija el destino para que cada fase añada tablas
-> sin contradecir a las anteriores.
+> `businesses`, `business_members`, `business_hours`, `products` y `posts`
+> (marcadas con ✓). El resto sigue siendo un plan: fija el destino para que
+> cada fase añada tablas sin contradecir a las anteriores.
 
 Las tablas se crearán como migraciones SQL en `supabase/migrations/`, cada una
 con RLS activado desde su creación.

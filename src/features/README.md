@@ -52,9 +52,10 @@ salte con un mensaje claro en vez de como un fallo confuso del bundler.
 | ------------ | ---- | ------------ |
 | `auth`       | 1    | Implementado |
 | `profiles`   | 1    | Implementado |
-| `businesses` | 2    | Pendiente    |
-| `products`   | 3    | Pendiente    |
-| `posts`      | 3    | Pendiente    |
+| `categories` | 2    | Implementado |
+| `businesses` | 2    | Implementado |
+| `products`   | 3    | Implementado |
+| `posts`      | 3    | Implementado |
 | `discovery`  | 4    | Pendiente    |
 | `favorites`  | 4    | Pendiente    |
 | `promotions` | 5    | Pendiente    |

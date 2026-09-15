@@ -19,6 +19,16 @@ export const siteConfig = {
     /** Centro aproximado de la ciudad. Solo para encuadres de mapa por defecto. */
     center: { lat: 13.4833, lng: -88.1833 },
     timeZone: "America/El_Salvador",
+    /**
+     * Desfase fijo respecto a UTC, en minutos.
+     *
+     * El Salvador no aplica horario de verano, así que el desfase es constante
+     * todo el año. Eso permite convertir las horas que escribe un negocio sin
+     * depender de la zona horaria del servidor ni de una librería de fechas.
+     * Al expandirse a otros países (Fase 12) habrá que sustituirlo por un
+     * cálculo real por zona.
+     */
+    utcOffsetMinutes: -360,
   },
 } as const;
 

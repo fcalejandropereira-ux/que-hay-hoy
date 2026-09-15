@@ -13,6 +13,8 @@ import {
   getBusinessBySlug,
   getBusinessHours,
 } from "@/features/businesses";
+import { PostCard, getBusinessPosts } from "@/features/posts";
+import { ProductCard, getBusinessProducts } from "@/features/products";
 
 export async function generateMetadata(
   props: PageProps<"/negocios/[slug]">,
@@ -40,7 +42,13 @@ export default async function NegocioPage(
     notFound();
   }
 
-  const hours = await getBusinessHours(business.id);
+  // Las tres consultas son independientes entre sí, así que se lanzan a la
+  // vez en lugar de una detrás de otra.
+  const [hours, posts, products] = await Promise.all([
+    getBusinessHours(business.id),
+    getBusinessPosts(business.id),
+    getBusinessProducts(business.id),
+  ]);
   const enRevision = business.status !== "approved";
 
   return (
@@ -108,6 +116,28 @@ export default async function NegocioPage(
       </div>
 
       <Separator className="my-8" />
+
+      {posts.length > 0 && (
+        <section className="mb-8">
+          <h2 className="mb-3 text-sm font-medium">Novedades</h2>
+          <div className="grid gap-4">
+            {posts.map((post) => (
+              <PostCard key={post.id} post={post} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {products.length > 0 && (
+        <section className="mb-8">
+          <h2 className="mb-3 text-sm font-medium">Catálogo</h2>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section>
         <h2 className="mb-3 text-sm font-medium">Horarios</h2>

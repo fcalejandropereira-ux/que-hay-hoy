@@ -1,0 +1,82 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { PackageIcon, PlusIcon } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { requireMyBusiness } from "@/features/businesses";
+import { formatPrice, getBusinessProducts } from "@/features/products";
+
+export const metadata: Metadata = {
+  title: "Catálogo",
+};
+
+export default async function ProductosPage(
+  props: PageProps<"/mi-negocio/[id]/productos">,
+) {
+  const { id } = await props.params;
+  const { business } = await requireMyBusiness(id);
+  const products = await getBusinessProducts(business.id);
+
+  return (
+    <div className="mx-auto w-full max-w-2xl px-6 py-12">
+      <Link
+        href={`/mi-negocio/${business.id}`}
+        className="text-sm text-muted-foreground hover:underline"
+      >
+        ← {business.name}
+      </Link>
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Catálogo</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {products.length === 0
+              ? "Todavía no tienes productos."
+              : `${products.length} producto${products.length === 1 ? "" : "s"}.`}
+          </p>
+        </div>
+
+        <Button asChild>
+          <Link href={`/mi-negocio/${business.id}/productos/nuevo`}>
+            <PlusIcon aria-hidden />
+            Nuevo producto
+          </Link>
+        </Button>
+      </div>
+
+      <div className="mt-8 grid gap-3">
+        {products.length === 0 ? (
+          <div className="grid justify-items-center gap-3 rounded-xl border border-dashed border-border/60 px-6 py-16 text-center">
+            <PackageIcon className="size-6 text-muted-foreground" aria-hidden />
+            <p className="text-sm text-muted-foreground">
+              Añade lo que vendes para que la gente sepa qué puede encontrar.
+            </p>
+          </div>
+        ) : (
+          products.map((product) => (
+            <Link
+              key={product.id}
+              href={`/mi-negocio/${business.id}/productos/${product.id}`}
+              className="flex flex-wrap items-center gap-3 rounded-xl border border-border/60 p-4 transition-colors hover:bg-muted/40"
+            >
+              <span className="flex-1 font-medium">{product.name}</span>
+
+              {product.is_featured && (
+                <Badge variant="outline">Destacado</Badge>
+              )}
+              {!product.is_available && (
+                <Badge variant="secondary">Agotado</Badge>
+              )}
+
+              <span className="text-sm text-muted-foreground">
+                {formatPrice(product.price) ?? "A consultar"}
+              </span>
+            </Link>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}

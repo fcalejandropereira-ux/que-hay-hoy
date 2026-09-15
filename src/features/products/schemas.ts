@@ -1,0 +1,60 @@
+import { z } from "zod";
+
+/**
+ * Los límites coinciden con las restricciones CHECK de la tabla `products`.
+ *
+ * Precio e imagen son opcionales a propósito: muchos negocios ofrecen
+ * servicios con precio a consultar, y exigir una cifra haría que se inventen
+ * números o que no publiquen nada.
+ */
+
+/** Campo de precio: vacío significa "sin precio", no cero. */
+function priceField(nombre: string) {
+  return z.preprocess(
+    (value) =>
+      typeof value === "string" && value.trim() === "" ? undefined : value,
+    z.coerce
+      .number({ message: `${nombre} debe ser un número.` })
+      .min(0, { message: `${nombre} no puede ser negativo.` })
+      .max(99999999, { message: `${nombre} es demasiado alto.` })
+      .optional(),
+  );
+}
+
+export const productSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2, { message: "El nombre debe tener al menos 2 caracteres." })
+      .max(100, { message: "El nombre no puede superar los 100 caracteres." }),
+    description: z
+      .string()
+      .trim()
+      .max(600, {
+        message: "La descripción no puede superar los 600 caracteres.",
+      })
+      .optional(),
+    price: priceField("El precio"),
+    previousPrice: priceField("El precio anterior"),
+    isAvailable: z.boolean(),
+    isFeatured: z.boolean(),
+  })
+  .refine(
+    (data) =>
+      data.previousPrice === undefined ||
+      data.price === undefined ||
+      data.previousPrice > data.price,
+    {
+      message:
+        "El precio anterior debe ser mayor que el actual; si no, no es un descuento.",
+      path: ["previousPrice"],
+    },
+  );
+
+export const PRODUCT_IMAGE_MIME_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+];
+export const PRODUCT_IMAGE_MAX_BYTES = 3 * 1024 * 1024;

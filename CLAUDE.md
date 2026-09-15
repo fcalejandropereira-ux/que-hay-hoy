@@ -4,7 +4,7 @@
 
 Plataforma local de descubrimiento comercial para San Miguel, El Salvador.
 
-Fase actual: **2 terminada** (negocios). La siguiente es la Fase 3, productos y publicaciones.
+Fase actual: **3 terminada** (productos y publicaciones). La siguiente es la Fase 4, descubrimiento.
 Lee [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) antes de escribir código.
 
 ## Cómo se trabaja aquí

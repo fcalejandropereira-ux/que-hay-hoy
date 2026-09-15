@@ -232,3 +232,51 @@ la clave secreta.
 - Proveedor de correo real.
 - Activar la protección contra contraseñas filtradas en Supabase Auth.
 - Borrar los datos de prueba de `supabase/seed-dev.sql`.
+
+---
+
+## 9. Qué añadió la Fase 3
+
+**Tablas**
+
+| Tabla      | RLS | Lectura                                          | Escritura         |
+| ---------- | --- | ------------------------------------------------ | ----------------- |
+| `products` | Sí  | La que tenga el negocio                          | Cualquier miembro |
+| `posts`    | Sí  | Publicadas y vigentes; el equipo ve todo lo suyo | Cualquier miembro |
+
+Los productos y las publicaciones son **contenido**: los gestiona cualquier
+miembro del equipo, incluido el rol `editor`. Editar los datos del negocio
+sigue siendo cosa de propietarios y gerentes.
+
+**La visibilidad se delega, no se duplica**
+
+Las políticas de `products` y `posts` preguntan si el negocio es visible con
+una subconsulta a `businesses`, que pasa por las políticas de esa tabla. Así
+hay una sola definición de "negocio visible" y no dos que puedan divergir
+cuando cambien los estados.
+
+**Temporalidad**
+
+Una publicación es pública cuando está `published`, ya ha empezado y no ha
+caducado. El equipo ve además sus borradores, lo programado y lo caducado. La
+condición vive en la política, no en la consulta de la aplicación: quien
+consulte la API directamente obtiene lo mismo.
+
+**Restricciones que impiden datos incoherentes**
+
+- `products_previous_price_mayor`: un precio tachado que no sea mayor que el
+  actual no es un descuento.
+- `posts_vigencia`: la fecha de fin debe ser posterior a la de inicio.
+- `posts_producto_coherente`: una publicación de tipo producto debe decir qué
+  producto destaca.
+
+**Comprobado con pruebas reales contra la API**
+
+- Un anónimo ve las 3 publicaciones vigentes de las 6 que existen: no ve la
+  programada, ni la caducada, ni el borrador.
+- El dueño ve las 6; un usuario ajeno ve las mismas 3 que el público.
+- Los productos de un negocio en revisión no los ve nadie de fuera del equipo.
+- Un usuario no puede publicar ni borrar en el negocio de otro.
+- Las tres restricciones anteriores rechazan los datos incoherentes.
+- Una hora escrita como las 10:00 se guarda como las 16:00 UTC y se vuelve a
+  leer como las 10:00 en San Miguel.

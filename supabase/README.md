@@ -96,8 +96,21 @@ Las credenciales están dentro del archivo.
 - Las condiciones que no dependen de la fila se envuelven en un subselect
   (`(select private.is_platform_admin())`) para que se evalúen una vez por
   consulta y no una vez por fila.
-- Índices para las columnas por las que se va a filtrar u ordenar.
+- Índices para las columnas por las que se va a filtrar u ordenar, y también
+  para las claves foráneas con `on delete set null` o `cascade`: borrar la
+  fila referenciada recorre la tabla entera si no hay índice.
+- La visibilidad de una tabla que cuelga de otra se delega con una subconsulta
+  (`exists (select 1 from businesses b where b.id = business_id)`), que pasa
+  por las políticas de la tabla padre. Así hay una sola definición de qué es
+  visible, en vez de dos que puedan divergir.
 - Después de aplicar, revisar los advisors de seguridad y de rendimiento.
+
+### Nota sobre inserciones en lote
+
+PostgREST exige que todos los objetos de un array de inserción tengan
+**exactamente las mismas claves**; si no, responde
+`PGRST102 All object keys must match`. Al insertar varias filas hay que
+rellenar con `null` las columnas que falten en alguna.
 
 ### Avisos de los advisors aceptados
 
@@ -107,9 +120,8 @@ Deliberados. Cualquier otro aviso hay que tratarlo como un problema real:
   denegar todo acceso desde el cliente.
 - `platform_admins.granted_by` no tiene índice: la tabla tendrá unas pocas
   filas y un índice ahí no aporta nada.
-- Índices "sin usar" en `categories` y `businesses`: existen para cuando haya
-  volumen real. Con dos negocios de prueba, PostgreSQL recorre la tabla entera
-  porque es más rápido.
+- Índices "sin usar": existen para cuando haya volumen real. Con un puñado de
+  filas de prueba, PostgreSQL recorre la tabla entera porque es más rápido.
 
 Ver [`../docs/SECURITY.md`](../docs/SECURITY.md) y
 [`../docs/DATA-MODEL.md`](../docs/DATA-MODEL.md).

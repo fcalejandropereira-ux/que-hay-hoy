@@ -13,10 +13,10 @@ La pregunta que responde el producto:
 
 ## Estado actual
 
-**Fase 2 terminada — negocios.** Ya se puede crear una cuenta, registrar un
-negocio, completar sus datos, imágenes y horarios, y verlo publicado en el
-directorio con sus botones de contacto. Todavía no hay productos ni
-publicaciones: eso empieza en la Fase 3.
+**Fase 3 terminada — productos y publicaciones.** Un negocio ya puede
+registrarse, completar sus datos y horarios, publicar su catálogo y contar
+novedades, y todo eso se ve en su perfil público. Falta la experiencia de
+descubrimiento (Home, búsqueda, cercanía), que es la Fase 4.
 
 El roadmap completo está en [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
@@ -155,7 +155,8 @@ que-hay-hoy/
 │   │   ├── layout/            Cabecera, pie y menú de usuario
 │   │   └── ui/                Componentes de shadcn/ui
 │   ├── config/site.ts         Nombre, descripción y ciudad activa
-│   ├── features/              Dominio: auth, profiles, categories, businesses
+│   ├── features/              Dominio: auth, profiles, categories,
+│   │                          businesses, products, posts
 │   ├── lib/                   env, forms y clientes de Supabase
 │   ├── types/database.ts      Tipos generados desde el esquema (no editar)
 │   └── proxy.ts               Refresco de sesión en cada petición

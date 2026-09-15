@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { ClockIcon, ExternalLinkIcon, PencilIcon } from "lucide-react";
+import {
+  ClockIcon,
+  ExternalLinkIcon,
+  MegaphoneIcon,
+  PackageIcon,
+  PencilIcon,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -101,6 +107,36 @@ export default async function PanelNegocioPage(
               <Link href={`/mi-negocio/${business.id}/horarios`}>
                 <ClockIcon aria-hidden />
                 Editar horarios
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Catálogo</CardTitle>
+            <CardDescription>Lo que vendes u ofreces.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/mi-negocio/${business.id}/productos`}>
+                <PackageIcon aria-hidden />
+                Gestionar catálogo
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Publicaciones</CardTitle>
+            <CardDescription>Novedades y productos destacados.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/mi-negocio/${business.id}/publicaciones`}>
+                <MegaphoneIcon aria-hidden />
+                Gestionar publicaciones
               </Link>
             </Button>
           </CardContent>

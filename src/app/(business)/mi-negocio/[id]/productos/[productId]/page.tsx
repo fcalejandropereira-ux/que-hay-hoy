@@ -1,0 +1,76 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { DeleteButton } from "@/components/form/delete-button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { requireMyBusiness } from "@/features/businesses";
+import {
+  ProductForm,
+  deleteProductAction,
+  requireProduct,
+  updateProductAction,
+} from "@/features/products";
+
+export const metadata: Metadata = {
+  title: "Editar producto",
+};
+
+export default async function EditarProductoPage(
+  props: PageProps<"/mi-negocio/[id]/productos/[productId]">,
+) {
+  const { id, productId } = await props.params;
+  const { business } = await requireMyBusiness(id);
+  const product = await requireProduct(business.id, productId);
+
+  return (
+    <div className="mx-auto grid w-full max-w-xl gap-6 px-6 py-12">
+      <Link
+        href={`/mi-negocio/${business.id}/productos`}
+        className="text-sm text-muted-foreground hover:underline"
+      >
+        ← Catálogo
+      </Link>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{product.name}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ProductForm
+            action={updateProductAction}
+            businessId={business.id}
+            product={product}
+            submitLabel="Guardar cambios"
+          />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Eliminar</CardTitle>
+          <CardDescription>
+            El producto desaparece del catálogo. Las publicaciones que lo
+            destacaban se conservan, pero dejan de mostrarlo.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form action={deleteProductAction}>
+            <input type="hidden" name="businessId" value={business.id} />
+            <input type="hidden" name="productId" value={product.id} />
+            <DeleteButton
+              confirmText={`¿Eliminar "${product.name}" del catálogo?`}
+            >
+              Eliminar producto
+            </DeleteButton>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
