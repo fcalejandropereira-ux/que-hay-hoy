@@ -13,16 +13,42 @@ export const dynamic = "force-dynamic";
  */
 export async function GET() {
   const supabase = await checkSupabase();
+  const escritura = checkWriteToken();
+  const ok = supabase.ok && escritura.ok;
 
   return NextResponse.json(
     {
-      status: supabase.ok ? "ok" : "degraded",
+      status: ok ? "ok" : "degraded",
       app: "que-hay-hoy",
       timestamp: new Date().toISOString(),
-      checks: { supabase },
+      checks: { supabase, escritura },
     },
-    { status: supabase.ok ? 200 : 503 },
+    { status: ok ? 200 : 503 },
   );
+}
+
+/**
+ * ¿Está configurado el secreto de escritura?
+ *
+ * Existe porque el secreto se lee al atender una petición y no al construir
+ * —que es lo correcto para un secreto— y eso tiene una consecuencia: un valor
+ * mal puesto ya no rompe el despliegue, rompe las páginas. Esta comprobación
+ * lo devuelve a un sitio donde se ve de un vistazo.
+ *
+ * Dice **si hay valor, nunca cuál**, y no compara nada que venga de fuera: no
+ * es un oráculo con el que adivinar el secreto a base de intentos. Que
+ * coincida con el de la base de datos es otra cosa, y eso lo dice la
+ * analítica en los registros del servidor.
+ */
+function checkWriteToken() {
+  // Se lee `process.env` directamente y no `serverEnv`, que lanzaría: el
+  // trabajo de esta función es informar del fallo, no propagarlo.
+  const valor = process.env.QHH_WRITE_TOKEN;
+
+  return {
+    ok: Boolean(valor && valor.trim() !== ""),
+    variable: "QHH_WRITE_TOKEN",
+  };
 }
 
 async function checkSupabase() {
