@@ -46,6 +46,17 @@ export const serverEnv = {
    *
    * Tiene que valer lo mismo que la fila `write_token` de `private.app_secrets`
    * en el proyecto de Supabase al que apunte esta instancia.
+   *
+   * **Es un getter, y eso importa.** Al leerse solo cuando alguien lo usa, el
+   * secreto hace falta al atender una petición y no al construir. Así se puede
+   * marcar como sensible en el panel del despliegue —que es lo correcto para
+   * un secreto de verdad— sin que el build se caiga por no poder verlo.
+   *
+   * Lo contrario pasa con las `NEXT_PUBLIC_*` de `./env`: esas Next.js las
+   * incrusta en el JavaScript del navegador, así que tienen que estar
+   * disponibles al construir y marcarlas como sensibles es una contradicción.
    */
-  writeToken: required("QHH_WRITE_TOKEN", process.env.QHH_WRITE_TOKEN),
+  get writeToken(): string {
+    return required("QHH_WRITE_TOKEN", process.env.QHH_WRITE_TOKEN);
+  },
 } as const;
