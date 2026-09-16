@@ -12,11 +12,30 @@
  * Ver `docs/decisions/0008-validacion-de-entorno.md`.
  */
 
+/**
+ * Qué variables públicas ve el proceso ahora mismo. **Solo los nombres.**
+ *
+ * Un nombre de variable `NEXT_PUBLIC_*` no es un secreto —acaba en el HTML por
+ * definición— y saber cuáles llegaron de verdad convierte "falta una variable"
+ * en "la escribiste distinta" sin tener que adivinar. Es la diferencia entre
+ * un error que se resuelve en un vistazo y uno que cuesta tres despliegues.
+ */
+function publicasVisibles(): string {
+  const nombres = Object.keys(process.env)
+    .filter((clave) => clave.startsWith("NEXT_PUBLIC_"))
+    .sort();
+
+  return nombres.length > 0 ? nombres.join(", ") : "ninguna";
+}
+
 function required(name: string, value: string | undefined): string {
   if (!value || value.trim() === "") {
     throw new Error(
       `[env] Falta la variable de entorno ${name}. ` +
-        `Copia .env.example a .env.local y completa sus valores.`,
+        `En local: copia .env.example a .env.local y completa sus valores. ` +
+        `En el despliegue: panel del proveedor, y hay que reconstruir después ` +
+        `de añadirlas. ` +
+        `Variables NEXT_PUBLIC_* que este proceso sí ve: ${publicasVisibles()}.`,
     );
   }
   return value.trim();

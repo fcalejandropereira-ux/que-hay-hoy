@@ -17,10 +17,19 @@ import "server-only";
 
 function required(name: string, value: string | undefined): string {
   if (!value || value.trim() === "") {
+    // Igual que en `env.ts`, solo los nombres que empiezan por `QHH_`, nunca
+    // los valores: aquí sí son secretos. Basta para distinguir "no la puse"
+    // de "la escribí distinta".
+    const nombres = Object.keys(process.env)
+      .filter((clave) => clave.startsWith("QHH_"))
+      .sort();
+
     throw new Error(
       `[env] Falta la variable de entorno secreta ${name}. ` +
-        `Copia .env.example a .env.local y completa sus valores. ` +
-        `En producción se configura en el panel del despliegue.`,
+        `En local: copia .env.example a .env.local y completa sus valores. ` +
+        `En el despliegue: panel del proveedor, y sin el prefijo NEXT_PUBLIC_. ` +
+        `Variables QHH_* que este proceso sí ve: ` +
+        `${nombres.length > 0 ? nombres.join(", ") : "ninguna"}.`,
     );
   }
   return value.trim();
