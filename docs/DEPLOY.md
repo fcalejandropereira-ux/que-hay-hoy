@@ -3,9 +3,21 @@
 Guion para poner «¿Qué hay hoy?» en producción. Se sigue de arriba abajo; cada
 paso dice qué comprobar antes de pasar al siguiente.
 
-Lo que hay hoy en Supabase es el proyecto de **desarrollo**, con datos de
-prueba y cuentas cuya contraseña está escrita en el repositorio. No se
-convierte en producción: se crea uno nuevo.
+## El proyecto de Supabase
+
+Se decidió **reutilizar el proyecto existente** (`que-hay-hoy`,
+`yppodpymouneydmuqxtx`) como producción, en vez de crear uno nuevo: el plan
+gratuito de la organización permite dos proyectos y los dos estaban ocupados.
+
+Consecuencias que conviene tener presentes:
+
+- **No hay entorno de desarrollo separado.** Lo que se pruebe en local escribe
+  en la misma base de datos que usarán los negocios reales.
+- **Los datos de prueba están dentro** y hay que borrarlos (paso 5), no basta
+  con no mirarlos.
+- Si algún día hace falta separar los entornos, es crear el proyecto nuevo,
+  aplicar las migraciones y cambiar dos variables de entorno. El esquema entero
+  vive en `supabase/migrations/`, así que el coste es bajo.
 
 ---
 
@@ -16,61 +28,27 @@ convierte en producción: se crea uno nuevo.
 | Escritura de analítica solo desde nuestro servidor | Hecho (Fase 8, [ADR 0021](decisions/0021-escritura-de-confianza.md)) |
 | Cabeceras de seguridad                             | Hecho (Fase 8)                                                       |
 | `robots.txt` y `sitemap.xml`                       | Hecho (Fase 8)                                                       |
-| Proveedor de correo real                           | **Pendiente, paso 3**                                                |
-| Protección de contraseñas filtradas                | **Pendiente, paso 3**                                                |
-| Borrar las cuentas de prueba                       | **Pendiente, paso 6**                                                |
+| Secreto de escritura rotado                        | Hecho (ya no vale el que está en GitHub)                             |
+| Proveedor de correo real                           | **Pendiente, paso 2**                                                |
+| Protección de contraseñas filtradas                | **Pendiente, paso 2**                                                |
+| Cuenta de administración real                      | **Pendiente, paso 4**                                                |
+| Borrar las cuentas de prueba                       | **Pendiente, paso 5**                                                |
 | Límite de frecuencia por IP en el borde            | **Pendiente, paso 7**                                                |
 
 ---
 
-## 1. Proyecto de Supabase de producción
+## 1. Vercel, con el sitio protegido
 
-1. Crear un proyecto nuevo. Región: la más cercana a El Salvador
-   (`us-east-1` es la opción razonable hoy).
-2. Guardar la contraseña de la base de datos en un gestor de contraseñas. No
-   se puede volver a ver.
-3. Aplicar **todas** las migraciones de `supabase/migrations/`, en orden
-   alfabético, que es el cronológico.
-4. **No** ejecutar `supabase/seed-dev.sql`.
-5. Generar un secreto de escritura propio y guardarlo en los dos sitios:
+Se despliega **antes** de limpiar los datos de prueba, y no después: verificar
+un despliegue contra una base de datos vacía no demuestra casi nada. Para que
+eso no signifique enseñar negocios inventados a nadie, el sitio arranca con la
+protección de despliegue de Vercel activada y se abre en el paso 8.
 
-   ```bash
-   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
-   ```
-
-   ```sql
-   update private.app_secrets
-   set value = '<el valor generado>', updated_at = now()
-   where key = 'write_token';
-   ```
-
-   El valor que trae la migración es de desarrollo. Si se deja, el secreto que
-   protege la analítica está publicado en GitHub.
-
-**Comprobar:** `select count(*) from public.categories;` devuelve 18, y
-`select value from private.app_secrets;` no devuelve el valor de la migración.
+Ver el paso 3 para las variables de entorno.
 
 ---
 
-## 2. Primera cuenta de administración
-
-Todavía no hay correo configurado, así que esto va antes del paso 3 solo si se
-confirma la cuenta a mano. Si no, hacerlo después del 3.
-
-1. Registrarse por el flujo normal en el sitio ya desplegado (paso 4).
-2. Conceder el rol:
-
-   ```sql
-   insert into public.platform_admins (user_id, note)
-   values ('<uuid del usuario>', 'Administración de la plataforma');
-   ```
-
-No hay pantalla para esto y no debe haberla: conceder el rol que puede retirar
-contenido de cualquiera es lo único que sigue exigiendo la clave de servicio.
-
----
-
-## 3. Auth
+## 2. Auth
 
 En el panel de Supabase, **Authentication**:
 
@@ -90,17 +68,17 @@ En el panel de Supabase, **Authentication**:
 
 ---
 
-## 4. Vercel
+## 3. Variables de entorno en Vercel
 
 1. Importar el repositorio. Framework: Next.js, detectado solo.
 2. Variables de entorno (Production y Preview):
 
-   | Variable                               | Valor                         |
-   | -------------------------------------- | ----------------------------- |
-   | `NEXT_PUBLIC_SUPABASE_URL`             | la del proyecto de producción |
-   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | la del proyecto de producción |
-   | `NEXT_PUBLIC_SITE_URL`                 | `https://<dominio>`           |
-   | `QHH_WRITE_TOKEN`                      | el secreto del paso 1.5       |
+   | Variable                               | Valor                                               |
+   | -------------------------------------- | --------------------------------------------------- |
+   | `NEXT_PUBLIC_SUPABASE_URL`             | la del proyecto `que-hay-hoy`                       |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | la del proyecto `que-hay-hoy`                       |
+   | `NEXT_PUBLIC_SITE_URL`                 | la URL del despliegue                               |
+   | `QHH_WRITE_TOKEN`                      | el secreto rotado, el mismo que hay en `.env.local` |
 
    `QHH_WRITE_TOKEN` **no** lleva el prefijo `NEXT_PUBLIC_`, y no debe
    llevarlo nunca: ese prefijo es justo lo que haría que Next.js lo
@@ -116,23 +94,47 @@ silencio.
 
 ---
 
-## 5. Dominio
+## 4. Cuenta de administración real
 
-Añadirlo en Vercel y apuntar los DNS. Después, volver al paso 3 y actualizar
-`Site URL` y `Redirect URLs`, y al paso 4 y actualizar `NEXT_PUBLIC_SITE_URL`:
-los tres tienen que decir lo mismo o los correos de auth llevarán al sitio
-equivocado.
+Va **antes** de limpiar, porque limpiar borra la de prueba y sin ninguna otra
+la plataforma se queda sin quien la administre.
+
+1. Registrarse por el flujo normal con una dirección real y confirmar el correo.
+2. Conceder el rol:
+
+   ```sql
+   insert into public.platform_admins (user_id, note)
+   values ('<uuid del usuario>', 'Administración de la plataforma');
+   ```
+
+3. Comprobar que esa cuenta entra en `/admin`.
+
+No hay pantalla para esto y no debe haberla: conceder el rol que puede retirar
+contenido de cualquiera es lo único que sigue exigiendo la clave de servicio.
 
 ---
 
-## 6. Borrar los datos de prueba
+## 5. Borrar los datos de prueba
 
-Solo si el proyecto de producción es nuevo, esto no hace falta: no hay nada que
-borrar. Si por lo que sea se reutilizó el de desarrollo, ejecutar
-`supabase/limpiar-datos-de-prueba.sql`, que empieza comprobando que quede al
-menos una cuenta de administración real.
+Como el proyecto se reutiliza, esto **no es opcional**. Dentro hay tres
+negocios inventados y tres cuentas cuya contraseña está escrita en el
+repositorio, una de ellas con permiso para retirar contenido de cualquiera.
 
-Y en los dos casos: borrar `supabase/seed-dev.sql` del repositorio.
+Ejecutar `supabase/limpiar-datos-de-prueba.sql`. Empieza contando los
+administradores reales que quedarían: si devuelve 0, hay que parar y volver al
+paso 4.
+
+Después, borrar `supabase/seed-dev.sql` del repositorio, o el siguiente que lo
+ejecute vuelve a crear las cuentas.
+
+---
+
+## 6. Dominio
+
+Añadirlo en Vercel y apuntar los DNS. Después, volver al paso 2 y actualizar
+`Site URL` y `Redirect URLs`, y al paso 3 y actualizar `NEXT_PUBLIC_SITE_URL`:
+los tres tienen que decir lo mismo o los correos de auth llevarán al sitio
+equivocado.
 
 ---
 
@@ -155,7 +157,10 @@ significa escribir en cada lectura.
 
 ---
 
-## 8. Comprobación final, ya en el dominio real
+## 8. Comprobación final, y abrir el sitio
+
+Lo último es quitar la protección de despliegue del paso 1. Antes, con el
+sitio todavía cerrado:
 
 - [ ] `/api/health` responde `ok`
 - [ ] `/` carga y enseña algo

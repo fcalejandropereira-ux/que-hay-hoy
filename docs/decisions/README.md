@@ -28,4 +28,4 @@ sustituya y se marca la anterior como superada.
 | 0018 | [SOLO HOY es lo que se acaba, no lo que hay](0018-solo-hoy.md)                                   | 5    |
 | 0019 | [La audiencia se lee por funciones agregadas, no por RLS](0019-audiencia-agregada.md)            | 6    |
 | 0020 | [Moderar es escribir columnas que el dueño no puede tocar](0020-moderacion.md)                   | 7    |
-| 0021 | [El borde era el sitio equivocado para limitar la escritura](0021-escritura-de-confianza.md) | 8    |
+| 0021 | [El borde era el sitio equivocado para limitar la escritura](0021-escritura-de-confianza.md)     | 8    |
