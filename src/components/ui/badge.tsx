@@ -18,6 +18,19 @@ const badgeVariants = cva(
         ghost:
           "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
         link: "text-primary underline-offset-4 hover:underline",
+        /**
+         * Los dos distintivos de marca.
+         *
+         * `marca` es el ámbar del logo con tinta encima: para lo que la
+         * plataforma quiere destacar sin gritar (un descuento, un sello).
+         *
+         * `hoy` es la chispa roja, y está reservada a una sola cosa en toda
+         * la web: que algo termina hoy. Si se usara para más, dejaría de
+         * significar eso. El rojo es el del logo ya oscurecido, porque el
+         * original con texto blanco encima da 3,9:1 y no se lee.
+         */
+        marca: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
+        hoy: "bg-destructive font-semibold text-white [a]:hover:bg-destructive/90",
       },
     },
     defaultVariants: {

@@ -45,7 +45,7 @@ export function HoursForm({
           return (
             <fieldset
               key={day.value}
-              className="grid gap-3 rounded-lg border border-border/60 p-4 has-[input[type=checkbox]:checked]:opacity-60"
+              className="grid gap-3 rounded-lg border border-border p-4 has-[input[type=checkbox]:checked]:opacity-60"
             >
               <legend className="sr-only">{day.label}</legend>
 

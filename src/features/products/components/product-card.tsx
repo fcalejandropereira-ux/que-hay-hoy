@@ -30,8 +30,8 @@ export function ProductCard({
   const categories = product.categories ?? [];
 
   return (
-    <article className="overflow-hidden rounded-xl border border-border/60">
-      <div className="relative aspect-[4/3] bg-muted">
+    <article className="tarjeta-marca overflow-hidden rounded-xl border border-border bg-card">
+      <div className="relative aspect-[4/3] bg-secondary">
         {product.image_url ? (
           <Image
             src={product.image_url}
@@ -55,7 +55,7 @@ export function ProductCard({
 
       <div className="grid gap-1 p-3">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="text-sm leading-snug font-medium">{product.name}</h3>
+          <h3 className="text-sm leading-snug font-bold">{product.name}</h3>
           {product.is_featured && (
             <Badge variant="outline" className="shrink-0">
               Destacado
@@ -80,7 +80,7 @@ export function ProductCard({
 
         <div className="mt-1 flex flex-wrap items-baseline gap-2">
           {price ? (
-            <span className="font-medium">{price}</span>
+            <span className="text-base font-extrabold">{price}</span>
           ) : (
             <span className="text-sm text-muted-foreground">
               Precio a consultar
@@ -93,7 +93,7 @@ export function ProductCard({
             </span>
           )}
 
-          {discount !== null && <Badge variant="secondary">-{discount}%</Badge>}
+          {discount !== null && <Badge variant="marca">-{discount}%</Badge>}
         </div>
 
         {categories.length > 0 && (

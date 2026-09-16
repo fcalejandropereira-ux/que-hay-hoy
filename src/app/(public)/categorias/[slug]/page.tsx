@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { SectionTitle } from "@/components/brand/section-title";
 import { siteConfig } from "@/config/site";
 import { recordEvent } from "@/features/analytics";
 import { BusinessCard, getApprovedBusinesses } from "@/features/businesses";
@@ -61,19 +62,26 @@ export default async function CategoriaPage(
         ← Categorías
       </Link>
 
-      <div className="mt-4 flex items-center gap-3">
-        <CategoryIcon
-          name={category.icon}
-          className="size-6 text-muted-foreground"
-        />
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {category.name}
-        </h1>
+      <div className="mt-5 flex items-center gap-3">
+        <span
+          aria-hidden
+          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent"
+        >
+          <CategoryIcon
+            name={category.icon}
+            className="size-6 text-marca-brasa"
+          />
+        </span>
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight text-balance">
+            {category.name}
+          </h1>
+          <p className="text-muted-foreground">En {siteConfig.city.name}.</p>
+        </div>
       </div>
-      <p className="mt-1 text-muted-foreground">En {siteConfig.city.name}.</p>
 
       {vacia && (
-        <div className="mt-8 rounded-xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">
+        <div className="mt-8 rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
           <p>Todavía no hay nada publicado en {category.name}.</p>
           <p className="mt-2">
             <Link href="/mi-negocio/nuevo" className="underline">
@@ -86,7 +94,7 @@ export default async function CategoriaPage(
 
       {feed.length > 0 && (
         <section className="mt-8">
-          <h2 className="text-sm font-medium">Hoy</h2>
+          <SectionTitle titulo="Hoy" />
           <div className="mt-3 grid gap-4">
             {feed.map((post) => (
               <PostCard key={post.id} post={post} business={post.business} />
@@ -97,8 +105,8 @@ export default async function CategoriaPage(
 
       {businesses.length > 0 && (
         <section className="mt-8">
-          <h2 className="text-sm font-medium">Negocios</h2>
-          <div className="mt-3 grid gap-3">
+          <SectionTitle titulo="Negocios" />
+          <div className="mt-5 grid gap-3">
             {businesses.map((business) => (
               <BusinessCard key={business.id} business={business} />
             ))}
@@ -108,8 +116,8 @@ export default async function CategoriaPage(
 
       {products.length > 0 && (
         <section className="mt-8">
-          <h2 className="text-sm font-medium">Productos</h2>
-          <div className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <SectionTitle titulo="Productos" />
+          <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
             {products.map((product) => (
               <ProductCard
                 key={product.id}

@@ -64,7 +64,7 @@ export default async function AudienciaPage(
         >
           ← {business.name}
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">
+        <h1 className="mt-2 text-2xl font-extrabold tracking-tight">
           Audiencia
         </h1>
       </div>

@@ -104,7 +104,7 @@ export function PostForm({
       )}
 
       {type === "promotion" && (
-        <fieldset className="grid gap-4 rounded-xl border border-border/60 p-4">
+        <fieldset className="grid gap-4 rounded-xl border border-border p-4">
           <legend className="px-1 text-sm font-medium">La oferta</legend>
 
           <div className="grid gap-2">

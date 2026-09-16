@@ -56,7 +56,7 @@ export default async function PanelNegocioPage(
         </Link>
 
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-2xl font-extrabold tracking-tight">
             {business.name}
           </h1>
           <BusinessStatusBadge status={business.status} />

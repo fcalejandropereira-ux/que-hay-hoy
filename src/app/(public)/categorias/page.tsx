@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { SectionTitle } from "@/components/brand/section-title";
 import { siteConfig } from "@/config/site";
 import { CategoryIcon, getCategories } from "@/features/categories";
 
@@ -14,23 +15,29 @@ export default async function CategoriasPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">Categorías</h1>
-      <p className="mt-1 text-muted-foreground">
-        Qué tipo de negocio buscas en {siteConfig.city.name}.
-      </p>
+      <SectionTitle
+        as="h1"
+        titulo="Categorías"
+        lead={`Qué tipo de negocio buscas en ${siteConfig.city.name}.`}
+      />
 
       <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {categories.map((category) => (
           <Link
             key={category.id}
             href={`/categorias/${category.slug}`}
-            className="flex flex-col gap-2 rounded-xl border border-border/60 p-4 transition-colors hover:bg-muted/40"
+            className="tarjeta-marca flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
           >
-            <CategoryIcon
-              name={category.icon}
-              className="size-5 text-muted-foreground"
-            />
-            <span className="text-sm font-medium">{category.name}</span>
+            <span
+              aria-hidden
+              className="flex size-10 items-center justify-center rounded-full bg-accent"
+            >
+              <CategoryIcon
+                name={category.icon}
+                className="size-5 text-marca-brasa"
+              />
+            </span>
+            <span className="text-sm font-bold">{category.name}</span>
           </Link>
         ))}
       </div>

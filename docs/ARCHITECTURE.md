@@ -134,6 +134,35 @@ la sesión. No toma decisiones de autorización.
   (`bg-background`, `text-muted-foreground`, `border-border`...), para que el
   tema oscuro y un futuro rebranding sean un cambio de una sola capa.
 
+### La marca
+
+Los colores salen **medidos del logo**, no elegidos: ámbar `#fbae01` (el 70 %
+de la marca), tinta `#0d0c0a`, y las dos chispas, roja `#f82940` y naranja
+`#ed5d01`. Viven como cuatro semillas al principio de `globals.css` y de ahí
+se derivan todos los tokens de shadcn/ui, así que el sitio público, el panel
+del negocio y la administración se repintan a la vez.
+
+| Qué                        | Dónde                                              |
+| -------------------------- | -------------------------------------------------- |
+| Semillas y tokens          | `src/app/globals.css`                              |
+| Logo, chispas, nombre      | `src/components/brand/logo.tsx`                    |
+| Encabezado de sección      | `src/components/brand/section-title.tsx`           |
+| Banda de categorías        | `src/features/categories/components/category-band` |
+| Generación de los archivos | `scripts/marca.mjs` (a mano, no en cada build)     |
+
+Dos reglas que no son de gusto:
+
+- **Sobre ámbar se escribe en tinta, nunca en blanco.** Blanco da 1,9:1.
+- **El rojo chispa solo significa «termina hoy».** Es la variante `hoy` de
+  `Badge`. Usarla para otra cosa la vacía de significado.
+
+Cinco gestos de marca, todos en CSS y todos apagados con
+`prefers-reduced-motion`: el sol de la portada, el grano del papel, la banda
+que desfila, la tarjeta que se levanta y el latido de la chispa — que es lo
+único que se mueve en toda la web.
+
+Ver [ADR 0022](decisions/0022-identidad-visual.md).
+
 ---
 
 ## 8. Formularios

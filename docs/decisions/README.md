@@ -29,3 +29,4 @@ sustituya y se marca la anterior como superada.
 | 0019 | [La audiencia se lee por funciones agregadas, no por RLS](0019-audiencia-agregada.md)            | 6    |
 | 0020 | [Moderar es escribir columnas que el dueño no puede tocar](0020-moderacion.md)                   | 7    |
 | 0021 | [El borde era el sitio equivocado para limitar la escritura](0021-escritura-de-confianza.md)     | 8    |
+| 0022 | [La identidad visual sale del logo, medida](0022-identidad-visual.md)                            | —    |

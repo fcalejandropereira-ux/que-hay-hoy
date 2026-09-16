@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
+import { SectionTitle } from "@/components/brand/section-title";
 import { siteConfig } from "@/config/site";
 import { recordEvent } from "@/features/analytics";
 import { BusinessCard, searchBusinesses } from "@/features/businesses";
@@ -53,8 +54,8 @@ export default async function BuscarPage(props: PageProps<"/buscar">) {
 
       {matchedCategories.length > 0 && (
         <section className="mt-6">
-          <h2 className="text-sm font-medium">Categorías</h2>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <SectionTitle titulo="Categorías" />
+          <div className="mt-5 flex flex-wrap gap-2">
             {matchedCategories.map((category) => (
               <Badge key={category.id} asChild variant="outline">
                 <Link href={`/categorias/${category.slug}`}>
@@ -69,8 +70,8 @@ export default async function BuscarPage(props: PageProps<"/buscar">) {
 
       {businesses.length > 0 && (
         <section className="mt-8">
-          <h2 className="text-sm font-medium">Negocios</h2>
-          <div className="mt-3 grid gap-3">
+          <SectionTitle titulo="Negocios" />
+          <div className="mt-5 grid gap-3">
             {businesses.map((business) => (
               <BusinessCard key={business.id} business={business} />
             ))}
@@ -80,8 +81,8 @@ export default async function BuscarPage(props: PageProps<"/buscar">) {
 
       {products.length > 0 && (
         <section className="mt-8">
-          <h2 className="text-sm font-medium">Productos</h2>
-          <div className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <SectionTitle titulo="Productos" />
+          <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
             {products.map((product) => (
               <ProductCard
                 key={product.id}
@@ -94,7 +95,7 @@ export default async function BuscarPage(props: PageProps<"/buscar">) {
       )}
 
       {total === 0 && (
-        <div className="mt-6 rounded-xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">
+        <div className="mt-6 rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
           <p>Prueba con menos palabras o con el nombre del negocio.</p>
           <p className="mt-2">
             <Link href="/negocios" className="underline">
@@ -116,10 +117,11 @@ function Buscador({
 }) {
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">Buscar</h1>
-      <p className="mt-1 text-muted-foreground">
-        Negocios y productos de {siteConfig.city.name}.
-      </p>
+      <SectionTitle
+        as="h1"
+        titulo="Buscar"
+        lead={`Negocios y productos de ${siteConfig.city.name}.`}
+      />
 
       <div className="mt-6">
         <SearchForm defaultValue={query} autoFocus={query.length === 0} />

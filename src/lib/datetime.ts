@@ -92,6 +92,21 @@ export function formatTime(value: string): string {
   return timeFormatter.format(new Date(value));
 }
 
+const longDayFormatter = new Intl.DateTimeFormat("es-SV", {
+  timeZone: siteConfig.city.timeZone,
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+});
+
+/**
+ * "martes, 15 de septiembre". Para encabezar la portada con el día de la
+ * ciudad, que es de lo que habla la pantalla.
+ */
+export function formatLongDay(value?: string): string {
+  return longDayFormatter.format(value ? new Date(value) : new Date());
+}
+
 const dayLabelFormatter = new Intl.DateTimeFormat("es-SV", {
   timeZone: "UTC",
   day: "numeric",

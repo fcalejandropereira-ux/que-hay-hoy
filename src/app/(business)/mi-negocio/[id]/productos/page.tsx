@@ -30,7 +30,7 @@ export default async function ProductosPage(
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Catálogo</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight">Catálogo</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {products.length === 0
               ? "Todavía no tienes productos."
@@ -48,7 +48,7 @@ export default async function ProductosPage(
 
       <div className="mt-8 grid gap-3">
         {products.length === 0 ? (
-          <div className="grid justify-items-center gap-3 rounded-xl border border-dashed border-border/60 px-6 py-16 text-center">
+          <div className="grid justify-items-center gap-3 rounded-xl border border-dashed border-border px-6 py-16 text-center">
             <PackageIcon className="size-6 text-muted-foreground" aria-hidden />
             <p className="text-sm text-muted-foreground">
               Añade lo que vendes para que la gente sepa qué puede encontrar.
@@ -59,7 +59,7 @@ export default async function ProductosPage(
             <Link
               key={product.id}
               href={`/mi-negocio/${business.id}/productos/${product.id}`}
-              className="flex flex-wrap items-center gap-3 rounded-xl border border-border/60 p-4 transition-colors hover:bg-muted/40"
+              className="flex flex-wrap items-center gap-3 rounded-xl border border-border p-4 transition-colors hover:bg-muted/40"
             >
               <div className="min-w-0 flex-1">
                 <span className="font-medium">{product.name}</span>

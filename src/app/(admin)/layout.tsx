@@ -33,13 +33,13 @@ export default async function AdminLayout({
     <>
       <SiteHeader />
 
-      <div className="border-b border-border/60 bg-muted/30">
-        <nav className="mx-auto flex w-full max-w-4xl gap-4 overflow-x-auto px-6 py-3 text-sm">
+      <div className="border-b border-border bg-secondary">
+        <nav className="mx-auto flex w-full max-w-4xl gap-1 overflow-x-auto px-1 py-2 text-sm sm:px-3">
           {SECCIONES.map((seccion) => (
             <Link
               key={seccion.href}
               href={seccion.href}
-              className="whitespace-nowrap text-muted-foreground hover:text-foreground"
+              className="rounded-4xl px-3 py-1.5 font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               {seccion.label}
             </Link>

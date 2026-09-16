@@ -37,7 +37,11 @@ qué se construyó y señalar las decisiones pendientes.
 - Nada de tecnologías nuevas sin un problema presente que las justifique. Si se
   añade una, se documenta como ADR en `docs/decisions/`.
 - Estilos con tokens (`bg-background`, `text-muted-foreground`), nunca colores
-  literales.
+  literales. La marca son cuatro semillas al principio de `globals.css`
+  (ADR 0022): sobre ámbar se escribe en **tinta**, nunca en blanco, y el rojo
+  chispa —la variante `hoy` de `Badge`— significa solo «termina hoy».
+- Los titulares llevan la tipografía del logo por una regla de `@layer base`.
+  Una pantalla nueva no tiene que hacer nada para verse de la casa.
 - Los componentes de cliente no importan del `index.ts` de un feature: ese
   barrel arrastra código de servidor al navegador. Importa el módulo concreto.
 - Las migraciones son append-only: una aplicada no se edita, se corrige con

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { Chispas } from "@/components/brand/logo";
+import { SectionTitle } from "@/components/brand/section-title";
 import { siteConfig } from "@/config/site";
 import { recordEvent } from "@/features/analytics";
 import { PostCard, getLivePosts, limitPerBusiness } from "@/features/posts";
-import { cityDayRange, formatTime } from "@/lib/datetime";
+import { cityDayRange, formatLongDay } from "@/lib/datetime";
 
 export const metadata: Metadata = {
   title: "Solo hoy",
@@ -51,16 +53,26 @@ export default async function HoyPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">
-        Solo hoy en {siteConfig.city.name}
+      {/* La única pantalla que se llama como el reloj. Encabezarla con la
+          fecha de la ciudad no es adorno: es la prueba de que lo de abajo
+          caduca de verdad. */}
+      <p className="flex items-center gap-2 font-mono text-xs tracking-[0.18em] text-muted-foreground uppercase">
+        <Chispas className="marca-latido size-4" />
+        {formatLongDay()}
+      </p>
+
+      <h1 className="mt-3 text-4xl font-black text-balance sm:text-5xl">
+        Solo hoy en{" "}
+        <span className="text-marca-brasa">{siteConfig.city.name}</span>
       </h1>
-      <p className="mt-1 text-muted-foreground">
-        Hasta las {formatTime(dia.end)} de hoy.
+      <p className="mt-3 text-lg text-muted-foreground">
+        Lo que se acaba esta noche.
       </p>
 
       {vacio && (
-        <div className="mt-8 rounded-xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">
-          <p>Hoy no hay nada con fecha de caducidad.</p>
+        <div className="mt-10 rounded-xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
+          <Chispas className="mx-auto size-7 opacity-40" />
+          <p className="mt-4">Hoy no hay nada con fecha de caducidad.</p>
           <p className="mt-2">
             <Link href="/" className="underline">
               Mira lo que hay publicado
@@ -75,13 +87,13 @@ export default async function HoyPage() {
       )}
 
       {urgentes.length > 0 && (
-        <section className="mt-8">
-          <h2 className="text-xl font-semibold tracking-tight">Termina hoy</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            De lo que menos queda, primero.
-          </p>
+        <section className="mt-12">
+          <SectionTitle
+            titulo="Termina hoy"
+            lead="De lo que menos queda, primero."
+          />
 
-          <div className="mt-5 grid gap-4">
+          <div className="mt-6 grid gap-4">
             {urgentes.map((post) => (
               <PostCard key={post.id} post={post} business={post.business} />
             ))}
@@ -90,15 +102,13 @@ export default async function HoyPage() {
       )}
 
       {vigentes.length > 0 && (
-        <section className="mt-10">
-          <h2 className="text-xl font-semibold tracking-tight">
-            Promociones activas
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Siguen en pie más allá de hoy.
-          </p>
+        <section className="mt-14">
+          <SectionTitle
+            titulo="Promociones activas"
+            lead="Siguen en pie más allá de hoy."
+          />
 
-          <div className="mt-5 grid gap-4">
+          <div className="mt-6 grid gap-4">
             {vigentes.map((post) => (
               <PostCard key={post.id} post={post} business={post.business} />
             ))}

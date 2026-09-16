@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { SectionTitle } from "@/components/brand/section-title";
 import { siteConfig } from "@/config/site";
 import {
   BusinessCard,
@@ -51,12 +52,15 @@ export default async function NegociosPage(props: PageProps<"/negocios">) {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight">Negocios</h1>
-      <p className="mt-1 text-muted-foreground">
-        {origin
-          ? `Lo que tienes a menos de ${RADIO_M / 1000} km.`
-          : `Lo que hay en ${siteConfig.city.name}.`}
-      </p>
+      <SectionTitle
+        as="h1"
+        titulo="Negocios"
+        lead={
+          origin
+            ? `Lo que tienes a menos de ${RADIO_M / 1000} km.`
+            : `Lo que hay en ${siteConfig.city.name}.`
+        }
+      />
 
       <div className="mt-6">
         <SearchForm />
@@ -77,7 +81,7 @@ export default async function NegociosPage(props: PageProps<"/negocios">) {
 
       <div className="mt-8 grid gap-3">
         {businesses.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">
+          <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
             {origin
               ? "No encontramos negocios cerca de ti. Puede que todavía no hayan puesto su ubicación en el mapa."
               : "Todavía no hay negocios publicados."}

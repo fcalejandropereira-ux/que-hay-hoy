@@ -1,15 +1,16 @@
 import Link from "next/link";
 
-import { ArrowRightIcon, ClockIcon } from "lucide-react";
+import { ArrowRightIcon, StoreIcon } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
+import { Chispas, Logo } from "@/components/brand/logo";
+import { SectionTitle } from "@/components/brand/section-title";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { BusinessCard, getRecentBusinesses } from "@/features/businesses";
-import { CategoryIcon, getCategories } from "@/features/categories";
+import { CategoryBand, getCategories } from "@/features/categories";
 import { NearbyButton, SearchForm } from "@/features/discovery";
 import { PostCard, getLivePosts, limitPerBusiness } from "@/features/posts";
-import { cityDayRange } from "@/lib/datetime";
+import { cityDayRange, formatLongDay } from "@/lib/datetime";
 
 /**
  * El Home.
@@ -31,6 +32,11 @@ import { cityDayRange } from "@/lib/datetime";
  *
  * Lo único que corrige la cronología es el tope por negocio: sin él, quien más
  * publica se queda con la pantalla entera.
+ *
+ * Sobre la estética: la portada es la única pantalla con el logo en grande y
+ * con el resplandor ámbar de fondo. Ese privilegio es lo que la hace la
+ * portada; repetirlo en las demás lo gastaría.
+ * Ver `docs/decisions/0022-identidad-visual.md`.
  */
 export default async function HomePage() {
   const [posts, terminanHoy, categories, businesses] = await Promise.all([
@@ -44,123 +50,147 @@ export default async function HomePage() {
   const hayUrgencias = terminanHoy.length > 0;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-12 px-6 py-12 sm:py-16">
-      <section className="flex flex-col items-start gap-5">
-        <Badge variant="secondary">
-          {siteConfig.city.name}, {siteConfig.city.country}
-        </Badge>
+    <div className="flex flex-col">
+      {/* --- Portada -------------------------------------------------------
+          El sol y el grano son dos pseudoelementos de CSS: cero peticiones,
+          cero imágenes, y el texto encima siempre se lee porque nada de lo
+          que hay detrás llega a ser oscuro. */}
+      <section className="marca-sol marca-grano relative overflow-hidden">
+        <div className="mx-auto flex w-full max-w-3xl flex-col items-center px-6 pt-12 pb-14 text-center sm:pt-16">
+          <Logo size="xl" priority className="drop-shadow-sm" />
 
-        <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-          {siteConfig.name}
-        </h1>
-
-        <p className="max-w-xl text-lg text-pretty text-muted-foreground">
-          {siteConfig.tagline} Lo que los negocios de la ciudad están ofreciendo
-          ahora mismo.
-        </p>
-
-        <div className="w-full max-w-xl">
-          <SearchForm />
-        </div>
-
-        <NearbyButton />
-      </section>
-
-      {/* El aviso solo aparece cuando hay algo que de verdad se acaba hoy: un
-          enlace permanente a una pantalla vacía enseña a ignorarlo. */}
-      {hayUrgencias && (
-        <Link
-          href="/hoy"
-          className="flex items-center gap-3 rounded-xl border border-border/60 p-4 transition-colors hover:bg-muted/40"
-        >
-          <ClockIcon
-            className="size-5 shrink-0 text-muted-foreground"
-            aria-hidden
-          />
-          <span className="flex-1 text-sm">
-            <span className="font-medium">Hay cosas que terminan hoy.</span>{" "}
-            <span className="text-muted-foreground">
-              Míralas antes de que se acaben.
+          <p className="mt-7 font-mono text-xs tracking-[0.18em] text-muted-foreground uppercase">
+            {siteConfig.city.name}, {siteConfig.city.country}
+            <span className="mx-2 text-marca-ambar" aria-hidden>
+              ·
             </span>
-          </span>
-          <ArrowRightIcon
-            className="size-4 shrink-0 text-muted-foreground"
-            aria-hidden
-          />
-        </Link>
-      )}
-
-      <section>
-        <h2 className="text-xl font-semibold tracking-tight">
-          Hoy en {siteConfig.city.name}
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Lo que está vigente en este momento.
-        </p>
-
-        {feed.length === 0 ? (
-          <p className="mt-6 rounded-xl border border-dashed border-border/60 p-8 text-center text-sm text-muted-foreground">
-            Todavía no hay nada publicado hoy. Vuelve más tarde, o{" "}
-            <Link href="/mi-negocio/nuevo" className="underline">
-              registra tu negocio
-            </Link>{" "}
-            y sé el primero.
+            {formatLongDay()}
           </p>
-        ) : (
-          <div className="mt-5 grid gap-4">
-            {feed.map((post) => (
-              <PostCard key={post.id} post={post} business={post.business} />
-            ))}
+
+          <h1 className="mt-4 max-w-2xl text-4xl leading-[1.05] font-black text-balance sm:text-6xl">
+            Lo que hay hoy en {siteConfig.city.name},
+            <br className="hidden sm:inline" />{" "}
+            <span className="text-marca-brasa">antes de que se acabe.</span>
+          </h1>
+
+          <p className="mt-5 max-w-xl text-lg text-pretty text-muted-foreground">
+            Promociones, productos y novedades de los negocios de la ciudad.
+            Publicado hoy, vigente ahora.
+          </p>
+
+          <div className="mt-8 w-full max-w-xl">
+            <SearchForm />
           </div>
+
+          <NearbyButton className="mt-3" />
+        </div>
+      </section>
+
+      <CategoryBand categories={categories} />
+
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-14 px-6 py-12">
+        {/* El aviso solo aparece cuando hay algo que de verdad se acaba hoy: un
+            enlace permanente a una pantalla vacía enseña a ignorarlo. Y es el
+            único sitio de la web donde algo se mueve, porque es lo único que
+            tiene prisa de verdad. */}
+        {hayUrgencias && (
+          <Link
+            href="/hoy"
+            className="tarjeta-marca group flex items-center gap-4 rounded-xl border border-marca-ambar/60 bg-accent p-4"
+          >
+            <Chispas className="marca-latido size-6" />
+            <span className="flex-1 text-sm">
+              <span className="font-semibold">Hay cosas que terminan hoy.</span>{" "}
+              <span className="text-muted-foreground">
+                Míralas antes de que se acaben.
+              </span>
+            </span>
+            <ArrowRightIcon
+              className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5"
+              aria-hidden
+            />
+          </Link>
         )}
-      </section>
 
-      <section>
-        <h2 className="text-xl font-semibold tracking-tight">
-          Explora por categoría
-        </h2>
-
-        <nav
-          aria-label="Categorías"
-          className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3"
-        >
-          {categories.map((category) => (
-            <Link
-              key={category.id}
-              href={`/categorias/${category.slug}`}
-              className="flex items-center gap-2 rounded-lg border border-border/60 p-3 text-sm transition-colors hover:bg-muted/40"
-            >
-              <CategoryIcon
-                name={category.icon}
-                className="size-4 shrink-0 text-muted-foreground"
-              />
-              <span className="truncate">{category.name}</span>
-            </Link>
-          ))}
-        </nav>
-      </section>
-
-      {businesses.length > 0 && (
         <section>
-          <div className="flex items-end justify-between gap-4">
-            <h2 className="text-xl font-semibold tracking-tight">
-              Negocios nuevos
-            </h2>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/negocios">
-                Ver todos
-                <ArrowRightIcon aria-hidden />
-              </Link>
-            </Button>
-          </div>
+          <SectionTitle
+            titulo={`Hoy en ${siteConfig.city.name}`}
+            lead="Lo que está vigente en este momento."
+          />
 
-          <div className="mt-5 grid gap-3">
-            {businesses.map((business) => (
-              <BusinessCard key={business.id} business={business} />
-            ))}
+          {feed.length === 0 ? (
+            <div className="mt-6 rounded-xl border border-dashed border-border bg-card p-10 text-center">
+              <Chispas className="mx-auto size-7" />
+              <p className="mt-4 text-sm text-muted-foreground">
+                Todavía no hay nada publicado hoy. Vuelve más tarde, o{" "}
+                <Link
+                  href="/mi-negocio/nuevo"
+                  className="font-medium text-foreground underline underline-offset-4 hover:text-marca-brasa"
+                >
+                  registra tu negocio
+                </Link>{" "}
+                y sé el primero.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-6 grid gap-4">
+              {feed.map((post) => (
+                <PostCard key={post.id} post={post} business={post.business} />
+              ))}
+            </div>
+          )}
+        </section>
+
+        {businesses.length > 0 && (
+          <section>
+            <div className="flex items-end justify-between gap-4">
+              <SectionTitle
+                titulo="Negocios nuevos"
+                lead="Los últimos en abrir su sitio aquí."
+              />
+              <Button asChild variant="ghost" size="sm" className="shrink-0">
+                <Link href="/negocios">
+                  Ver todos
+                  <ArrowRightIcon aria-hidden />
+                </Link>
+              </Button>
+            </div>
+
+            <div className="mt-6 grid gap-3">
+              {businesses.map((business) => (
+                <BusinessCard key={business.id} business={business} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* La otra mitad del producto. Hasta ahora la portada solo hablaba a
+            quien viene a mirar, y la plataforma no existe sin los negocios que
+            publican. */}
+        <section className="rounded-2xl border border-border bg-marca-tinta p-8 text-background sm:p-10">
+          <div className="flex items-start gap-3">
+            <StoreIcon
+              className="mt-1 size-5 shrink-0 text-marca-ambar"
+              aria-hidden
+            />
+            <div>
+              <h2 className="text-2xl font-extrabold text-balance text-background">
+                ¿Tienes un negocio en {siteConfig.city.name}?
+              </h2>
+              <p className="mt-3 max-w-md text-sm text-pretty text-background/70">
+                Publica tus promociones y tus productos, y entérate de cuánta
+                gente los mira. Crear el perfil es gratis.
+              </p>
+              <Button asChild size="lg" className="mt-6">
+                <Link href="/mi-negocio/nuevo">
+                  Registrar mi negocio
+                  <ArrowRightIcon aria-hidden />
+                </Link>
+              </Button>
+            </div>
           </div>
         </section>
-      )}
+      </div>
     </div>
   );
 }

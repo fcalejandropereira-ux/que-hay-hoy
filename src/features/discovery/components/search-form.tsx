@@ -27,7 +27,7 @@ export function SearchForm({
     >
       <div className="relative flex-1">
         <SearchIcon
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
           aria-hidden
         />
         <input
@@ -38,11 +38,11 @@ export function SearchForm({
           maxLength={120}
           placeholder={`Busca en ${siteConfig.city.name}: pizza, ferretería, café...`}
           aria-label="Buscar negocios y productos"
-          className="h-11 w-full rounded-lg border border-input bg-background pr-3 pl-9 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="h-12 w-full rounded-xl border border-input bg-card pr-3 pl-10 text-base shadow-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         />
       </div>
 
-      <Button type="submit" size="lg" className="h-11">
+      <Button type="submit" size="lg" className="h-12 px-5 font-bold">
         Buscar
       </Button>
     </form>

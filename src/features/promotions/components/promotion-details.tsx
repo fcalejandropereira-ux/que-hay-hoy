@@ -19,7 +19,7 @@ export function PromotionDetails({ promotion }: { promotion: Promotion }) {
   if (!hayAlgo) return null;
 
   return (
-    <div className="mt-1 grid gap-2 rounded-lg border border-border/60 p-3">
+    <div className="mt-1 grid gap-2 rounded-lg border border-border p-3">
       {promotion.conditions && (
         <p className="text-sm text-muted-foreground">{promotion.conditions}</p>
       )}

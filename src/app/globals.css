@@ -4,12 +4,44 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ==========================================================================
+   Identidad visual de «¿Qué hay hoy?»
+   --------------------------------------------------------------------------
+   Los cuatro colores de marca están **medidos sobre los píxeles del logo**,
+   no elegidos a ojo: el ámbar ocupa el 70 % de la marca, la tinta el 22 % y
+   las dos chispas el resto. Por eso la web se parece al logo sin esfuerzo.
+
+   Todo lo demás —tarjetas, bordes, texto apagado— se deriva de ahí. Cambiar
+   una semilla repinta la aplicación entera, incluidos el panel del negocio y
+   la administración, porque todos los componentes de shadcn/ui leen estas
+   mismas variables.
+
+   Ver `docs/decisions/0022-identidad-visual.md`.
+   ========================================================================== */
+
 @theme inline {
+  /* Las semillas, disponibles como utilidades (`bg-marca-ambar`,
+     `text-marca-chispa`) para lo decorativo. Para la interfaz normal se usan
+     los tokens semánticos de abajo: `bg-primary`, `text-muted-foreground`. */
+  --color-marca-ambar: var(--marca-ambar);
+  --color-marca-tinta: var(--marca-tinta);
+  --color-marca-chispa: var(--marca-chispa);
+  --color-marca-brasa: var(--marca-brasa);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
+
+  /* Geist se descargaba y no se aplicaba: `--font-sans: var(--font-sans)` se
+     refería a sí misma y acababa ganando la pila del sistema. Ahora apunta a
+     la variable que declara el layout raíz. */
+  --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  /* Nunito para los titulares: es la tipografía redonda y geométrica más
+     cercana a las letras del logo. El cuerpo se queda en Geist, más neutra y
+     mejor de leer en párrafo largo. */
+  --font-display: var(--font-nunito);
+  --font-heading: var(--font-nunito);
+
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -39,92 +71,309 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.7);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: calc(var(--radius) * 1.3);
+  --radius-2xl: calc(var(--radius) * 1.7);
+  --radius-3xl: calc(var(--radius) * 2.1);
+  --radius-4xl: calc(var(--radius) * 2.5);
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* --- Las semillas ------------------------------------------------------ */
+  --marca-ambar: #fbae01; /* 70 % del logo */
+  --marca-tinta: #0d0c0a; /* 22 % del logo */
+  --marca-chispa: #f82940; /* dos de las tres chispas */
+  --marca-brasa: #ed5d01; /* la chispa del medio */
+
+  /* --- Superficies: familia papel ---------------------------------------- */
+  --background: #fdfaf3;
+  --foreground: #1a1713;
+  --card: #ffffff;
+  --card-foreground: #1a1713;
+  --popover: #ffffff;
+  --popover-foreground: #1a1713;
+
+  /* --- Acción ------------------------------------------------------------
+     `--primary-foreground` es **tinta, no blanco**, y no es una preferencia:
+     blanco sobre este ámbar da 1,9:1 de contraste y no se lee. Con tinta sube
+     a 11:1. Como todos los botones leen este par, arreglarlo aquí lo arregla
+     en toda la aplicación. */
+  --primary: #fbae01;
+  --primary-foreground: #1a1713;
+
+  --secondary: #f3ebda;
+  --secondary-foreground: #1a1713;
+  --muted: #f3ebda;
+  --muted-foreground: #6f6553;
+  --accent: #ffedc2;
+  --accent-foreground: #1a1713;
+
+  /* La chispa roja tal cual da 3,9:1 sobre papel: sirve para una mancha de
+     color, no para leer. Esta es la misma chispa oscurecida hasta 5,6:1. */
+  --destructive: #c81232;
+
+  --border: #e8dcc4;
+  --input: #ddd0b4;
+  --ring: #fbae01;
+
+  /* Las gráficas de audiencia recorren la marca, del ámbar a la tinta. */
+  --chart-1: #fbae01;
+  --chart-2: #ed5d01;
+  --chart-3: #c81232;
+  --chart-4: #8a6a35;
+  --chart-5: #4a4034;
+
+  /* El logo es todo curvas orgánicas; los ángulos rectos lo contradicen. */
+  --radius: 0.875rem;
+
+  --sidebar: #f7f1e4;
+  --sidebar-foreground: #1a1713;
+  --sidebar-primary: #fbae01;
+  --sidebar-primary-foreground: #1a1713;
+  --sidebar-accent: #ffedc2;
+  --sidebar-accent-foreground: #1a1713;
+  --sidebar-border: #e8dcc4;
+  --sidebar-ring: #fbae01;
 }
 
+/* No hay interruptor de tema todavía y puede que nunca lo haya. Este bloque
+   existe para que, si algún día lo hay, no se encuentre con los grises que
+   traía shadcn de fábrica. El ámbar no cambia: es la marca. */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --marca-chispa: #ff4257;
+  --marca-brasa: #ff7a1f;
+
+  --background: #14110d;
+  --foreground: #f7f1e4;
+  --card: #1d1913;
+  --card-foreground: #f7f1e4;
+  --popover: #1d1913;
+  --popover-foreground: #f7f1e4;
+
+  --primary: #fbae01;
+  --primary-foreground: #14110d;
+  --secondary: #272117;
+  --secondary-foreground: #f7f1e4;
+  --muted: #272117;
+  --muted-foreground: #b6a992;
+  --accent: #33291b;
+  --accent-foreground: #ffd98a;
+
+  --destructive: #ff6b7d;
+
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: #fbae01;
+
+  --chart-1: #fbae01;
+  --chart-2: #ff7a1f;
+  --chart-3: #ff6b7d;
+  --chart-4: #c9a86a;
+  --chart-5: #8a8070;
+
+  --sidebar: #1d1913;
+  --sidebar-foreground: #f7f1e4;
+  --sidebar-primary: #fbae01;
+  --sidebar-primary-foreground: #14110d;
+  --sidebar-accent: #33291b;
+  --sidebar-accent-foreground: #ffd98a;
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: #fbae01;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+
   html {
     @apply font-sans;
+  }
+
+  /* Los titulares llevan la tipografía del logo en toda la aplicación, sin
+     tener que tocar cuarenta archivos. Donde una pantalla pida otro peso, la
+     utilidad de Tailwind gana a esta regla, que es lo correcto. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+}
+
+/* ==========================================================================
+   Gestos de marca
+   --------------------------------------------------------------------------
+   Cinco, y ni uno más. Son CSS: no añaden ni una dependencia, y ninguno hace
+   falta para entender la página. Si el navegador los ignorara todos, el sitio
+   seguiría funcionando exactamente igual.
+   ========================================================================== */
+
+@layer components {
+  /* El sol. El resplandor ámbar detrás de la portada. Son tres degradados
+     radiales, no una imagen: pesan cero bytes y se adaptan a cualquier
+     pantalla. */
+  .marca-sol {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Lo que se topa es el **alto del elemento**, no el radio del degradado.
+     Dos razones:
+
+     · Sin tope, una pantalla alta —el 404, el acceso— convertía el amanecer en
+       un lavado ámbar de arriba abajo.
+     · Y el tope tiene que ir aquí porque `min()` **dentro del tamaño de un
+       `radial-gradient` invalida la declaración entera, sin avisar**: el CSS
+       compilaba, la regla aparecía en la hoja y el resplandor simplemente no
+       se pintaba. Comprobado midiendo el píxel: `#fbf8f1`, o sea, el papel.
+
+     Cada degradado se apaga antes del 78 % de su propia caja, así que el borde
+     inferior del elemento nunca se ve. */
+  .marca-sol::before {
+    content: "";
+    position: absolute;
+    inset: 0 -20% auto;
+    height: min(100%, 34rem);
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        62% 78% at 50% 16%,
+        color-mix(in oklab, var(--marca-ambar) 52%, transparent),
+        transparent 72%
+      ),
+      radial-gradient(
+        40% 54% at 80% 4%,
+        color-mix(in oklab, var(--marca-brasa) 26%, transparent),
+        transparent 74%
+      ),
+      radial-gradient(
+        36% 48% at 18% 6%,
+        color-mix(in oklab, var(--marca-chispa) 15%, transparent),
+        transparent 74%
+      );
+  }
+
+  /* El grano del papel. Lo que separa un fondo crema de una hoja impresa. */
+  .marca-grano {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .marca-grano::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.4;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23g)' opacity='0.2'/></svg>");
+  }
+
+  /* La tarjeta que responde. Se levanta dos píxeles y enciende un halo ámbar.
+     Solo donde hay puntero de verdad: en un móvil, `:hover` se queda pegado
+     después de tocar y la tarjeta se quedaría encendida sin motivo. */
+  .tarjeta-marca {
+    transition:
+      transform 0.18s ease,
+      box-shadow 0.18s ease,
+      border-color 0.18s ease;
+  }
+
+  @media (hover: hover) {
+    .tarjeta-marca:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in oklab, var(--marca-ambar) 60%, transparent);
+      box-shadow: 0 12px 28px -14px
+        color-mix(in oklab, var(--marca-ambar) 85%, transparent);
+    }
+  }
+
+  /* La marquesina de categorías. Dos copias del mismo contenido desfilando:
+     cuando la primera llega al final, la segunda está justo donde empezó la
+     primera y la costura no se ve. */
+  .marca-marquesina {
+    display: flex;
+    overflow: hidden;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 6%,
+      #000 94%,
+      transparent
+    );
+  }
+
+  .marca-desfile {
+    display: flex;
+    flex: none;
+    align-items: center;
+    animation: marca-desfilar 46s linear infinite;
+  }
+
+  .marca-marquesina:hover .marca-desfile {
+    animation-play-state: paused;
+  }
+
+  @keyframes marca-desfilar {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  /* La chispa. El latido de lo que se acaba hoy: el único movimiento de toda
+     la web que significa algo. */
+  .marca-latido {
+    animation: marca-latir 2.6s ease-in-out infinite;
+  }
+
+  @keyframes marca-latir {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.55;
+      transform: scale(0.92);
+    }
+  }
+}
+
+/* Windows entrega esta preferencia activada de fábrica en muchos equipos, así
+   que no es un caso raro: es el estado normal de bastante gente. Todo lo que
+   se mueve se para, y la marquesina pasa a poder arrastrarse con el dedo. */
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta-marca,
+  .tarjeta-marca:hover {
+    transform: none;
+    transition: none;
+    box-shadow: none;
+  }
+
+  .marca-desfile {
+    animation: none;
+  }
+
+  .marca-marquesina {
+    overflow-x: auto;
+    mask-image: none;
+  }
+
+  .marca-marquesina [data-copia="true"] {
+    display: none;
+  }
+
+  .marca-latido {
+    animation: none;
   }
 }

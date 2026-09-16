@@ -30,22 +30,29 @@ hay cabeceras de seguridad, `robots.txt` y `sitemap.xml`. Lo que queda no es
 código —proyecto de producción, correo, dominio— y está paso a paso en
 [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
+**La web ya tiene cara.** La identidad visual sale del logo —ámbar, tinta y
+las dos chispas, medidos sobre sus píxeles— y vive en cuatro variables de
+`src/app/globals.css`, así que viste a la vez el sitio público, el panel del
+negocio y la administración. Ver
+[ADR 0022](docs/decisions/0022-identidad-visual.md).
+
 El roadmap completo está en [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ---
 
 ## Stack
 
-| Capa            | Tecnología                                       |
-| --------------- | ------------------------------------------------ |
-| Framework       | Next.js 16 (App Router, React Server Components) |
-| Lenguaje        | TypeScript (modo estricto)                       |
-| UI              | React 19, Tailwind CSS v4, shadcn/ui (Radix)     |
-| Validación      | Zod, dentro de Server Actions                    |
-| Backend / datos | Supabase (PostgreSQL 17, Auth, Storage)          |
-| Seguridad       | Row Level Security de PostgreSQL                 |
-| Hosting         | Vercel (pendiente de configurar)                 |
-| Calidad         | ESLint 9, Prettier, tsc --noEmit                 |
+| Capa            | Tecnología                                         |
+| --------------- | -------------------------------------------------- |
+| Framework       | Next.js 16 (App Router, React Server Components)   |
+| Lenguaje        | TypeScript (modo estricto)                         |
+| UI              | React 19, Tailwind CSS v4, shadcn/ui (Radix)       |
+| Tipografía      | Nunito (titulares) y Geist (cuerpo), vía next/font |
+| Validación      | Zod, dentro de Server Actions                      |
+| Backend / datos | Supabase (PostgreSQL 17, Auth, Storage)            |
+| Seguridad       | Row Level Security de PostgreSQL                   |
+| Hosting         | Vercel (pendiente de configurar)                   |
+| Calidad         | ESLint 9, Prettier, tsc --noEmit                   |
 
 ---
 
@@ -142,6 +149,11 @@ mensaje explícito en vez de con un error críptico más adelante.
 | `npm run check`        | typecheck + lint + format:check (ejecutar antes de commit) |
 | `npm run db:types`     | Regenera `src/types/database.ts` desde Supabase            |
 
+Además, `node scripts/marca.mjs` regenera los archivos del logo (favicon,
+icono de iOS, tarjeta para compartir) a partir del original en
+`scripts/marca/`. Se ejecuta a mano cuando cambia el logo, no en cada build:
+los resultados están versionados.
+
 ---
 
 ## Estructura del proyecto
@@ -165,6 +177,7 @@ que-hay-hoy/
 │   │   ├── auth/callback/     Aterrizaje de los enlaces de correo
 │   │   └── api/               Diagnóstico y registro de clics de contacto
 │   ├── components/
+│   │   ├── brand/             Logo, chispas y encabezado de sección
 │   │   ├── form/              Botón de envío, errores de campo, avisos
 │   │   ├── layout/            Cabecera, pie y menú de usuario
 │   │   └── ui/                Componentes de shadcn/ui
@@ -175,6 +188,10 @@ que-hay-hoy/
 │   ├── lib/                   env, forms y clientes de Supabase
 │   ├── types/database.ts      Tipos generados desde el esquema (no editar)
 │   └── proxy.ts               Refresco de sesión en cada petición
+├── public/marca/              El logo tal como lo sirve la web
+├── scripts/
+│   ├── marca.mjs              Genera favicon, icono de iOS y tarjeta social
+│   └── marca/                 El logo original, material de partida
 ├── supabase/
 │   ├── migrations/            Migraciones SQL versionadas
 │   └── seed-dev.sql           Cuentas de prueba (solo desarrollo)

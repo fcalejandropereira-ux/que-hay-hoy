@@ -81,7 +81,7 @@ export default async function AdminNegocioPage(
         </Link>
 
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight">
+          <h1 className="text-2xl font-extrabold tracking-tight">
             {business.name}
           </h1>
           <BusinessStatusBadge status={business.status} />
@@ -187,7 +187,7 @@ export default async function AdminNegocioPage(
               {suyas.map((post) => (
                 <li
                   key={post.id}
-                  className="grid gap-2 border-b border-border/60 pb-4 last:border-0 last:pb-0"
+                  className="grid gap-2 border-b border-border pb-4 last:border-0 last:pb-0"
                 >
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{post.title}</span>

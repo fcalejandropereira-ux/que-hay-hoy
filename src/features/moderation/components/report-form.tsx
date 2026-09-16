@@ -43,7 +43,7 @@ export function ReportForm({
   );
 
   return (
-    <details className="group rounded-xl border border-border/60">
+    <details className="group rounded-xl border border-border">
       <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm text-muted-foreground hover:text-foreground">
         <FlagIcon className="size-4" aria-hidden />
         Avisar de un problema

@@ -25,9 +25,13 @@ export function BusinessCard({
   return (
     <Link
       href={`/negocios/${business.slug}`}
-      className="flex items-center gap-4 rounded-xl border border-border/60 p-4 transition-colors hover:bg-muted/40"
+      // `min-w-0` no es decorativo: sin él, la tarjeta es un elemento de
+      // rejilla con `min-width: auto` y la rejilla la ensancha hasta que quepa
+      // la dirección entera sin cortar. En un móvil de 360 px eso empujaba el
+      // documento a 435 y **toda** la página se desplazaba de lado.
+      className="tarjeta-marca flex min-w-0 items-center gap-4 rounded-xl border border-border bg-card p-4"
     >
-      <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-muted">
+      <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-accent">
         {business.logo_url ? (
           <Image
             src={business.logo_url}
@@ -37,7 +41,7 @@ export function BusinessCard({
             className="object-cover"
           />
         ) : (
-          <div className="flex size-full items-center justify-center text-muted-foreground">
+          <div className="flex size-full items-center justify-center text-marca-brasa">
             <StoreIcon className="size-5" aria-hidden />
           </div>
         )}
@@ -45,7 +49,7 @@ export function BusinessCard({
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="truncate font-medium">{business.name}</span>
+          <span className="truncate font-bold">{business.name}</span>
           {business.is_verified && <VerifiedBadge />}
         </div>
 

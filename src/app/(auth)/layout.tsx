@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { siteConfig } from "@/config/site";
+import { Logo } from "@/components/brand/logo";
 import { getCurrentUser } from "@/features/auth";
 
 /**
@@ -20,13 +20,12 @@ export default async function AuthLayout({
   }
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center px-6 py-12">
+    // El resplandor ámbar aparece aquí y en la portada, y en ningún otro
+    // sitio: las dos son pantallas de puerta, sin contenido que estorbar.
+    <div className="marca-sol marca-grano flex flex-1 flex-col items-center justify-center overflow-hidden px-6 py-14">
       <div className="w-full max-w-sm">
-        <Link
-          href="/"
-          className="mb-8 block text-center text-lg font-semibold tracking-tight"
-        >
-          {siteConfig.name}
+        <Link href="/" className="mb-8 flex justify-center">
+          <Logo size="lg" />
         </Link>
         {children}
       </div>

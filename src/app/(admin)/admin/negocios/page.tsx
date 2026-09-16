@@ -47,7 +47,7 @@ export default async function AdminNegociosPage(
   return (
     <div className="mx-auto grid w-full max-w-4xl gap-6 px-6 py-12">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Negocios</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight">Negocios</h1>
         <p className="mt-1 text-muted-foreground">
           {estado === "pending"
             ? "De la solicitud más antigua a la más reciente: quien lleva más tiempo esperando va primero."
@@ -61,7 +61,7 @@ export default async function AdminNegociosPage(
             key={value}
             href={`/admin/negocios?estado=${value}`}
             aria-current={value === estado ? "page" : undefined}
-            className="rounded-full border border-border/60 px-3 py-1 text-sm text-muted-foreground hover:text-foreground aria-[current=page]:border-foreground/40 aria-[current=page]:text-foreground"
+            className="rounded-full border border-border px-3 py-1 text-sm text-muted-foreground hover:text-foreground aria-[current=page]:border-foreground/40 aria-[current=page]:text-foreground"
           >
             {BUSINESS_STATUS_LABEL[value]}
           </Link>

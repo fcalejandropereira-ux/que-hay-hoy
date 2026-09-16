@@ -26,7 +26,7 @@ export function AudienceChart({ dias }: { dias: AudienceDay[] }) {
         {dias.map((dia) => (
           <div
             key={dia.dia}
-            className="flex-1 rounded-t-sm bg-primary/70"
+            className="flex-1 rounded-t-md bg-primary"
             style={{
               height: `${Math.max(2, (dia.personas / maximo) * 100)}%`,
             }}

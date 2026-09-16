@@ -23,7 +23,7 @@ export function BusinessStatusBadge({ status }: { status: BusinessStatus }) {
 export function VerifiedBadge() {
   return (
     <Badge variant="secondary" title="Negocio verificado por la plataforma">
-      <BadgeCheckIcon aria-hidden />
+      <BadgeCheckIcon className="text-marca-brasa" aria-hidden />
       Verificado
     </Badge>
   );

@@ -26,7 +26,7 @@ export default async function PerfilPage() {
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-6 px-6 py-12">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Mi perfil</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight">Mi perfil</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Así te verán los negocios cuando interactúes con ellos.
         </p>

@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 
 import { MapPinIcon, StoreIcon } from "lucide-react";
 
+import { Chispas } from "@/components/brand/logo";
+import { SectionTitle } from "@/components/brand/section-title";
 import { Badge } from "@/components/ui/badge";
 import { recordEvent } from "@/features/analytics";
 import { getCurrentUser } from "@/features/auth";
@@ -65,8 +67,11 @@ export default async function NegocioPage(
 
   return (
     <div className="mx-auto w-full max-w-3xl px-6 pb-16">
-      <div className="relative -mx-6 h-40 overflow-hidden bg-muted sm:mx-0 sm:mt-8 sm:h-56 sm:rounded-xl">
-        {business.cover_url && (
+      {/* La portada la sube el negocio (Fase 2). Mientras no lo haga, el
+          hueco es de la marca y no un rectángulo gris: un perfil a medio
+          llenar tiene que parecer nuevo, no roto. */}
+      <div className="relative -mx-6 h-40 overflow-hidden bg-secondary sm:mx-0 sm:mt-8 sm:h-56 sm:rounded-xl">
+        {business.cover_url ? (
           <Image
             src={business.cover_url}
             alt=""
@@ -75,12 +80,16 @@ export default async function NegocioPage(
             className="object-cover"
             priority
           />
+        ) : (
+          <div className="marca-sol marca-grano size-full">
+            <Chispas className="absolute top-5 right-6 size-8 opacity-70" />
+          </div>
         )}
       </div>
 
       <div className="-mt-10 flex items-end gap-4">
         <div className="relative size-20 shrink-0 overflow-hidden rounded-xl border-4 border-background bg-background">
-          <div className="size-full bg-muted">
+          <div className="size-full bg-accent">
             {business.logo_url ? (
               <Image
                 src={business.logo_url}
@@ -90,7 +99,7 @@ export default async function NegocioPage(
                 className="object-cover"
               />
             ) : (
-              <div className="flex size-full items-center justify-center text-muted-foreground">
+              <div className="flex size-full items-center justify-center text-marca-brasa">
                 <StoreIcon aria-hidden />
               </div>
             )}
@@ -99,7 +108,7 @@ export default async function NegocioPage(
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="text-3xl font-extrabold tracking-tight text-balance">
           {business.name}
         </h1>
         {business.is_verified && <VerifiedBadge />}
@@ -130,9 +139,9 @@ export default async function NegocioPage(
       <Separator className="my-8" />
 
       {posts.length > 0 && (
-        <section className="mb-8">
-          <h2 className="mb-3 text-sm font-medium">Novedades</h2>
-          <div className="grid gap-4">
+        <section className="mb-10">
+          <SectionTitle titulo="Novedades" />
+          <div className="mt-5 grid gap-4">
             {posts.map((post) => (
               <PostCard key={post.id} post={post} />
             ))}
@@ -141,9 +150,9 @@ export default async function NegocioPage(
       )}
 
       {products.length > 0 && (
-        <section className="mb-8">
-          <h2 className="mb-3 text-sm font-medium">Catálogo</h2>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+        <section className="mb-10">
+          <SectionTitle titulo="Catálogo" />
+          <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
             {products.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -152,8 +161,10 @@ export default async function NegocioPage(
       )}
 
       <section>
-        <h2 className="mb-3 text-sm font-medium">Horarios</h2>
-        <BusinessHoursTable hours={hours} />
+        <SectionTitle titulo="Horarios" />
+        <div className="mt-5">
+          <BusinessHoursTable hours={hours} />
+        </div>
       </section>
 
       {/*

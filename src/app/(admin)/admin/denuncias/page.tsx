@@ -50,7 +50,7 @@ export default async function AdminDenunciasPage(
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-6 px-6 py-12">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Denuncias</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight">Denuncias</h1>
         <p className="mt-1 text-muted-foreground">
           Dar la razón a un aviso cierra el aviso; no retira nada por su cuenta.
           Lo que se hace con el contenido se decide aparte.
@@ -63,7 +63,7 @@ export default async function AdminDenunciasPage(
             key={value}
             href={`/admin/denuncias?estado=${value}`}
             aria-current={value === estado ? "page" : undefined}
-            className="rounded-full border border-border/60 px-3 py-1 text-sm text-muted-foreground hover:text-foreground aria-[current=page]:border-foreground/40 aria-[current=page]:text-foreground"
+            className="rounded-full border border-border px-3 py-1 text-sm text-muted-foreground hover:text-foreground aria-[current=page]:border-foreground/40 aria-[current=page]:text-foreground"
           >
             {REPORT_STATUS_LABEL[value]}
           </Link>

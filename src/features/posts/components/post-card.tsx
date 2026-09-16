@@ -34,13 +34,13 @@ export function PostCard({
   const acabaHoy = endsToday(post, cityDayRange().end);
 
   return (
-    <article className="overflow-hidden rounded-xl border border-border/60">
+    <article className="tarjeta-marca overflow-hidden rounded-xl border border-border bg-card">
       {business && (
         <Link
           href={`/negocios/${business.slug}`}
-          className="flex items-center gap-2 border-b border-border/60 p-3 transition-colors hover:bg-muted/40"
+          className="flex items-center gap-2 border-b border-border bg-secondary/40 p-3 transition-colors hover:bg-accent"
         >
-          <div className="relative size-8 shrink-0 overflow-hidden rounded-full bg-muted">
+          <div className="relative size-8 shrink-0 overflow-hidden rounded-full bg-accent">
             {business.logo_url ? (
               <Image
                 src={business.logo_url}
@@ -50,7 +50,7 @@ export function PostCard({
                 className="object-cover"
               />
             ) : (
-              <div className="flex size-full items-center justify-center text-muted-foreground">
+              <div className="flex size-full items-center justify-center text-marca-brasa">
                 <StoreIcon className="size-4" aria-hidden />
               </div>
             )}
@@ -77,10 +77,10 @@ export function PostCard({
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="secondary">{POST_TYPE_LABEL[post.type]}</Badge>
 
-          {oferta && <Badge>{oferta}</Badge>}
+          {oferta && <Badge variant="marca">{oferta}</Badge>}
 
           {acabaHoy && (
-            <Badge variant="destructive">
+            <Badge variant="hoy">
               Termina hoy a las {formatTime(post.ends_at!)}
             </Badge>
           )}
@@ -90,7 +90,9 @@ export function PostCard({
           </span>
         </div>
 
-        <h3 className="font-medium">{post.title}</h3>
+        <h3 className="text-lg leading-snug font-extrabold text-balance">
+          {post.title}
+        </h3>
 
         {post.body && (
           <p className="text-sm whitespace-pre-line text-muted-foreground">
@@ -99,7 +101,7 @@ export function PostCard({
         )}
 
         {post.product && (
-          <div className="mt-1 flex items-center gap-3 rounded-lg border border-border/60 p-2">
+          <div className="mt-1 flex items-center gap-3 rounded-lg border border-border bg-secondary/50 p-2">
             {post.product.image_url && (
               <div className="relative size-12 shrink-0 overflow-hidden rounded bg-muted">
                 <Image

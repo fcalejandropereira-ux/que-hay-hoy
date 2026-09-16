@@ -40,7 +40,7 @@ export default async function AdminPublicacionesPage(
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-6 px-6 py-12">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Contenido</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight">Contenido</h1>
         <p className="mt-1 text-muted-foreground">
           Retirar una publicación no la borra: su negocio la sigue viendo, con
           el motivo, y la decisión se puede deshacer.
@@ -64,7 +64,7 @@ export default async function AdminPublicacionesPage(
             key={filtro.href}
             href={filtro.href}
             aria-current={filtro.activo ? "page" : undefined}
-            className="rounded-full border border-border/60 px-3 py-1 text-sm text-muted-foreground hover:text-foreground aria-[current=page]:border-foreground/40 aria-[current=page]:text-foreground"
+            className="rounded-full border border-border px-3 py-1 text-sm text-muted-foreground hover:text-foreground aria-[current=page]:border-foreground/40 aria-[current=page]:text-foreground"
           >
             {filtro.label}
           </Link>
