@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PackageIcon, PlusIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Flash } from "@/components/form/flash";
 import { Button } from "@/components/ui/button";
 import { requireMyBusiness } from "@/features/businesses";
 import { formatPrice, getBusinessProducts } from "@/features/products";
@@ -18,6 +19,7 @@ export default async function ProductosPage(
   const { id } = await props.params;
   const { business } = await requireMyBusiness(id);
   const products = await getBusinessProducts(business.id);
+  const searchParams = await props.searchParams;
 
   return (
     <div className="mx-auto w-full max-w-2xl px-6 py-12">
@@ -28,7 +30,11 @@ export default async function ProductosPage(
         ← {business.name}
       </Link>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+      <div className="mt-4">
+        <Flash clave={searchParams.hecho} />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight">Catálogo</h1>
           <p className="mt-1 text-sm text-muted-foreground">

@@ -10,6 +10,7 @@ import {
   PencilIcon,
 } from "lucide-react";
 
+import { Flash } from "@/components/form/flash";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -44,9 +45,12 @@ export default async function PanelNegocioPage(
 ) {
   const { id } = await props.params;
   const { business, role } = await requireMyBusiness(id);
+  const searchParams = await props.searchParams;
 
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-6 px-6 py-12">
+      <Flash clave={searchParams.hecho} />
+
       <div>
         <Link
           href="/mi-negocio"

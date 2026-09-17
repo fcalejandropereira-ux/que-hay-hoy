@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { conMensaje } from "@/components/form/flash";
+
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
@@ -72,7 +74,7 @@ export async function createBusinessAction(
   }
 
   revalidatePath("/mi-negocio");
-  redirect(`/mi-negocio/${id}`);
+  redirect(conMensaje(`/mi-negocio/${id}`, "negocio-creado"));
 }
 
 /**

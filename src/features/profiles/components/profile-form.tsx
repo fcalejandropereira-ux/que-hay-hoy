@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 
 import { FieldError } from "@/components/form/field-error";
-import { FormAlert } from "@/components/form/form-alert";
+import { FormFeedback } from "@/components/form/form-feedback";
 import { SubmitButton } from "@/components/form/submit-button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
@@ -43,8 +43,6 @@ export function ProfileForm({
 
   return (
     <form action={formAction} className="grid gap-5">
-      <FormAlert error={state.error} success={state.success} />
-
       <div className="flex items-center gap-4">
         <Avatar className="size-16">
           <AvatarImage src={avatarSrc} alt="" />
@@ -60,7 +58,12 @@ export function ProfileForm({
             accept="image/jpeg,image/png,image/webp"
             onChange={(event) => {
               const file = event.target.files?.[0];
-              setPreview(file ? URL.createObjectURL(file) : null);
+              setPreview((anterior) => {
+                // `createObjectURL` retiene el archivo hasta que se revoca a
+                // mano: sin esto, probar diez fotos deja diez retenidas.
+                if (anterior) URL.revokeObjectURL(anterior);
+                return file ? URL.createObjectURL(file) : null;
+              });
             }}
             aria-describedby={
               state.fieldErrors?.avatar ? "avatar-error" : "avatar-ayuda"
@@ -70,7 +73,9 @@ export function ProfileForm({
             <FieldError id="avatar-error" errors={state.fieldErrors.avatar} />
           ) : (
             <p id="avatar-ayuda" className="text-sm text-muted-foreground">
-              JPG, PNG o WebP. Máximo 2 MB. Opcional.
+              {preview
+                ? "Así se verá. Se sube al guardar."
+                : "JPG, PNG o WebP. Máximo 2 MB. Opcional."}
             </p>
           )}
         </div>
@@ -113,7 +118,10 @@ export function ProfileForm({
         </div>
       )}
 
-      <SubmitButton pendingLabel={pendingLabel}>{submitLabel}</SubmitButton>
+      <div className="grid gap-3">
+        <FormFeedback state={state} />
+        <SubmitButton pendingLabel={pendingLabel}>{submitLabel}</SubmitButton>
+      </div>
     </form>
   );
 }

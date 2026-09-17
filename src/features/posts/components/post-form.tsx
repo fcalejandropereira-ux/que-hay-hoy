@@ -3,7 +3,8 @@
 import { useActionState, useState } from "react";
 
 import { FieldError } from "@/components/form/field-error";
-import { FormAlert } from "@/components/form/form-alert";
+import { FormFeedback } from "@/components/form/form-feedback";
+import { ImageField } from "@/components/form/image-field";
 import { NativeSelect } from "@/components/form/native-select";
 import { SubmitButton } from "@/components/form/submit-button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +18,7 @@ import {
 import { isoToLocalInput } from "@/lib/datetime";
 import { emptyFormState, type FormState } from "@/lib/forms";
 
+import { POST_IMAGE_MAX_BYTES } from "../schemas";
 import type { PostType, PostWithPromotion } from "../types";
 import {
   POST_TYPES_DISPONIBLES,
@@ -51,8 +53,6 @@ export function PostForm({
     <form action={formAction} className="grid gap-5">
       <input type="hidden" name="businessId" value={businessId} />
       {post && <input type="hidden" name="postId" value={post.id} />}
-
-      <FormAlert error={state.error} success={state.success} />
 
       <div className="grid gap-2">
         <Label htmlFor="type">Tipo</Label>
@@ -261,22 +261,15 @@ export function PostForm({
         <FieldError id="body-error" errors={state.fieldErrors?.body} />
       </div>
 
-      <div className="grid gap-2">
-        <Label htmlFor="image">Imagen</Label>
-        <Input
-          id="image"
-          name="image"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-        />
-        {state.fieldErrors?.image ? (
-          <FieldError id="image-error" errors={state.fieldErrors.image} />
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            JPG, PNG o WebP. Máximo 3 MB. Opcional.
-          </p>
-        )}
-      </div>
+      <ImageField
+        name="image"
+        label="Imagen"
+        currentUrl={post?.image_url}
+        maxBytes={POST_IMAGE_MAX_BYTES}
+        aspect="wide"
+        hint="JPG, PNG o WebP. Máximo 3 MB. Opcional."
+        errors={state.fieldErrors?.image}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
@@ -331,7 +324,10 @@ export function PostForm({
         </p>
       </div>
 
-      <SubmitButton pendingLabel="Guardando...">{submitLabel}</SubmitButton>
+      <div className="grid gap-3">
+        <FormFeedback state={state} />
+        <SubmitButton pendingLabel="Guardando...">{submitLabel}</SubmitButton>
+      </div>
     </form>
   );
 }

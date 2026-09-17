@@ -3,7 +3,8 @@
 import { useActionState } from "react";
 
 import { FieldError } from "@/components/form/field-error";
-import { FormAlert } from "@/components/form/form-alert";
+import { FormFeedback } from "@/components/form/form-feedback";
+import { ImageField } from "@/components/form/image-field";
 import { NativeSelect } from "@/components/form/native-select";
 import { SubmitButton } from "@/components/form/submit-button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +14,7 @@ import type { Category } from "@/features/categories/types";
 import { emptyFormState } from "@/lib/forms";
 
 import { updateBusinessAction } from "../actions";
+import { COVER_MAX_BYTES, LOGO_MAX_BYTES } from "../schemas";
 import type { BusinessWithCategory } from "../types";
 
 export function EditBusinessForm({
@@ -30,8 +32,6 @@ export function EditBusinessForm({
   return (
     <form action={formAction} className="grid gap-6">
       <input type="hidden" name="businessId" value={business.id} />
-
-      <FormAlert error={state.error} success={state.success} />
 
       <section className="grid gap-5">
         <h2 className="text-sm font-medium">Datos básicos</h2>
@@ -90,39 +90,24 @@ export function EditBusinessForm({
       <section className="grid gap-5">
         <h2 className="text-sm font-medium">Imágenes</h2>
 
-        <div className="grid gap-2">
-          <Label htmlFor="logo">Logo</Label>
-          <Input
-            id="logo"
-            name="logo"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-          />
-          {state.fieldErrors?.logo ? (
-            <FieldError id="logo-error" errors={state.fieldErrors.logo} />
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Cuadrado, máximo 2 MB.
-            </p>
-          )}
-        </div>
+        <ImageField
+          name="logo"
+          label="Logo"
+          currentUrl={business.logo_url}
+          maxBytes={LOGO_MAX_BYTES}
+          hint="Cuadrado, máximo 2 MB."
+          errors={state.fieldErrors?.logo}
+        />
 
-        <div className="grid gap-2">
-          <Label htmlFor="cover">Portada</Label>
-          <Input
-            id="cover"
-            name="cover"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-          />
-          {state.fieldErrors?.cover ? (
-            <FieldError id="cover-error" errors={state.fieldErrors.cover} />
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Apaisada, máximo 5 MB.
-            </p>
-          )}
-        </div>
+        <ImageField
+          name="cover"
+          label="Portada"
+          currentUrl={business.cover_url}
+          maxBytes={COVER_MAX_BYTES}
+          aspect="wide"
+          hint="Apaisada, máximo 5 MB."
+          errors={state.fieldErrors?.cover}
+        />
       </section>
 
       <Separator />
@@ -255,7 +240,10 @@ export function EditBusinessForm({
         </p>
       </section>
 
-      <SubmitButton pendingLabel="Guardando...">Guardar cambios</SubmitButton>
+      <div className="grid gap-3">
+        <FormFeedback state={state} />
+        <SubmitButton pendingLabel="Guardando...">Guardar cambios</SubmitButton>
+      </div>
     </form>
   );
 }

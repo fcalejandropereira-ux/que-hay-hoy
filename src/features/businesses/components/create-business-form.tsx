@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 
 import { FieldError } from "@/components/form/field-error";
-import { FormAlert } from "@/components/form/form-alert";
+import { FormFeedback } from "@/components/form/form-feedback";
 import { NativeSelect } from "@/components/form/native-select";
 import { SubmitButton } from "@/components/form/submit-button";
 import { Input } from "@/components/ui/input";
@@ -26,8 +26,6 @@ export function CreateBusinessForm({ categories }: { categories: Category[] }) {
 
   return (
     <form action={formAction} className="grid gap-5">
-      <FormAlert error={state.error} />
-
       <div className="grid gap-2">
         <Label htmlFor="name">Nombre del negocio</Label>
         <Input
@@ -107,9 +105,12 @@ export function CreateBusinessForm({ categories }: { categories: Category[] }) {
         datos, pero todavía no será visible para el público.
       </p>
 
-      <SubmitButton pendingLabel="Registrando...">
-        Registrar negocio
-      </SubmitButton>
+      <div className="grid gap-3">
+        <FormFeedback state={state} />
+        <SubmitButton pendingLabel="Registrando...">
+          Registrar negocio
+        </SubmitButton>
+      </div>
     </form>
   );
 }

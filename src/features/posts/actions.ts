@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { conMensaje } from "@/components/form/flash";
+
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
@@ -141,7 +143,9 @@ export async function createPostAction(
   // Lo que se publica aparece en el Home y en su categoría.
   revalidatePath("/", "page");
   revalidatePath("/categorias", "layout");
-  redirect(`/mi-negocio/${businessId}/publicaciones`);
+  redirect(
+    conMensaje(`/mi-negocio/${businessId}/publicaciones`, "publicacion-creada"),
+  );
 }
 
 export async function updatePostAction(
@@ -209,7 +213,11 @@ export async function deletePostAction(formData: FormData): Promise<void> {
 
   const supabase = await createClient();
 
-  if (await isMember(supabase, businessId)) {
+  // Se guarda si de verdad se borró: el mensaje de confirmación tiene que
+  // describir lo que pasó, no lo que se intentó.
+  const borrada = await isMember(supabase, businessId);
+
+  if (borrada) {
     await supabase
       .from("posts")
       .delete()
@@ -222,7 +230,14 @@ export async function deletePostAction(formData: FormData): Promise<void> {
   // Lo que se publica aparece en el Home y en su categoría.
   revalidatePath("/", "page");
   revalidatePath("/categorias", "layout");
-  redirect(`/mi-negocio/${businessId}/publicaciones`);
+  redirect(
+    borrada
+      ? conMensaje(
+          `/mi-negocio/${businessId}/publicaciones`,
+          "publicacion-borrada",
+        )
+      : `/mi-negocio/${businessId}/publicaciones`,
+  );
 }
 
 async function maybeUploadImage(

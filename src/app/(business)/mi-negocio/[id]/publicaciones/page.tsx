@@ -4,6 +4,7 @@ import Link from "next/link";
 import { MegaphoneIcon, PlusIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { Flash } from "@/components/form/flash";
 import { Button } from "@/components/ui/button";
 import { requireMyBusiness } from "@/features/businesses";
 import {
@@ -24,6 +25,7 @@ export default async function PublicacionesPage(
   const { id } = await props.params;
   const { business } = await requireMyBusiness(id);
   const posts = await getBusinessPosts(business.id);
+  const searchParams = await props.searchParams;
 
   return (
     <div className="mx-auto w-full max-w-2xl px-6 py-12">
@@ -34,7 +36,11 @@ export default async function PublicacionesPage(
         ← {business.name}
       </Link>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+      <div className="mt-4">
+        <Flash clave={searchParams.hecho} />
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight">
             Publicaciones

@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 
-import { FormAlert } from "@/components/form/form-alert";
+import { FormFeedback } from "@/components/form/form-feedback";
 import { SubmitButton } from "@/components/form/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,8 +34,6 @@ export function HoursForm({
   return (
     <form action={formAction} className="grid gap-6">
       <input type="hidden" name="businessId" value={businessId} />
-
-      <FormAlert error={state.error} success={state.success} />
 
       <div className="grid gap-4">
         {WEEKDAYS.map((day) => {
@@ -113,7 +111,12 @@ export function HoursForm({
         vacías si no lo usas.
       </p>
 
-      <SubmitButton pendingLabel="Guardando...">Guardar horarios</SubmitButton>
+      <div className="grid gap-3">
+        <FormFeedback state={state} />
+        <SubmitButton pendingLabel="Guardando...">
+          Guardar horarios
+        </SubmitButton>
+      </div>
     </form>
   );
 }

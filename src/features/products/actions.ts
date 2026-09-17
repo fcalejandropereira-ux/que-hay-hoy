@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { conMensaje } from "@/components/form/flash";
+
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
@@ -115,7 +117,9 @@ export async function createProductAction(
   revalidatePath("/mi-negocio", "layout");
   revalidatePath("/negocios", "layout");
   revalidatePath("/categorias", "layout");
-  redirect(`/mi-negocio/${businessId}/productos`);
+  redirect(
+    conMensaje(`/mi-negocio/${businessId}/productos`, "producto-creado"),
+  );
 }
 
 export async function updateProductAction(
@@ -190,6 +194,8 @@ export async function deleteProductAction(formData: FormData): Promise<void> {
   const supabase = await createClient();
 
   if (!(await requireMembership(supabase, businessId))) {
+    // Sin mensaje: aquí no se ha borrado nada. Confirmar un borrado que no
+    // ocurrió es peor que no decir nada.
     redirect(`/mi-negocio/${businessId}/productos`);
   }
 
@@ -202,7 +208,9 @@ export async function deleteProductAction(formData: FormData): Promise<void> {
   revalidatePath("/mi-negocio", "layout");
   revalidatePath("/negocios", "layout");
   revalidatePath("/categorias", "layout");
-  redirect(`/mi-negocio/${businessId}/productos`);
+  redirect(
+    conMensaje(`/mi-negocio/${businessId}/productos`, "producto-borrado"),
+  );
 }
 
 /**

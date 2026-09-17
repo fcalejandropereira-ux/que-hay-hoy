@@ -1,0 +1,191 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import { ImageIcon, XIcon } from "lucide-react";
+
+import { FieldError } from "@/components/form/field-error";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+
+/**
+ * Campo de imagen que se ve antes de guardar.
+ *
+ * Un `<input type="file">` a secas solo dice el nombre del archivo. Quien sube
+ * el logo de su negocio no tiene forma de saber si eligió la foto correcta, si
+ * se va a ver recortada, ni —al volver a la pantalla— si la de la vez anterior
+ * llegó a subirse. Esto enseña las dos cosas: la imagen que hay guardada y la
+ * que está a punto de sustituirla.
+ *
+ * **La validación de aquí es comodidad, no seguridad.** Avisa del tipo y del
+ * peso en el momento de elegir el archivo, para no descubrir a los treinta
+ * segundos que la foto pesaba 8 MB. El servidor vuelve a comprobar las dos
+ * cosas en `uploadBusinessImage` y es esa la que manda: cualquiera puede
+ * saltarse esta, porque corre en el navegador.
+ */
+export function ImageField({
+  name,
+  label,
+  currentUrl,
+  maxBytes,
+  hint,
+  aspect = "square",
+  errors,
+}: {
+  name: string;
+  label: string;
+  /** La imagen que ya está guardada, si la hay. */
+  currentUrl?: string | null;
+  maxBytes: number;
+  hint?: string;
+  /** `square` para logos y productos, `wide` para portadas. */
+  aspect?: "square" | "wide";
+  errors?: string[] | undefined;
+}) {
+  const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [archivo, setArchivo] = useState<{
+    nombre: string;
+    tamano: string;
+  } | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+
+  // `createObjectURL` reserva memoria hasta que se revoca a mano. Sin esto,
+  // elegir diez fotos seguidas deja diez imágenes retenidas.
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
+  }, [preview]);
+
+  const limpiar = () => {
+    if (preview) URL.revokeObjectURL(preview);
+    setPreview(null);
+    setArchivo(null);
+    setAviso(null);
+    if (input.current) input.current.value = "";
+  };
+
+  const alElegir = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+
+    if (preview) URL.revokeObjectURL(preview);
+
+    if (!file) {
+      setPreview(null);
+      setArchivo(null);
+      setAviso(null);
+      return;
+    }
+
+    const mb = (maxBytes / (1024 * 1024)).toFixed(0);
+
+    if (!TIPOS.includes(file.type)) {
+      setPreview(null);
+      setArchivo(null);
+      setAviso("Ese archivo no es JPG, PNG ni WebP. Elige otro.");
+      return;
+    }
+
+    if (file.size > maxBytes) {
+      setPreview(null);
+      setArchivo(null);
+      setAviso(
+        `Esa imagen pesa ${formatearPeso(file.size)} y el máximo son ${mb} MB. Elige otra o redúcela.`,
+      );
+      return;
+    }
+
+    setAviso(null);
+    setPreview(URL.createObjectURL(file));
+    setArchivo({ nombre: file.name, tamano: formatearPeso(file.size) });
+  };
+
+  const proporcion = aspect === "wide" ? "aspect-[16/9]" : "aspect-square";
+  const mostrada = preview ?? currentUrl ?? null;
+
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id}>{label}</Label>
+
+      <div className="flex items-start gap-4">
+        <div
+          className={`${proporcion} w-20 shrink-0 overflow-hidden rounded-lg border border-border bg-muted sm:w-28`}
+        >
+          {mostrada ? (
+            // Es <img> y no next/image a propósito: la vista previa es una URL
+            // `blob:` del navegador, que el optimizador no puede procesar.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={mostrada}
+              alt={
+                preview
+                  ? "Vista previa de la imagen que acabas de elegir"
+                  : `${label}, imagen guardada`
+              }
+              className="size-full object-cover"
+            />
+          ) : (
+            <div className="flex size-full items-center justify-center text-muted-foreground">
+              <ImageIcon className="size-6" aria-hidden />
+            </div>
+          )}
+        </div>
+
+        <div className="grid min-w-0 flex-1 gap-2">
+          <input
+            ref={input}
+            id={id}
+            name={name}
+            type="file"
+            accept={TIPOS.join(",")}
+            onChange={alElegir}
+            aria-invalid={Boolean(errors?.length) || Boolean(aviso)}
+            aria-describedby={`${id}-ayuda`}
+            className="block w-full text-xs text-muted-foreground file:mr-3 file:rounded-md file:border file:border-input file:bg-secondary file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-foreground hover:file:bg-accent sm:text-sm"
+          />
+
+          <div id={`${id}-ayuda`} className="grid gap-1">
+            {aviso ? (
+              <p className="text-sm text-destructive">{aviso}</p>
+            ) : archivo ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="min-w-0 text-sm">
+                  <span className="font-medium">Se subirá al guardar:</span>{" "}
+                  <span className="text-muted-foreground">
+                    {archivo.nombre} · {archivo.tamano}
+                  </span>
+                </p>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={limpiar}
+                >
+                  <XIcon aria-hidden />
+                  Quitar
+                </Button>
+              </div>
+            ) : currentUrl ? (
+              <p className="text-sm text-muted-foreground">
+                Esta es la imagen guardada. Elige un archivo solo si quieres
+                sustituirla.
+              </p>
+            ) : hint ? (
+              <p className="text-sm text-muted-foreground">{hint}</p>
+            ) : null}
+          </div>
+
+          <FieldError id={`${id}-error`} errors={errors} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const TIPOS = ["image/jpeg", "image/png", "image/webp"];
+
+function formatearPeso(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} kB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
