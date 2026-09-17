@@ -31,9 +31,9 @@ Consecuencias que conviene tener presentes:
 | Secreto de escritura rotado                        | Hecho (ya no vale el que está en GitHub)                             |
 | Proveedor de correo real                           | **Pendiente, paso 2**                                                |
 | Protección de contraseñas filtradas                | Hecho (Fase 8, [ADR 0023](decisions/0023-contrasenas-filtradas.md))  |
-| Cuenta de administración real                      | **Pendiente, paso 4**                                                |
-| Borrar las cuentas de prueba                       | **Pendiente, paso 5**                                                |
-| Límite de frecuencia por IP en el borde            | **Pendiente, paso 7**                                                |
+| Cuenta de administración real                      | Hecho (paso 4, 2026-09-17)                                           |
+| Borrar las cuentas de prueba                       | Hecho (paso 5, 2026-09-17)                                           |
+| Límite de frecuencia por IP en el borde            | **Pendiente, paso 7** (el plan sí lo permite)                        |
 
 ---
 
@@ -41,10 +41,32 @@ Consecuencias que conviene tener presentes:
 
 Se despliega **antes** de limpiar los datos de prueba, y no después: verificar
 un despliegue contra una base de datos vacía no demuestra casi nada. Para que
-eso no signifique enseñar negocios inventados a nadie, el sitio arranca con la
-protección de despliegue de Vercel activada y se abre en el paso 8.
+eso no signifique enseñar negocios inventados a nadie, el sitio debía arrancar
+con la protección de despliegue de Vercel activada y abrirse en el paso 8.
 
 Ver el paso 3 para las variables de entorno.
+
+### «Standard Protection» no cierra el sitio
+
+Comprobado el 2026-09-17, y no era lo que parecía. Con
+`ssoProtection.deploymentType = "all_except_custom_domains"` —lo que el panel
+llama **Standard Protection**— Vercel protege:
+
+- las URLs generadas de cada despliegue (`que-hay-<hash>-<cuenta>.vercel.app`),
+- el alias de rama (`que-hay-hoy-git-main-<cuenta>.vercel.app`),
+
+y **no el dominio de producción del proyecto**, ni siquiera cuando es un
+`.vercel.app` que asignó Vercel. Medido: las dos primeras devuelven 302 al muro
+de Vercel y `que-hay-hoy-three.vercel.app` devuelve **200 a cualquiera**.
+
+«Custom domains» ahí no quiere decir «los dominios que tú compraste»: quiere
+decir **todos los dominios asignados al proyecto**, y el de producción es uno.
+
+Para cerrarlo de verdad hay que poner **All Deployments** (`"all"`).
+
+Lo que sí sigue en pie es el aviso del paso 6, que es la otra cara de lo mismo:
+con Standard Protection, conectar un dominio propio lo deja abierto desde el
+primer minuto.
 
 ---
 
@@ -164,6 +186,9 @@ conducir la aplicación, una carga de página completa por cada persona falsa.
 Lo que falta es acotar **eso**, que es control de coste y de abuso, no
 integridad de la métrica (ver [ADR 0021](decisions/0021-escritura-de-confianza.md)).
 
+**Disponible en este plan.** Comprobado el 2026-09-17: Firewall → Custom Rules
+deja crear reglas.
+
 En Vercel, **Firewall → Rate Limiting**, una regla por IP sobre
 `/api/eventos/contacto` y sobre las rutas públicas. Un orden de magnitud
 razonable para una ciudad: 60 peticiones por minuto y por IP.
@@ -181,15 +206,23 @@ significa escribir en cada lectura.
 Lo último es quitar la protección de despliegue del paso 1. Antes, con el
 sitio todavía cerrado:
 
-- [ ] `/api/health` responde `ok`
-- [ ] `/` carga y enseña algo
-- [ ] `/robots.txt` apunta al sitemap del dominio real
-- [ ] `/sitemap.xml` lista los negocios aprobados y **ninguno** pendiente
-- [ ] Registrarse, recibir el correo y confirmar
+- [x] `/api/health` responde `ok` — 2026-09-17
+- [x] `/` carga y enseña algo — 2026-09-17
+- [x] `/robots.txt` apunta al sitemap del dominio real — 2026-09-17
+- [x] `/sitemap.xml` lista los negocios aprobados y **ninguno** pendiente —
+      2026-09-17, con la base ya vacía: 22 URLs, todas estáticas o de categoría
+- [x] Escribir directamente a la API y que no cuele — 2026-09-17, **401** en
+      `analytics_events` (42501, la política de RLS) y en `content_reports`
+      (42501, privilegio denegado)
+- [ ] Registrarse, recibir el correo y confirmar — **necesita el correo real**
 - [ ] Dar de alta un negocio y verlo en `/admin/negocios`
 - [ ] Aprobarlo y comprobar que su perfil público pasa de 404 a 200
 - [ ] Visitar ese perfil desde otro navegador y ver subir la audiencia
-- [ ] Escribir directamente a la API y que no cuele (abajo)
+
+Las cuatro que quedan son una sola cadena y todas cuelgan del correo. La
+última es además la que demuestra que `QHH_WRITE_TOKEN` **coincide** con
+`private.app_secrets`: `/api/health` solo dice que la variable tiene valor, no
+que sea el correcto, y si no lo es la audiencia se queda a cero sin avisar.
 
 La última es la que decide si las métricas valen algo:
 
