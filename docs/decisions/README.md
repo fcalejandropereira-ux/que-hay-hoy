@@ -31,4 +31,4 @@ sustituya y se marca la anterior como superada.
 | 0021 | [El borde era el sitio equivocado para limitar la escritura](0021-escritura-de-confianza.md)     | 8    |
 | 0022 | [La identidad visual sale del logo, medida](0022-identidad-visual.md)                            | —    |
 | 0023 | [Las contraseñas filtradas se comprueban aquí, no en Supabase](0023-contrasenas-filtradas.md)    | 8    |
-| 0024 | [La confirmación va donde está el botón](0024-confirmar-lo-guardado.md)                          | 8    |
+| 0024 | [Que el panel diga lo que hizo, y cueste menos rellenarlo](0024-confirmar-lo-guardado.md)        | 8    |

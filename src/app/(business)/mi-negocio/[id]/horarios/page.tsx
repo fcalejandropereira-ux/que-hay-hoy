@@ -38,7 +38,8 @@ export default async function HorariosPage(
         <CardHeader>
           <CardTitle>Horarios</CardTitle>
           <CardDescription>
-            Marca como cerrado los días que no abres.
+            Rellena un día, cópialo a los demás y ajusta lo que cambie. Marca
+            como cerrados los días que no abras.
           </CardDescription>
         </CardHeader>
         <CardContent>

@@ -1,4 +1,4 @@
-# 0024 — La confirmación va donde está el botón, no arriba del formulario
+# 0024 — Que el panel diga lo que hizo, y cueste menos rellenarlo
 
 **Fecha:** 2026-09-17 · **Estado:** aceptada · **Fase:** 8
 
@@ -90,12 +90,40 @@ De paso se corrigió una fuga real en la vista previa que ya tenía el formulari
 de perfil: `URL.createObjectURL` retiene el archivo hasta que se revoca a mano,
 y no se revocaba nunca. Probar diez fotos dejaba diez retenidas.
 
+### Los horarios se rellenan copiando un día
+
+Rellenar la semana a mano eran **siete días por cuatro horas: treinta y cinco
+campos** para decir «de ocho a nueve y los domingos cerrado». El dueño lo
+describió como poco práctico y tenía razón.
+
+Lo que ahorra el trabajo no es un campo mejor, es **copiar un día a los demás**:
+la mayoría de los negocios abren casi igual toda la semana. Un botón por día
+aplica su horario al resto, y luego se marcan como cerrados los que no abran.
+Dos gestos en lugar de treinta y cinco.
+
+Se quitaron además dos fuentes de ruido:
+
+- El segundo turno estaba siempre visible, aunque solo lo necesita quien cierra
+  a mediodía. Ahora se pide con «Cierro a mediodía».
+- Un día marcado como cerrado seguía enseñando sus cuatro horas vacías. Ahora
+  desaparecen: si está cerrado, no hay nada que rellenar.
+
+Medido en la pantalla real: de **40 campos a 18** con el horario de ejemplo.
+
+**El servidor no cambia.** Los nombres de los campos siguen siendo
+`closed-N`, `opens-N-T` y `closes-N-T`, así que `saveBusinessHoursAction` no
+se tocó. Esto es solo la interfaz, y por eso no hubo que revalidar nada del
+lado de la autorización.
+
 ## Alternativas descartadas
 
 - **Desplazar la página hasta arriba al guardar.** Arregla la confirmación y
   rompe todo lo demás: pierdes el sitio donde estabas editando.
 - **Duplicar la alerta arriba y abajo.** Dos mensajes iguales en pantalla para
   un solo hecho.
+- **Plantillas de horario** («de 9 a 18», «horario de comercio»). Suponen una
+  jornada típica que no tiene por qué ser la de San Miguel, y no ahorran más
+  que copiar un día que el propio negocio acaba de escribir.
 - **Guardar el mensaje en una cookie en vez de la URL.** Más partes móviles
   para el mismo resultado, y una cookie que hay que acordarse de limpiar.
 
