@@ -240,12 +240,21 @@ comprobación, y ahora se hace sobre un sitio en la calle:
       de 7 a 10 filas, una por página. La primera visita sin cookie **no**
       escribió nada, que es lo que dice el código. Los tres eventos de prueba
       se borraron después, por `id`.
-- [ ] Registrarse, recibir el correo y confirmar — **necesita el correo real**
-- [ ] Dar de alta un negocio y verlo en `/admin/negocios`
-- [ ] Aprobarlo y comprobar que su perfil público pasa de 404 a 200
-- [ ] Visitar ese perfil desde otro navegador y ver subir la audiencia
+- [x] Dar de alta un negocio y verlo en `/admin/negocios` — 2026-09-17,
+      «Cafetería Pereira», dada de alta por el dueño desde el panel
+- [x] Aprobarlo y comprobar que su perfil público pasa de 404 a 200 —
+      2026-09-17. Sale además en el listado, en su categoría, en la portada,
+      en Solo hoy y en la búsqueda
+- [x] Visitar ese perfil y ver subir la audiencia — 2026-09-17, dos sesiones
+      distintas, dos `business_view`. De paso, `business_audience_totals`
+      **rechazó** la consulta hecha desde SQL con «No autorizado»: la
+      autorización de la primera línea de la función se aplica incluso con
+      acceso directo a la base
+- [ ] Registrarse, recibir el correo y confirmar — **lo único que falta, y
+      necesita el proveedor de correo real**
 
-Lo que queda es una sola cadena y cuelga del correo.
+De las nueve comprobaciones queda **una**, y es la única que cuelga del
+correo: que alguien que no seas tú pueda registrarse y recibir la confirmación.
 
 Lo que **ya no** cuelga de ella es el riesgo que de verdad importaba: que
 `QHH_WRITE_TOKEN` no coincidiera con `private.app_secrets` y la audiencia se
