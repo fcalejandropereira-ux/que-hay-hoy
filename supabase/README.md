@@ -81,9 +81,16 @@ values ('<uuid del usuario>', 'motivo');
 
 ## Datos de prueba
 
-`seed-dev.sql` crea dos cuentas ya confirmadas para poder probar sin depender
-del correo. **Solo para desarrollo**; hay que borrarlas antes del lanzamiento.
-Las credenciales están dentro del archivo.
+Ya no hay. `seed-dev.sql` creaba tres cuentas confirmadas y tres negocios
+inventados para poder probar sin depender del correo; se borró del
+repositorio al abrir al público, junto con los datos que había creado, con
+`limpiar-datos-de-prueba.sql`.
+
+El motivo: las contraseñas estaban escritas en el propio archivo y una de las
+cuentas era administradora de la plataforma, con permiso para retirar
+contenido de cualquier negocio.
+
+Para probar en local, regístrate por el formulario normal.
 
 ## Reglas para cada migración
 

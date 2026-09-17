@@ -119,18 +119,32 @@ contenido de cualquiera es lo único que sigue exigiendo la clave de servicio.
 
 ---
 
-## 5. Borrar los datos de prueba
+## 5. Borrar los datos de prueba — hecho el 2026-09-17
 
-Como el proyecto se reutiliza, esto **no es opcional**. Dentro hay tres
-negocios inventados y tres cuentas cuya contraseña está escrita en el
-repositorio, una de ellas con permiso para retirar contenido de cualquiera.
+Como el proyecto de desarrollo se reutiliza como producción, esto **no era
+opcional**: dentro había cuatro negocios inventados y tres cuentas cuya
+contraseña estaba escrita en el repositorio, una de ellas con permiso para
+retirar contenido de cualquiera.
 
-Ejecutar `supabase/limpiar-datos-de-prueba.sql`. Empieza contando los
-administradores reales que quedarían: si devuelve 0, hay que parar y volver al
-paso 4.
+Se ejecutó `supabase/limpiar-datos-de-prueba.sql`, que empieza contando los
+administradores reales que quedarían y aborta si son 0. Quedó **una cuenta**
+—la de administración— y las 18 categorías, que son datos de referencia.
 
-Después, borrar `supabase/seed-dev.sql` del repositorio, o el siguiente que lo
-ejecute vuelve a crear las cuentas.
+`supabase/seed-dev.sql` se borró del repositorio en el mismo commit.
+
+### Dos cosas que el guion no preveía
+
+**Los negocios creados a mano.** El script nombraba los tres del seed. El
+cuarto lo había creado el administrador probando el alta, y como
+`businesses.created_by` es `on delete set null`, borrar a su dueño lo habría
+dejado sin dueño y sin nadie capaz de tocarlo. Al reutilizar esto, mirar qué
+hay de verdad en `businesses` antes de fiarse de la lista.
+
+**Los archivos subidos.** `storage.objects` no tiene clave ajena contra
+`businesses` ni contra `auth.users`, así que los logos y portadas de los
+negocios borrados sobreviven como huérfanos, todavía servidos por su URL
+pública. Hay que borrarlos desde **Storage** en el panel. Con SQL no vale:
+borrar la fila deja el archivo en el almacén y encima invisible en el panel.
 
 ---
 

@@ -171,6 +171,7 @@ validación de la Server Action.
 - Proveedor de correo real. El SMTP integrado de Supabase está limitado a unos
   pocos envíos por hora y no sirve para usuarios reales.
 - Borrar las cuentas de prueba creadas por `supabase/seed-dev.sql`.
+  _Hecho el 2026-09-17, paso 5 de `docs/DEPLOY.md`._
 - Revisar la política de contraseñas y rechazar las que ya estén filtradas.
   _Resuelto en la Fase 8, §15._
 
@@ -232,6 +233,7 @@ la clave secreta.
 - Proveedor de correo real.
 - Rechazar las contraseñas que ya estén filtradas. _Resuelto en la Fase 8, §15._
 - Borrar los datos de prueba de `supabase/seed-dev.sql`.
+  _Hecho el 2026-09-17, paso 5 de `docs/DEPLOY.md`._
 
 ---
 

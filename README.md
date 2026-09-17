@@ -89,28 +89,21 @@ curl http://localhost:3000/api/health
 Debe responder `status: ok`. Si responde `degraded`, revisa las variables de
 entorno.
 
-### Entrar con una cuenta de prueba
+### Entrar con una cuenta
 
-La base de datos de desarrollo tiene dos cuentas ya confirmadas:
+Ya no hay cuentas de prueba. Las que había —y los negocios inventados que
+colgaban de ellas— se borraron antes de abrir al público, porque tenían la
+contraseña escrita en este mismo repositorio y una de ellas podía retirar
+contenido de cualquier negocio.
 
-| Correo                       | Contraseña           |
-| ---------------------------- | -------------------- |
-| `prueba.fase1@quehayhoy.dev` | `Prueba-Fase1-2026!` |
-| `prueba.ajeno@quehayhoy.dev` | `Prueba-Ajeno-2026!` |
+Para trabajar en local, regístrate por el formulario normal, como cualquier
+otra persona.
 
-Se crean con [`supabase/seed-dev.sql`](supabase/seed-dev.sql) y hay que
-borrarlas antes del lanzamiento.
-
-La base de datos de desarrollo tiene además dos negocios de prueba:
-**Cafe El Volcan** (de Ana, publicado y verificado) y **Ferreteria La Union**
-(de Beto, en revisión, así que solo la ve él).
-
-> **Registrarte con tu propio correo no funcionará todavía.** Supabase exige
-> confirmación por correo y el SMTP integrado está limitado a unos pocos
-> envíos por hora. Para probar el registro de principio a fin, desactiva
-> temporalmente la confirmación en
+> **Ojo con la confirmación por correo.** Supabase exige confirmar la
+> dirección y el SMTP integrado está limitado a unos pocos envíos por hora.
+> En desarrollo conviene desactivarla en
 > **Dashboard → Authentication → Sign In / Providers → Email → Confirm email**.
-> Antes de producción hay que configurar un proveedor de correo real.
+> Configurar un proveedor de correo real sigue pendiente.
 
 ---
 
@@ -194,7 +187,7 @@ que-hay-hoy/
 │   └── marca/                 El logo original, material de partida
 ├── supabase/
 │   ├── migrations/            Migraciones SQL versionadas
-│   └── seed-dev.sql           Cuentas de prueba (solo desarrollo)
+│   └── limpiar-datos-de-prueba.sql  Borrado previo al lanzamiento
 └── .env.example               Plantilla de variables de entorno
 ```
 
