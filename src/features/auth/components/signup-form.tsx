@@ -71,7 +71,8 @@ export function SignUpForm() {
           <FieldError id="password-error" errors={state.fieldErrors.password} />
         ) : (
           <p id="password-ayuda" className="text-sm text-muted-foreground">
-            Mínimo 8 caracteres.
+            Mínimo 10 caracteres. No valen las que ya estén en filtraciones
+            conocidas.
           </p>
         )}
       </div>

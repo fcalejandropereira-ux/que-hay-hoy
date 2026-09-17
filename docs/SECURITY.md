@@ -171,8 +171,8 @@ validación de la Server Action.
 - Proveedor de correo real. El SMTP integrado de Supabase está limitado a unos
   pocos envíos por hora y no sirve para usuarios reales.
 - Borrar las cuentas de prueba creadas por `supabase/seed-dev.sql`.
-- Revisar la política de contraseñas y activar la protección contra
-  contraseñas filtradas en Supabase Auth.
+- Revisar la política de contraseñas y rechazar las que ya estén filtradas.
+  _Resuelto en la Fase 8, §15._
 
 ---
 
@@ -230,7 +230,7 @@ la clave secreta.
 **Sigue pendiente antes de producción**
 
 - Proveedor de correo real.
-- Activar la protección contra contraseñas filtradas en Supabase Auth.
+- Rechazar las contraseñas que ya estén filtradas. _Resuelto en la Fase 8, §15._
 - Borrar los datos de prueba de `supabase/seed-dev.sql`.
 
 ---
@@ -692,3 +692,43 @@ de la métrica**: eso ya está resuelto. Ver [`DEPLOY.md`](DEPLOY.md), paso 7.
 - Denunciar desde el formulario del perfil sigue funcionando.
 - Arrancando con el secreto equivocado, el servidor lo dice en cada evento:
   `[analytics] evento descartado (42501)`.
+
+---
+
+## 15. Contraseñas filtradas
+
+La opción **Leaked password protection** de Supabase es de plan Pro y este
+proyecto está en el gratuito, así que la comprobación la hace la aplicación:
+`src/features/auth/leaked-password.ts`, contra la API pública de
+HaveIBeenPwned, al registrarse y al cambiar la contraseña.
+
+**La contraseña no sale del servidor.** Se envían los 5 primeros caracteres de
+su SHA-1, el servicio devuelve entre 800 y 2.000 sufijos con ese prefijo, y la
+comparación se hace aquí. Con la cabecera `Add-Padding`, todas las respuestas
+tienen un tamaño parecido, así que el número de resultados no delata el
+prefijo consultado.
+
+De paso, el mínimo sube de 8 a 10 caracteres y **no** se exigen mayúsculas,
+dígitos ni símbolos: es la recomendación del NIST SP 800-63B, que prefiere
+longitud más comprobación contra filtraciones a unas reglas de composición que
+empujan a `Password1!`.
+
+**Lo que no cubre.** Vive en nuestras Server Actions, no en el servidor de
+autenticación, así que quien llame a la API de Supabase directamente con la
+clave publicable se la salta —igual que se salta el mínimo de longitud—. Solo
+podría debilitar su propia cuenta, y no gana ningún acceso. Para que al menos
+la longitud se aplique venga de donde venga, el mínimo del panel de Supabase
+se sube también a 10.
+
+Si algún día se pasa a Pro: activar la casilla y **borrar el módulo**, no
+dejar los dos.
+
+Ver [ADR 0023](decisions/0023-contrasenas-filtradas.md).
+
+**Comprobado en el formulario real**
+
+- `Abc12345` → rechazada por longitud.
+- `Contrasena123` → rechazada por filtrada (13.019 apariciones).
+- `correcthorsebatterystaple` → rechazada por filtrada (4.173), aunque tiene
+  25 caracteres y pasaría cualquier regla de composición.
+- `Panaderia-Chepa-2026-xK9` → aceptada.

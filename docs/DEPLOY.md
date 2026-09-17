@@ -30,7 +30,7 @@ Consecuencias que conviene tener presentes:
 | `robots.txt` y `sitemap.xml`                       | Hecho (Fase 8)                                                       |
 | Secreto de escritura rotado                        | Hecho (ya no vale el que está en GitHub)                             |
 | Proveedor de correo real                           | **Pendiente, paso 2**                                                |
-| Protección de contraseñas filtradas                | **Pendiente, paso 2**                                                |
+| Protección de contraseñas filtradas                | Hecho (Fase 8, [ADR 0023](decisions/0023-contrasenas-filtradas.md))  |
 | Cuenta de administración real                      | **Pendiente, paso 4**                                                |
 | Borrar las cuentas de prueba                       | **Pendiente, paso 5**                                                |
 | Límite de frecuencia por IP en el borde            | **Pendiente, paso 7**                                                |
@@ -59,12 +59,17 @@ En el panel de Supabase, **Authentication**:
   Supabase está limitado a unos pocos correos por hora y **no sirve para
   producción**: a partir del límite, quien se registre no recibe nada y no
   sabrá por qué.
-- **Policies** → activar **Leaked password protection**. Comprueba la
-  contraseña contra HaveIBeenPwned. Está desactivada hoy y los advisors lo
-  avisan en cada revisión.
+- **Providers → Email → Minimum password length** → ponerlo en **10**.
+  Nuestro formulario ya lo exige, pero esto lo aplica el servidor de
+  autenticación, así que cubre también a quien llame a la API directamente.
+
+**Leaked password protection no se toca**: es de plan Pro y este proyecto está
+en el gratuito. Lo hace la aplicación por su cuenta contra HaveIBeenPwned
+([ADR 0023](decisions/0023-contrasenas-filtradas.md)), así que el advisor de
+Supabase seguirá marcándolo en cada revisión y ese aviso es esperado.
 
 **Comprobar:** registrarse con una dirección real y recibir el correo; y que
-`Contraseña123` sea rechazada por filtrada.
+`Contrasena123` sea rechazada con el mensaje de contraseña filtrada.
 
 ---
 

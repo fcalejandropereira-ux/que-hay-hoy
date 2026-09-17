@@ -10,6 +10,7 @@ import { readField, safeRedirect, type FormState } from "@/lib/forms";
 import { createClient } from "@/lib/supabase/server";
 
 import { authErrorMessage } from "./errors";
+import { mensajeSiEstaFiltrada } from "./leaked-password";
 import {
   requestPasswordResetSchema,
   signInSchema,
@@ -62,6 +63,13 @@ export async function signUpAction(
 
   if (!parsed.success) {
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  // Va después de Zod y antes de crear nada: no tiene sentido preguntarle a
+  // un tercero por una contraseña que ni siquiera pasa la longitud mínima.
+  const filtrada = await mensajeSiEstaFiltrada(parsed.data.password);
+  if (filtrada) {
+    return { fieldErrors: { password: [filtrada] } };
   }
 
   const supabase = await createClient();
@@ -142,6 +150,13 @@ export async function updatePasswordAction(
 
   if (!parsed.success) {
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  // También al cambiarla: si no, bastaría con pedir un enlace de recuperación
+  // para poner la contraseña filtrada que el registro acaba de rechazar.
+  const filtrada = await mensajeSiEstaFiltrada(parsed.data.password);
+  if (filtrada) {
+    return { fieldErrors: { password: [filtrada] } };
   }
 
   const supabase = await createClient();

@@ -15,7 +15,7 @@ export function authErrorMessage(error: AuthError): string {
     case "email_not_confirmed":
       return "Todavía no has confirmado tu correo. Revisa tu bandeja de entrada y abre el enlace que te enviamos.";
     case "weak_password":
-      return "La contraseña es demasiado débil. Usa al menos 8 caracteres y combina letras y números.";
+      return "La contraseña es demasiado débil. Usa al menos 10 caracteres.";
     case "same_password":
       return "La contraseña nueva es igual a la anterior.";
     case "over_email_send_rate_limit":
