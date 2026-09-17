@@ -62,7 +62,22 @@ de Vercel y `que-hay-hoy-three.vercel.app` devuelve **200 a cualquiera**.
 «Custom domains» ahí no quiere decir «los dominios que tú compraste»: quiere
 decir **todos los dominios asignados al proyecto**, y el de producción es uno.
 
-Para cerrarlo de verdad hay que poner **All Deployments** (`"all"`).
+Para cerrarlo de verdad habría que poner **All Deployments** (`"all"`).
+
+**No se hizo: el 17/09/2026 se decidió dejar el sitio abierto.** El riesgo
+que justificaba cerrarlo —enseñar negocios inventados— ya no existe, porque
+el paso 5 vació la base. Lo que queda abierto es una plataforma vacía que
+nadie conoce todavía.
+
+Eso reordena lo que falta, y conviene tenerlo claro:
+
+- **El correo deja de ser el último paso y pasa a ser el urgente.** Con el
+  sitio cerrado, quien no recibía el correo de confirmación era uno mismo
+  probando. Abierto, es cualquiera que llegue, se registre y se vaya pensando
+  que la web está rota.
+- **El límite de frecuencia del paso 7 ya tiene tráfico que limitar.** Sigue
+  sin ser imprescindible mientras no haya métricas que facturar, pero deja de
+  ser hipotético.
 
 Lo que sí sigue en pie es el aviso del paso 6, que es la otra cara de lo mismo:
 con Standard Protection, conectar un dominio propio lo deja abierto desde el
@@ -201,10 +216,11 @@ significa escribir en cada lectura.
 
 ---
 
-## 8. Comprobación final, y abrir el sitio
+## 8. Comprobación final
 
-Lo último es quitar la protección de despliegue del paso 1. Antes, con el
-sitio todavía cerrado:
+Este paso era «comprobar y abrir». Ya no: el sitio está abierto desde antes
+de tiempo, sin querer, por lo que cuenta el paso 1. Lo que queda es la
+comprobación, y ahora se hace sobre un sitio en la calle:
 
 - [x] `/api/health` responde `ok` — 2026-09-17
 - [x] `/` carga y enseña algo — 2026-09-17
