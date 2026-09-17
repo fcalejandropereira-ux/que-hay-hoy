@@ -33,7 +33,7 @@ Consecuencias que conviene tener presentes:
 | Protección de contraseñas filtradas                | Hecho (Fase 8, [ADR 0023](decisions/0023-contrasenas-filtradas.md))  |
 | Cuenta de administración real                      | Hecho (paso 4, 2026-09-17)                                           |
 | Borrar las cuentas de prueba                       | Hecho (paso 5, 2026-09-17)                                           |
-| Límite de frecuencia por IP en el borde            | **Pendiente, paso 7** (el plan sí lo permite)                        |
+| Límite de frecuencia por IP en el borde            | Hecho (paso 7, 2026-09-17)                                           |
 
 ---
 
@@ -197,25 +197,74 @@ equivocado.
 
 ---
 
-## 7. Límite de frecuencia en el borde
+## 7. Límite de frecuencia en el borde — hecho el 2026-09-17
 
 Con la Fase 8, inflar las métricas ya no se puede hacer contra la API: hay que
-conducir la aplicación, una carga de página completa por cada persona falsa.
-Lo que falta es acotar **eso**, que es control de coste y de abuso, no
-integridad de la métrica (ver [ADR 0021](decisions/0021-escritura-de-confianza.md)).
+conducir la aplicación, una carga de página completa por cada persona falsa
+(ver [ADR 0021](decisions/0021-escritura-de-confianza.md)). Acotar **eso** es
+control de coste y de abuso, y es lo que hace esta regla.
 
-**Disponible en este plan.** Comprobado el 2026-09-17: Firewall → Custom Rules
-deja crear reglas.
+### Lo que permite el plan gratuito, medido
 
-En Vercel, **Firewall → Rate Limiting**, una regla por IP sobre
-`/api/eventos/contacto` y sobre las rutas públicas. Un orden de magnitud
-razonable para una ciudad: 60 peticiones por minuto y por IP.
+El panel deja crear reglas personalizadas, pero **solo una con límite de
+frecuencia**. Comprobado el 2026-09-17, porque el mensaje de error engaña:
 
-Es configuración del despliegue y no código a propósito: un límite en memoria
-no funciona cuando hay varias instancias, y meterlo en la base de datos
-significa escribir en cada lectura.
+| Intento                                   | Resultado                                      |
+| ----------------------------------------- | ---------------------------------------------- |
+| Primera regla con `rate_limit`            | se crea                                        |
+| Segunda regla con `rate_limit`, otra ruta | `Rate limiting is not available for this plan` |
+| Regla sin `rate_limit` (un `deny` normal) | se crea                                        |
 
-**Obligatorio antes de facturar por las métricas (Fase 9).**
+Es decir: lo que no está disponible es la **segunda**, no la primera. La
+tercera fila es la que lo demuestra; sin ella parecería que el plan no admite
+reglas en absoluto.
+
+### La regla
+
+Una sola, con las dos rutas en un grupo **O**:
+
+```
+vercel firewall rules add "Limite por IP de lo que cuenta metricas"   --condition '{"type":"path","op":"pre","value":"/negocios"}'   --or   --condition '{"type":"path","op":"pre","value":"/api/eventos"}'   --action rate_limit --rate-limit-window 60 --rate-limit-requests 60   --rate-limit-keys ip --rate-limit-algo fixed_window   --rate-limit-action deny --yes
+
+vercel firewall publish
+```
+
+Las reglas se crean como **borrador**: `vercel firewall diff` para revisarlas y
+`vercel firewall discard` para tirarlas. Nada se aplica hasta `publish`.
+
+**Por qué esas dos rutas y no todo el sitio.** Son las únicas que alimentan la
+audiencia: `/negocios` son las fichas, cuya carga cuenta una visita, y
+`/api/eventos` es el clic de contacto. Limitar el resto solo añadiría
+posibilidades de bloquear a alguien real sin proteger ninguna métrica.
+
+**Por qué 60 por minuto.** Es una petición por segundo sostenida; nadie navega
+así. Y cuenta solo páginas: las imágenes y los archivos del navegador van por
+`/_next/`, que no encaja con la condición. Si contaran, 60 bloquearía a gente
+real en una sola visita.
+
+**Lo que se perdió al juntar las dos rutas.** El plan solo da una regla, así que
+comparten contador. La idea original era 20/min para el contacto, más estricto
+que para las fichas. Con una sola regla, el contacto queda en 60. Sigue siendo
+un muro para un script y es lo mejor que permite el plan gratuito.
+
+### Comprobado en producción
+
+75 peticiones seguidas a `/negocios`, sin cookies para no registrar métricas:
+**las 60 primeras HTTP 200, de la 61 en adelante HTTP 403.** Con esa IP ya
+bloqueada, `/`, `/hoy`, `/categorias`, `/buscar` y `/api/health` seguían
+respondiendo 200: la regla no toca nada más.
+
+**Cuánto dura el bloqueo, medido dos veces y con resultados distintos**, que es
+lo interesante:
+
+- Reintentando cada 7 segundos: seguía bloqueado a los **84 s**.
+- Sin reintentar, una sola comprobación a los 30 s: **recuperado**.
+
+La diferencia es la explicación: en `fixed_window` **las peticiones rechazadas
+también cuentan**. Quien insiste se mantiene fuera; quien para, vuelve dentro
+de la misma ventana de 60 s. Es exactamente el comportamiento que se quiere:
+castiga al script que machaca y apenas roza a una persona que refresca una vez
+y espera.
 
 ---
 

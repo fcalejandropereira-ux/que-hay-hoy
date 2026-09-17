@@ -379,14 +379,24 @@ dominios y ajustes de panel, y está en [`DEPLOY.md`](DEPLOY.md).
 
 **Pendiente, y no lo puede hacer el código**
 
-- Proyecto de Supabase de producción, con su propio secreto de escritura.
-- Proveedor de correo real. El SMTP integrado no sirve para producción.
-- Activar la protección contra contraseñas filtradas.
-- Dominio, y las tres URLs que tienen que coincidir.
-- Regla de frecuencia por IP en el firewall del despliegue. **Obligatoria antes
-  de facturar por las métricas (Fase 9)**, ahora ya solo como control de coste
-  y abuso: la integridad de la métrica la resuelve el ADR 0021.
-- Primera cuenta de administración real, y borrar las de prueba.
+A 2026-09-17 queda **una sola cosa**: el proveedor de correo real. El SMTP
+integrado manda unos pocos por hora, así que quien se registre a partir de ahí
+no recibe nada. Aplazado por decisión del dueño.
+
+Lo demás de esta lista se cerró:
+
+- ~~Proyecto de Supabase de producción~~ — se reutiliza el de desarrollo,
+  porque el plan gratuito solo permite dos y estaban ocupados. El secreto de
+  escritura se rotó.
+- ~~Activar la protección contra contraseñas filtradas~~ — resultó ser de plan
+  Pro, así que la hace la aplicación ([ADR 0023](decisions/0023-contrasenas-filtradas.md)).
+- ~~Dominio~~ — se decidió abrir con la URL de Vercel. Sigue haciendo falta el
+  día que se quiera entregar correo a terceros.
+- ~~Regla de frecuencia por IP~~ — hecha el 2026-09-17. El plan gratuito solo
+  admite **una** regla con límite de frecuencia, así que cubre las dos rutas
+  que alimentan la audiencia en un grupo O. Ver el paso 7 de
+  [`DEPLOY.md`](DEPLOY.md).
+- ~~Primera cuenta de administración real, y borrar las de prueba~~ — hechas.
 
 **Aplazado a propósito**
 
