@@ -97,6 +97,9 @@ En el panel de Supabase, **Authentication**:
   producción**: a partir del límite, quien se registre no recibe nada y no
   sabrá por qué.
 - **Providers → Email → Minimum password length** → ponerlo en **10**.
+  _Hecho el 2026-09-17. Comprobado llamando a `/auth/v1/signup` directamente,
+  saltándose nuestro formulario: 8 y 9 caracteres devuelven **422**
+  `weak_password` con «Password should be at least 10 characters»._
   Nuestro formulario ya lo exige, pero esto lo aplica el servidor de
   autenticación, así que cubre también a quien llame a la API directamente.
 
@@ -230,15 +233,30 @@ comprobación, y ahora se hace sobre un sitio en la calle:
 - [x] Escribir directamente a la API y que no cuele — 2026-09-17, **401** en
       `analytics_events` (42501, la política de RLS) y en `content_reports`
       (42501, privilegio denegado)
+- [x] `QHH_WRITE_TOKEN` **coincide** con `private.app_secrets` — 2026-09-17.
+      Esto no hacía falta esperarlo a tener un negocio: `today_view`, `search`
+      y `category_view` no llevan `business_id`. Se visitaron `/hoy`,
+      `/buscar` y una categoría con el mismo bote de cookies y la tabla pasó
+      de 7 a 10 filas, una por página. La primera visita sin cookie **no**
+      escribió nada, que es lo que dice el código. Los tres eventos de prueba
+      se borraron después, por `id`.
 - [ ] Registrarse, recibir el correo y confirmar — **necesita el correo real**
 - [ ] Dar de alta un negocio y verlo en `/admin/negocios`
 - [ ] Aprobarlo y comprobar que su perfil público pasa de 404 a 200
 - [ ] Visitar ese perfil desde otro navegador y ver subir la audiencia
 
-Las cuatro que quedan son una sola cadena y todas cuelgan del correo. La
-última es además la que demuestra que `QHH_WRITE_TOKEN` **coincide** con
-`private.app_secrets`: `/api/health` solo dice que la variable tiene valor, no
-que sea el correcto, y si no lo es la audiencia se queda a cero sin avisar.
+Lo que queda es una sola cadena y cuelga del correo.
+
+Lo que **ya no** cuelga de ella es el riesgo que de verdad importaba: que
+`QHH_WRITE_TOKEN` no coincidiera con `private.app_secrets` y la audiencia se
+quedara a cero sin avisar a nadie. `/api/health` solo dice que la variable
+tiene valor, no que sea la correcta. Ya está comprobado que lo es, y sin
+necesidad de ningún negocio.
+
+De los eventos, `business_view` y `contact_click` siguen sin probarse en
+producción, pero pasan por el mismo `recordEvent`, el mismo cliente y la misma
+política de RLS que los tres que sí: lo único que cambia es que llevan
+`business_id`.
 
 La última es la que decide si las métricas valen algo:
 
