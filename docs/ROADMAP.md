@@ -14,7 +14,7 @@ verifica que no rompe lo anterior antes de empezar la siguiente.
 | **6** | Analytics                                            | **Terminada** |
 | **7** | Admin y moderación                                   | **Terminada** |
 | 8     | Lanzamiento MVP y validación real                    | **En curso**  |
-| 9     | Monetización                                         | Pendiente     |
+| 9     | Monetización                                         | **En curso**  |
 | 10    | Recomendaciones avanzadas                            | Pendiente     |
 | 11    | IA                                                   | Pendiente     |
 | 12    | Expansión geográfica                                 | Pendiente     |
@@ -404,6 +404,49 @@ Lo demás de esta lista se cerró:
   proxy y propagarlo a cada render. Mal hecha deja la aplicación en blanco.
 - **Página de error propia por tipo de fallo.** Hoy hay una genérica.
 - **Medir rendimiento real.** Sin tráfico no hay nada que medir.
+
+---
+
+## Fase 9 — Monetización (en curso)
+
+Empezada el 2026-09-23 con la Fase 8 aparcada a falta del correo. Freemium
+con un plan Pro a **$9.99 al mes** y **cobro manual**: el negocio paga por
+transferencia o en efectivo y la administración registra el periodo. Ver
+[ADR 0025](decisions/0025-planes-y-cobro-manual.md).
+
+**Base de datos**
+
+- `subscriptions`: un periodo pagado por fila, que se anula con motivo y no se
+  borra. Un negocio es Pro mientras haya un periodo en vigor, así que el plan
+  caduca solo.
+- Triggers en `posts` y `products` que aplican los límites del plan Gratis
+  (3 publicaciones vigentes, 1 promoción y 10 productos) con el SQLSTATE
+  propio `QH402`.
+- Las funciones de audiencia recortan a 7 días en Gratis y reservan la serie
+  diaria y el desglose para Pro.
+- `business_plan_status()` para la pantalla, y `admin_add_subscription()` y
+  `admin_void_subscription()` para la administración.
+
+**Aplicación**
+
+- `/mi-negocio/[id]/plan`: plan, uso de cada límite, qué incluye Pro y el
+  historial de pagos.
+- Tarjeta de plan en el panel del negocio, y el cupo a la vista en las listas
+  de publicaciones y de catálogo.
+- La audiencia en Gratis enseña los totales de 7 días y qué añadiría Pro.
+- En la ficha de administración del negocio: registrar un pago y anularlo.
+
+**Decisiones tomadas en esta fase**
+
+- **Bajar de plan no oculta nada.** Impide añadir más, no retira lo que ya
+  estaba publicado.
+- **Los números están escritos una sola vez**, en `private.plan_limit()`. La
+  aplicación los lee de la base de datos.
+
+**Pendiente**
+
+- La pasarela de pago, sobre esta misma tabla.
+- Aviso de caducidad, que necesita el correo de la Fase 8.
 
 ---
 

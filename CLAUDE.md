@@ -4,7 +4,7 @@
 
 Plataforma local de descubrimiento comercial para San Miguel, El Salvador.
 
-Fase actual: **8 en curso** (lanzamiento del MVP). La parte de código está
+Fase actual: **9 en curso** (monetización), con la 8 aparcada a falta del correo. De la 8, la parte de código está
 hecha; lo que queda son cuentas y ajustes de panel, en
 [`docs/DEPLOY.md`](docs/DEPLOY.md).
 Lee [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) antes de escribir código.

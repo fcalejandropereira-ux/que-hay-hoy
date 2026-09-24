@@ -12,6 +12,16 @@ export const siteConfig = {
   description:
     "Plataforma local de descubrimiento comercial: promociones, productos, novedades y eventos de los negocios de San Miguel, El Salvador.",
   locale: "es-SV",
+  /**
+   * Cómo hablar con la plataforma. Mientras el cobro sea manual (ADR 0025),
+   * pasar a Pro empieza por un mensaje aquí.
+   *
+   * WhatsApp en formato internacional sin «+» ni espacios, como lo pide
+   * wa.me. Vacío: el botón no se pinta.
+   */
+  contact: {
+    whatsapp: "50377875743",
+  },
   city: {
     slug: "san-miguel",
     name: "San Miguel",

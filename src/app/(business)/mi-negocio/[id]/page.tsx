@@ -8,6 +8,7 @@ import {
   MegaphoneIcon,
   PackageIcon,
   PencilIcon,
+  SparklesIcon,
 } from "lucide-react";
 
 import { Flash } from "@/components/form/flash";
@@ -24,6 +25,8 @@ import {
   VerifiedBadge,
   requireMyBusiness,
 } from "@/features/businesses";
+import { PlanBadge, getPlanStatus } from "@/features/plans";
+import { formatDate } from "@/lib/datetime";
 
 export const metadata: Metadata = {
   title: "Panel del negocio",
@@ -46,6 +49,7 @@ export default async function PanelNegocioPage(
   const { id } = await props.params;
   const { business, role } = await requireMyBusiness(id);
   const searchParams = await props.searchParams;
+  const plan = await getPlanStatus(business.id);
 
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-6 px-6 py-12">
@@ -167,6 +171,28 @@ export default async function PanelNegocioPage(
 
       <Card>
         <CardHeader>
+          <div className="flex flex-wrap items-center gap-2">
+            <CardTitle className="text-base">Plan</CardTitle>
+            <PlanBadge plan={plan.plan} />
+          </div>
+          <CardDescription>
+            {plan.plan === "pro" && plan.proUntil
+              ? `Pro pagado hasta el ${formatDate(plan.proUntil)}.`
+              : "Publicaciones, promociones y catálogo con límite, y la audiencia de la última semana."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/mi-negocio/${business.id}/plan`}>
+              <SparklesIcon aria-hidden />
+              {plan.plan === "pro" ? "Ver tu plan" : "Ver el plan Pro"}
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle className="text-base">Perfil público</CardTitle>
           <CardDescription>
             {business.status === "approved"
@@ -185,8 +211,7 @@ export default async function PanelNegocioPage(
       </Card>
 
       <p className="text-sm text-muted-foreground">
-        Tu rol en este negocio es {role === "owner" ? "propietario" : role}. Las
-        estadísticas de visitas y contactos llegarán en una fase posterior.
+        Tu rol en este negocio es {role === "owner" ? "propietario" : role}.
       </p>
     </div>
   );

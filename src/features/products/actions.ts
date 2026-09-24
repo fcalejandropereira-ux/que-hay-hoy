@@ -8,6 +8,12 @@ import { conMensaje } from "@/components/form/flash";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
+import { getPlanStatus } from "@/features/plans/queries";
+import {
+  hasRoom,
+  limitMessage,
+  planLimitMessage,
+} from "@/features/plans/utils";
 import { readField, readFields, type FormState } from "@/lib/forms";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
@@ -78,6 +84,12 @@ export async function createProductAction(
     return { error: "No tienes permiso para gestionar este catálogo." };
   }
 
+  // Antes de subir la imagen, para no dejarla huérfana si el plan no deja
+  // añadir más. El trigger de la base de datos es el que de verdad lo impide.
+  if (!hasRoom((await getPlanStatus(businessId)).products)) {
+    return { error: limitMessage("products") };
+  }
+
   const imagen = await maybeUploadImage(supabase, businessId, formData);
   if (imagen && "error" in imagen) {
     return { fieldErrors: { image: [imagen.error] } };
@@ -101,7 +113,11 @@ export async function createProductAction(
     .single();
 
   if (error || !creado) {
-    return { error: "No pudimos guardar el producto. Inténtalo de nuevo." };
+    return {
+      error:
+        planLimitMessage(error) ??
+        "No pudimos guardar el producto. Inténtalo de nuevo.",
+    };
   }
 
   const categorias = await syncCategories(

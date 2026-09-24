@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Flash } from "@/components/form/flash";
 import { Button } from "@/components/ui/button";
 import { requireMyBusiness } from "@/features/businesses";
+import { PlanLimitNotice, getPlanStatus, hasRoom } from "@/features/plans";
 import { formatPrice, getBusinessProducts } from "@/features/products";
 
 export const metadata: Metadata = {
@@ -18,7 +19,10 @@ export default async function ProductosPage(
 ) {
   const { id } = await props.params;
   const { business } = await requireMyBusiness(id);
-  const products = await getBusinessProducts(business.id);
+  const [products, plan] = await Promise.all([
+    getBusinessProducts(business.id),
+    getPlanStatus(business.id),
+  ]);
   const searchParams = await props.searchParams;
 
   return (
@@ -41,6 +45,8 @@ export default async function ProductosPage(
             {products.length === 0
               ? "Todavía no tienes productos."
               : `${products.length} producto${products.length === 1 ? "" : "s"}.`}
+            {plan.products.limit !== null &&
+              ` El plan Gratis admite ${plan.products.limit}.`}
           </p>
         </div>
 
@@ -51,6 +57,15 @@ export default async function ProductosPage(
           </Link>
         </Button>
       </div>
+
+      {!hasRoom(plan.products) && (
+        <div className="mt-6">
+          <PlanLimitNotice businessId={business.id}>
+            Tu catálogo está lleno para el plan Gratis. Puedes editar lo que
+            tienes; para añadir más, borra algún producto o pásate a Pro.
+          </PlanLimitNotice>
+        </div>
+      )}
 
       <div className="mt-8 grid gap-3">
         {products.length === 0 ? (

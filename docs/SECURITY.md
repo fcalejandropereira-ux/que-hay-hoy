@@ -734,3 +734,40 @@ Ver [ADR 0023](decisions/0023-contrasenas-filtradas.md).
 - `correcthorsebatterystaple` → rechazada por filtrada (4.173), aunque tiene
   25 caracteres y pasaría cualquier regla de composición.
 - `Panaderia-Chepa-2026-xK9` → aceptada.
+
+## 16. Qué añadió la Fase 9
+
+**El plan lo decide la plataforma, y el negocio no puede escribirlo**
+
+`subscriptions` no tiene privilegio de escritura para `anon` ni para
+`authenticated`. Registrar y anular un pago pasa por `admin_add_subscription`
+y `admin_void_subscription`, `SECURITY DEFINER` con las mismas garantías que
+las funciones de la Fase 7: `private.require_platform_admin()` en la primera
+línea, alcance acotado, nada de SQL dinámico. El rastro es la propia fila:
+`created_by`, y al anular, `voided_by` y el motivo. Un pago no se borra.
+
+Los avisos del linter sobre estas dos funciones son los mismos que los de la
+Fase 7, esperados por el mismo motivo.
+
+Leer los pagos sí está permitido al equipo del negocio y a la administración,
+por RLS.
+
+**Los límites del plan se aplican en la base de datos**
+
+Un límite solo en el formulario lo salta cualquiera con la clave publicable.
+Los aplican triggers `SECURITY DEFINER` en `posts` y `products`, que cuentan
+sin RLS para que un editor no pueda esquivar el recuento, con un candado
+consultivo por negocio contra las altas simultáneas. Comprobado contra la
+base real, dentro de una transacción deshecha: la cuarta publicación vigente,
+la segunda promoción, el undécimo producto, publicar un borrador sin sitio y
+convertir una novedad en promoción fallan con `QH402`; con un periodo Pro en
+vigor, las mismas operaciones pasan.
+
+**La audiencia de Pro se niega en la función, no en la pantalla**
+
+`business_audience_daily` y `business_contact_methods` comprueban el plan
+después de la autorización, y `business_audience_totals` recorta el periodo a
+7 días. Pedirlas directamente a PostgREST con un negocio Gratis devuelve
+`QH402`, igual que desde la aplicación.
+
+Ver [ADR 0025](decisions/0025-planes-y-cobro-manual.md).

@@ -8,6 +8,12 @@ import { conMensaje } from "@/components/form/flash";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
+import { getPlanStatus } from "@/features/plans/queries";
+import {
+  hasRoom,
+  limitMessage,
+  planLimitMessage,
+} from "@/features/plans/utils";
 import { localInputToIso } from "@/lib/datetime";
 import { readField, type FormState } from "@/lib/forms";
 import { createClient } from "@/lib/supabase/server";
@@ -114,6 +120,12 @@ export async function createPostAction(
     return { error: "No tienes permiso para publicar en este negocio." };
   }
 
+  // Antes de subir la imagen: si el plan no deja publicar, la foto se
+  // quedaría en el bucket sin publicación que la use. El trigger de la base
+  // de datos vuelve a comprobarlo, y es el que manda.
+  const sinSitio = await planBlocksPost(businessId, parsed.valores);
+  if (sinSitio) return { error: sinSitio };
+
   const imagen = await maybeUploadImage(supabase, businessId, formData);
   if (imagen && "error" in imagen) {
     return { fieldErrors: { image: [imagen.error] } };
@@ -130,7 +142,11 @@ export async function createPostAction(
     .single();
 
   if (error || !creada) {
-    return { error: "No pudimos guardar la publicación. Inténtalo de nuevo." };
+    return {
+      error:
+        planLimitMessage(error) ??
+        "No pudimos guardar la publicación. Inténtalo de nuevo.",
+    };
   }
 
   if (parsed.valores.type === "promotion") {
@@ -189,7 +205,11 @@ export async function updatePostAction(
     .eq("business_id", businessId);
 
   if (error) {
-    return { error: "No pudimos guardar los cambios. Inténtalo de nuevo." };
+    return {
+      error:
+        planLimitMessage(error) ??
+        "No pudimos guardar los cambios. Inténtalo de nuevo.",
+    };
   }
 
   // Y si lo es, después: la fila necesita que el post ya sea de tipo promoción.
@@ -238,6 +258,28 @@ export async function deletePostAction(formData: FormData): Promise<void> {
         )
       : `/mi-negocio/${businessId}/publicaciones`,
   );
+}
+
+/**
+ * ¿El plan impide que esta publicación nueva salga vigente? Devuelve el
+ * mensaje, o null si hay sitio. Un borrador o algo ya caducado no ocupa sitio.
+ */
+async function planBlocksPost(
+  businessId: string,
+  valores: { type: string; status: string; ends_at: string | null },
+): Promise<string | null> {
+  const vigente =
+    valores.status === "published" &&
+    (valores.ends_at === null || new Date(valores.ends_at) > new Date());
+  if (!vigente) return null;
+
+  const plan = await getPlanStatus(businessId);
+
+  if (!hasRoom(plan.posts)) return limitMessage("posts");
+  if (valores.type === "promotion" && !hasRoom(plan.promotions)) {
+    return limitMessage("promotions");
+  }
+  return null;
 }
 
 async function maybeUploadImage(

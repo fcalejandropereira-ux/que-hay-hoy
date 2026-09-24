@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Flash } from "@/components/form/flash";
 import { Button } from "@/components/ui/button";
 import { requireMyBusiness } from "@/features/businesses";
+import { PlanLimitNotice, getPlanStatus, hasRoom } from "@/features/plans";
 import {
   POST_TYPE_LABEL,
   VIGENCIA_LABEL,
@@ -24,7 +25,10 @@ export default async function PublicacionesPage(
 ) {
   const { id } = await props.params;
   const { business } = await requireMyBusiness(id);
-  const posts = await getBusinessPosts(business.id);
+  const [posts, plan] = await Promise.all([
+    getBusinessPosts(business.id),
+    getPlanStatus(business.id),
+  ]);
   const searchParams = await props.searchParams;
 
   return (
@@ -47,6 +51,8 @@ export default async function PublicacionesPage(
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Novedades y productos que quieres destacar.
+            {plan.posts.limit !== null &&
+              ` Vigentes: ${plan.posts.used} de ${plan.posts.limit}.`}
           </p>
         </div>
 
@@ -57,6 +63,16 @@ export default async function PublicacionesPage(
           </Link>
         </Button>
       </div>
+
+      {!hasRoom(plan.posts) && (
+        <div className="mt-6">
+          <PlanLimitNotice businessId={business.id}>
+            Tienes {plan.posts.used} publicaciones vigentes, el máximo del plan
+            Gratis. Puedes guardar borradores; para publicar otra, archiva una o
+            pásate a Pro.
+          </PlanLimitNotice>
+        </div>
+      )}
 
       <div className="mt-8 grid gap-3">
         {posts.length === 0 ? (

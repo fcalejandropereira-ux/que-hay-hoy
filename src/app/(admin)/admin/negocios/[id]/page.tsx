@@ -22,6 +22,13 @@ import {
   getPostsForReview,
   requireAdmin,
 } from "@/features/moderation";
+import {
+  PlanBadge,
+  SubscriptionForm,
+  SubscriptionList,
+  getPlanStatus,
+  getSubscriptions,
+} from "@/features/plans";
 import { formatDate } from "@/lib/datetime";
 
 export async function generateMetadata(
@@ -49,9 +56,11 @@ export default async function AdminNegocioPage(
   const business = await getBusinessForReview(id);
   if (!business) notFound();
 
-  const [suyas, log] = await Promise.all([
+  const [suyas, log, plan, pagos] = await Promise.all([
     getPostsForReview({ businessId: id, limit: 20 }),
     getModerationLog(10, id),
+    getPlanStatus(id),
+    getSubscriptions(id),
   ]);
 
   const datos: { label: string; value: string | null }[] = [
@@ -165,6 +174,26 @@ export default async function AdminNegocioPage(
             status={business.status}
             isVerified={business.is_verified}
           />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-center gap-2">
+            <CardTitle>Plan</CardTitle>
+            <PlanBadge plan={plan.plan} />
+          </div>
+          <CardDescription>
+            {plan.plan === "pro" && plan.proUntil
+              ? `Pagado hasta el ${formatDate(plan.proUntil)}. Un pago nuevo se suma a continuación, no pisa los días que quedan.`
+              : "Registra aquí un pago recibido por transferencia o en efectivo. El plan cambia en cuanto se guarda."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-6">
+          <SubscriptionForm businessId={business.id} />
+          <div className="border-t pt-6">
+            <SubscriptionList subscriptions={pagos} canVoid />
+          </div>
         </CardContent>
       </Card>
 

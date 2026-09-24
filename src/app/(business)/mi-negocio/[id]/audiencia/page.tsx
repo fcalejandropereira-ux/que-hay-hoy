@@ -18,6 +18,7 @@ import {
   variacion,
 } from "@/features/analytics";
 import { requireMyBusiness } from "@/features/businesses";
+import { PlanLimitNotice, getPlanStatus } from "@/features/plans";
 
 export const metadata: Metadata = {
   title: "Audiencia",
@@ -43,14 +44,21 @@ export default async function AudienciaPage(
 ) {
   const { id } = await props.params;
   const searchParams = await props.searchParams;
-  const dias = leerDias(searchParams.dias);
-
   const { business } = await requireMyBusiness(id);
+  const plan = await getPlanStatus(business.id);
+
+  // El plan Gratis ve los totales de sus últimos días y nada más. La base de
+  // datos ya recorta el periodo y niega la serie y el desglose (ADR 0025);
+  // aquí solo se evita pedir lo que se sabe que va a negarse.
+  const limite = plan.audienceDays;
+  const dias =
+    limite === null ? leerDias(searchParams.dias) : Math.min(limite, 7);
+  const completo = limite === null;
 
   const [totales, serie, metodos] = await Promise.all([
     getAudienceTotals(business.id, dias),
-    getAudienceDaily(business.id, dias),
-    getContactBreakdown(business.id, dias),
+    completo ? getAudienceDaily(business.id, dias) : [],
+    completo ? getContactBreakdown(business.id, dias) : [],
   ]);
 
   const sinDatos = totales.personas === 0 && totales.contactos === 0;
@@ -69,19 +77,25 @@ export default async function AudienciaPage(
         </h1>
       </div>
 
-      <nav aria-label="Periodo" className="flex flex-wrap gap-2">
-        {PERIODOS.map((periodo) => (
-          <Badge
-            key={periodo}
-            asChild
-            variant={periodo === dias ? "default" : "outline"}
-          >
-            <Link href={`/mi-negocio/${business.id}/audiencia?dias=${periodo}`}>
-              {periodo} días
-            </Link>
-          </Badge>
-        ))}
-      </nav>
+      {completo ? (
+        <nav aria-label="Periodo" className="flex flex-wrap gap-2">
+          {PERIODOS.map((periodo) => (
+            <Badge
+              key={periodo}
+              asChild
+              variant={periodo === dias ? "default" : "outline"}
+            >
+              <Link
+                href={`/mi-negocio/${business.id}/audiencia?dias=${periodo}`}
+              >
+                {periodo} días
+              </Link>
+            </Badge>
+          ))}
+        </nav>
+      ) : (
+        <p className="text-sm text-muted-foreground">Últimos {dias} días.</p>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Metrica
@@ -98,6 +112,13 @@ export default async function AudienciaPage(
         />
       </div>
 
+      {!completo && (
+        <PlanLimitNotice businessId={business.id}>
+          Con Pro ves 30 y 90 días, cuánta gente vino cada día y si te
+          escribieron por WhatsApp, te llamaron o fueron a tu web.
+        </PlanLimitNotice>
+      )}
+
       {sinDatos ? (
         <Card>
           <CardHeader>
@@ -110,17 +131,19 @@ export default async function AudienciaPage(
           </CardHeader>
         </Card>
       ) : (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Día a día</CardTitle>
-            <CardDescription>
-              Personas distintas que vieron tu negocio cada día.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <AudienceChart dias={serie} />
-          </CardContent>
-        </Card>
+        completo && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Día a día</CardTitle>
+              <CardDescription>
+                Personas distintas que vieron tu negocio cada día.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <AudienceChart dias={serie} />
+            </CardContent>
+          </Card>
+        )
       )}
 
       {metodos.length > 0 && (

@@ -35,6 +35,7 @@ latencia entre el servidor de la aplicación y la base de datos sea mínima.
 | `public.product_categories` | `...150100_categorias_de_producto` | 4    |
 | `public.businesses_near()`  | `...150200_cercania`               | 4    |
 | `public.analytics_events`   | `...150300_eventos`                | 4    |
+| `public.subscriptions`      | `...20260923120000_planes`         | 9    |
 
 Extensiones habilitadas: `postgis` 3.3.7 y `unaccent`, ambas en el esquema
 `extensions`. La búsqueda usa el texto completo que ya trae PostgreSQL: no hay

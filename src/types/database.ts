@@ -634,11 +634,77 @@ export type Database = {
           },
         ]
       }
+      subscriptions: {
+        Row: {
+          amount: number
+          business_id: string
+          created_at: string
+          created_by: string | null
+          ends_at: string
+          id: string
+          note: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          plan: Database["public"]["Enums"]["business_plan"]
+          starts_at: string
+          void_note: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        Insert: {
+          amount: number
+          business_id: string
+          created_at?: string
+          created_by?: string | null
+          ends_at: string
+          id?: string
+          note?: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          plan?: Database["public"]["Enums"]["business_plan"]
+          starts_at: string
+          void_note?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          amount?: number
+          business_id?: string
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string
+          id?: string
+          note?: string | null
+          payment_method?: Database["public"]["Enums"]["payment_method"]
+          plan?: Database["public"]["Enums"]["business_plan"]
+          starts_at?: string
+          void_note?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      admin_add_subscription: {
+        Args: {
+          p_amount: number
+          p_business_id: string
+          p_months: number
+          p_note?: string
+          p_payment_method: Database["public"]["Enums"]["payment_method"]
+        }
+        Returns: string
+      }
       admin_resolve_report: {
         Args: {
           p_note?: string
@@ -663,6 +729,10 @@ export type Database = {
         Args: { p_hidden: boolean; p_note?: string; p_post_id: string }
         Returns: undefined
       }
+      admin_void_subscription: {
+        Args: { p_note: string; p_subscription_id: string }
+        Returns: undefined
+      }
       business_audience_daily: {
         Args: { p_business_id: string; p_days?: number }
         Returns: {
@@ -685,6 +755,20 @@ export type Database = {
         Returns: {
           metodo: Database["public"]["Enums"]["contact_method"]
           personas: number
+        }[]
+      }
+      business_plan_status: {
+        Args: { p_business_id: string }
+        Returns: {
+          audience_days_limit: number
+          plan: Database["public"]["Enums"]["business_plan"]
+          posts_limit: number
+          posts_used: number
+          pro_until: string
+          products_limit: number
+          products_used: number
+          promotions_limit: number
+          promotions_used: number
         }[]
       }
       businesses_near: {
@@ -792,6 +876,7 @@ export type Database = {
         | "category_view"
         | "contact_click"
         | "today_view"
+      business_plan: "free" | "pro"
       business_role: "owner" | "manager" | "editor"
       business_status: "pending" | "approved" | "rejected" | "suspended"
       contact_method:
@@ -813,6 +898,7 @@ export type Database = {
         | "post_restored"
         | "report_accepted"
         | "report_dismissed"
+      payment_method: "transfer" | "cash" | "other"
       post_status: "draft" | "published" | "archived"
       post_type: "promotion" | "product" | "announcement" | "event"
       report_reason:
@@ -956,6 +1042,7 @@ export const Constants = {
         "contact_click",
         "today_view",
       ],
+      business_plan: ["free", "pro"],
       business_role: ["owner", "manager", "editor"],
       business_status: ["pending", "approved", "rejected", "suspended"],
       contact_method: [
@@ -979,6 +1066,7 @@ export const Constants = {
         "report_accepted",
         "report_dismissed",
       ],
+      payment_method: ["transfer", "cash", "other"],
       post_status: ["draft", "published", "archived"],
       post_type: ["promotion", "product", "announcement", "event"],
       report_reason: ["spam", "inappropriate", "misleading", "closed", "other"],
