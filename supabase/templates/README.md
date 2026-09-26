@@ -13,8 +13,17 @@ estén versionadas y se sepa qué hay puesto. Ver
 Solo esas dos: la aplicación no usa enlace mágico, invitaciones, cambio de
 correo ni reautenticación.
 
-**Al cambiar una:** editarla aquí, pegar el archivo entero en el panel y
-mandarse una de prueba. Las variables son las de Supabase (plantillas de Go):
+**Al cambiar una:** editarla aquí, **vaciar** el cuadro del panel antes de
+pegar el archivo entero, y mandarse una de prueba. Dos cosas que costaron
+descubrir el 2026-09-25:
+
+- Si no se vacía, el texto por defecto de Supabase se queda **delante** del
+  `<!doctype html>` y sale en el correo. Comprobar que la línea 1 es
+  `<!doctype html>` y que «Save changes» queda desactivado al recargar.
+- El servidor de Auth tarda **unos minutos** en usar la plantilla guardada.
+  Una prueba justo después de guardar puede traer todavía la anterior.
+
+Las variables son las de Supabase (plantillas de Go):
 `{{ .ConfirmationURL }}`, `{{ .SiteURL }}`, y `{{ .Data.display_name }}`, que
 es el nombre que se da al registrarse.
 
