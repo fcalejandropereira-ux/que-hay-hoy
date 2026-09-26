@@ -105,7 +105,8 @@ método niegan con `QH402`.
 ## Aplazado a propósito
 
 - **La pasarela de pago.** Encima de esta base: su webhook llamará a una
-  función equivalente a `admin_add_subscription`.
+  función equivalente a `admin_add_subscription`. El 2026-09-25 el dueño
+  decidió no hacerla por ahora: Pro se cotiza y se paga por WhatsApp.
 - **Posición preferente para Pro** en el Home o en las categorías. Cambia el
   orden de lo que ve el público, y eso merece una decisión propia.
 - **Factura o recibo.** Por ahora el comprobante es el de la transferencia.

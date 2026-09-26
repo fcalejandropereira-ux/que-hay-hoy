@@ -379,9 +379,14 @@ dominios y ajustes de panel, y está en [`DEPLOY.md`](DEPLOY.md).
 
 **Pendiente, y no lo puede hacer el código**
 
-A 2026-09-17 queda **una sola cosa**: el proveedor de correo real. El SMTP
+A 2026-09-17 quedaba **una sola cosa**: el proveedor de correo real. El SMTP
 integrado manda unos pocos por hora, así que quien se registre a partir de ahí
 no recibe nada. Aplazado por decisión del dueño.
+
+_Resuelto el 2026-09-25_: Resend, con el dominio `quehayhoysv.com` comprado
+solo para el correo, y plantillas en español
+([ADR 0026](decisions/0026-correo-con-resend.md)). De la comprobación final
+solo falta ver a alguien ajeno pulsar el enlace de confirmación desde la web.
 
 Lo demás de esta lista se cerró:
 
@@ -445,8 +450,11 @@ transferencia o en efectivo y la administración registra el periodo. Ver
 
 **Pendiente**
 
-- La pasarela de pago, sobre esta misma tabla.
-- Aviso de caducidad, que necesita el correo de la Fase 8.
+- La pasarela de pago, sobre esta misma tabla. _Descartada por ahora
+  (2026-09-25): Pro se cotiza y se paga por WhatsApp, que es lo que ya hace el
+  botón de `/mi-negocio/[id]/plan`._
+- Aviso de caducidad. El correo de la Fase 8 ya funciona
+  ([ADR 0026](decisions/0026-correo-con-resend.md)), así que ya no está bloqueado.
 
 ---
 

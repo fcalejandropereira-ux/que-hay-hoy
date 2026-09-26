@@ -100,10 +100,10 @@ Para trabajar en local, regístrate por el formulario normal, como cualquier
 otra persona.
 
 > **Ojo con la confirmación por correo.** Supabase exige confirmar la
-> dirección y el SMTP integrado está limitado a unos pocos envíos por hora.
-> En desarrollo conviene desactivarla en
-> **Dashboard → Authentication → Sign In / Providers → Email → Confirm email**.
-> Configurar un proveedor de correo real sigue pendiente.
+> dirección, y la base de desarrollo es la misma que la de producción: el
+> correo sale de verdad, por Resend desde `quehayhoysv.com`
+> ([ADR 0026](docs/decisions/0026-correo-con-resend.md)). Regístrate con una
+> dirección que puedas leer.
 
 ---
 

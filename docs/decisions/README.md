@@ -33,3 +33,4 @@ sustituya y se marca la anterior como superada.
 | 0023 | [Las contraseñas filtradas se comprueban aquí, no en Supabase](0023-contrasenas-filtradas.md)              | 8    |
 | 0024 | [Que el panel diga lo que hizo, y cueste menos rellenarlo](0024-confirmar-lo-guardado.md)                  | 8    |
 | 0025 | [El plan es un historial de pagos, y los límites los pone la base de datos](0025-planes-y-cobro-manual.md) | 9    |
+| 0026 | [El correo sale por Resend, desde un dominio que solo sirve para eso](0026-correo-con-resend.md)           | 8    |

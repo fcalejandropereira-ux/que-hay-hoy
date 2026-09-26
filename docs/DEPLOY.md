@@ -23,17 +23,17 @@ Consecuencias que conviene tener presentes:
 
 ## 0. Lo que tiene que estar cerrado antes de abrir al público
 
-| Asunto                                             | Estado                                                               |
-| -------------------------------------------------- | -------------------------------------------------------------------- |
-| Escritura de analítica solo desde nuestro servidor | Hecho (Fase 8, [ADR 0021](decisions/0021-escritura-de-confianza.md)) |
-| Cabeceras de seguridad                             | Hecho (Fase 8)                                                       |
-| `robots.txt` y `sitemap.xml`                       | Hecho (Fase 8)                                                       |
-| Secreto de escritura rotado                        | Hecho (ya no vale el que está en GitHub)                             |
-| Proveedor de correo real                           | **Pendiente, paso 2**                                                |
-| Protección de contraseñas filtradas                | Hecho (Fase 8, [ADR 0023](decisions/0023-contrasenas-filtradas.md))  |
-| Cuenta de administración real                      | Hecho (paso 4, 2026-09-17)                                           |
-| Borrar las cuentas de prueba                       | Hecho (paso 5, 2026-09-17)                                           |
-| Límite de frecuencia por IP en el borde            | Hecho (paso 7, 2026-09-17)                                           |
+| Asunto                                             | Estado                                                                      |
+| -------------------------------------------------- | --------------------------------------------------------------------------- |
+| Escritura de analítica solo desde nuestro servidor | Hecho (Fase 8, [ADR 0021](decisions/0021-escritura-de-confianza.md))        |
+| Cabeceras de seguridad                             | Hecho (Fase 8)                                                              |
+| `robots.txt` y `sitemap.xml`                       | Hecho (Fase 8)                                                              |
+| Secreto de escritura rotado                        | Hecho (ya no vale el que está en GitHub)                                    |
+| Proveedor de correo real                           | Hecho (paso 2, 2026-09-25, [ADR 0026](decisions/0026-correo-con-resend.md)) |
+| Protección de contraseñas filtradas                | Hecho (Fase 8, [ADR 0023](decisions/0023-contrasenas-filtradas.md))         |
+| Cuenta de administración real                      | Hecho (paso 4, 2026-09-17)                                                  |
+| Borrar las cuentas de prueba                       | Hecho (paso 5, 2026-09-17)                                                  |
+| Límite de frecuencia por IP en el borde            | Hecho (paso 7, 2026-09-17)                                                  |
 
 ---
 
@@ -96,6 +96,14 @@ En el panel de Supabase, **Authentication**:
   Supabase está limitado a unos pocos correos por hora y **no sirve para
   producción**: a partir del límite, quien se registre no recibe nada y no
   sabrá por qué.
+  _Hecho el 2026-09-25 con Resend y el dominio `quehayhoysv.com`, que de
+  momento solo sirve para el correo ([ADR 0026](decisions/0026-correo-con-resend.md)):
+  `smtp.resend.com:465`, usuario `resend`, remitente
+  `no-responder@quehayhoysv.com`. La contraseña es una clave de Resend de
+  solo envío y vive únicamente en el panel de Supabase._
+- **Emails → Templates** → pegar las plantillas de
+  [`supabase/templates/`](../supabase/templates/README.md), con sus asuntos.
+  Las de Supabase vienen en inglés.
 - **Providers → Email → Minimum password length** → ponerlo en **10**.
   _Hecho el 2026-09-17. Comprobado llamando a `/auth/v1/signup` directamente,
   saltándose nuestro formulario: 8 y 9 caracteres devuelven **422**
@@ -299,11 +307,16 @@ comprobación, y ahora se hace sobre un sitio en la calle:
       **rechazó** la consulta hecha desde SQL con «No autorizado»: la
       autorización de la primera línea de la función se aplica incluso con
       acceso directo a la base
-- [ ] Registrarse, recibir el correo y confirmar — **lo único que falta, y
-      necesita el proveedor de correo real**
+- [ ] Registrarse, recibir el correo y confirmar — **recibir, hecho el
+      2026-09-25**: registro contra `/auth/v1/signup` con un buzón ajeno, y el
+      correo llegó en un segundo, firmado por `quehayhoysv.com` y con el
+      enlace a la URL de Vercel. La cuenta y el buzón se borraron después.
+      Falta **confirmar** pasando por el formulario de la web, desde un
+      móvil y con un correo que no sea del dueño. La llamada directa no usa
+      el mismo flujo que la web, así que pulsar su enlace no lo demostraba.
 
-De las nueve comprobaciones queda **una**, y es la única que cuelga del
-correo: que alguien que no seas tú pueda registrarse y recibir la confirmación.
+De las nueve comprobaciones queda **media**: el correo ya llega, falta ver a
+alguien que no seas tú pulsar el enlace y acabar dentro.
 
 Lo que **ya no** cuelga de ella es el riesgo que de verdad importaba: que
 `QHH_WRITE_TOKEN` no coincidiera con `private.app_secrets` y la audiencia se
@@ -338,5 +351,5 @@ y cualquiera puede fabricar la audiencia de cualquier negocio.
 | `/api/health` da `degraded`               | La URL o la clave de Supabase no corresponden al proyecto                                                                          |
 | La audiencia se queda a cero              | `QHH_WRITE_TOKEN` no coincide con `private.app_secrets`. Los registros de Vercel lo dicen: `[analytics] evento descartado (42501)` |
 | Los correos llevan a localhost            | `Site URL` en Supabase, o `NEXT_PUBLIC_SITE_URL` en Vercel                                                                         |
-| Nadie recibe correos                      | Sigue puesto el SMTP integrado de Supabase                                                                                         |
+| Nadie recibe correos                      | Se quitó el SMTP propio, o la clave de Resend se revocó. Mirar **Emails** en Resend y los registros de Auth en Supabase            |
 | Un negocio aprobado no sale en el sitemap | Se cachea una hora (`revalidate = 3600`)                                                                                           |

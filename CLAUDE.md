@@ -4,8 +4,9 @@
 
 Plataforma local de descubrimiento comercial para San Miguel, El Salvador.
 
-Fase actual: **9 en curso** (monetización), con la 8 aparcada a falta del correo. De la 8, la parte de código está
-hecha; lo que queda son cuentas y ajustes de panel, en
+Fase actual: **9 en curso** (monetización). La 8 ya tiene correo (ADR 0026);
+solo le falta que alguien ajeno se registre y confirme desde la web. Lo que
+queda de ella son comprobaciones y ajustes de panel, en
 [`docs/DEPLOY.md`](docs/DEPLOY.md).
 Lee [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) antes de escribir código.
 

@@ -170,6 +170,8 @@ validación de la Server Action.
 
 - Proveedor de correo real. El SMTP integrado de Supabase está limitado a unos
   pocos envíos por hora y no sirve para usuarios reales.
+  _Resuelto el 2026-09-25 con Resend y un dominio propio, DKIM y DMARC
+  incluidos ([ADR 0026](decisions/0026-correo-con-resend.md))._
 - Borrar las cuentas de prueba creadas por `supabase/seed-dev.sql`.
   _Hecho el 2026-09-17, paso 5 de `docs/DEPLOY.md`._
 - Revisar la política de contraseñas y rechazar las que ya estén filtradas.

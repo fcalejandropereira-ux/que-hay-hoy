@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="supported-color-schemes" content="light" />
+    <title>Cambia tu contraseña</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body
+    style="margin: 0; padding: 0; background-color: #fdfaf3; color: #1a1713"
+  >
+    <!-- Lo que muestra la bandeja de entrada junto al asunto. -->
+    <div
+      style="display: none; max-height: 0; overflow: hidden; opacity: 0; mso-hide: all"
+    >
+      Elige una contraseña nueva para tu cuenta.
+    </div>
+
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      border="0"
+      style="background-color: #fdfaf3"
+    >
+      <tr>
+        <td align="center" style="padding: 32px 16px">
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="max-width: 520px"
+          >
+            <tr>
+              <td align="center" style="padding-bottom: 20px">
+                <a href="{{ .SiteURL }}" style="text-decoration: none">
+                  <img
+                    src="{{ .SiteURL }}/icon.png"
+                    width="88"
+                    height="88"
+                    alt="¿Qué hay hoy?"
+                    style="display: block; border: 0; width: 88px; height: 88px"
+                  />
+                </a>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  background-color: #ffffff;
+                  border: 1px solid #e8dcc4;
+                  border-radius: 20px;
+                  padding: 36px 32px;
+                  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI',
+                    Roboto, Helvetica, Arial, sans-serif;
+                  font-size: 16px;
+                  line-height: 1.6;
+                "
+              >
+                <h1
+                  style="
+                    margin: 0 0 16px;
+                    font-family: Nunito, 'Arial Rounded MT Bold', -apple-system,
+                      'Segoe UI', Helvetica, Arial, sans-serif;
+                    font-size: 26px;
+                    font-weight: 900;
+                    line-height: 1.2;
+                    color: #0d0c0a;
+                  "
+                >
+                  ¿Olvidaste tu contraseña?
+                </h1>
+                <p style="margin: 0 0 24px">
+                  No pasa nada. Pulsa el botón y elige una nueva para tu cuenta de
+                  <strong>¿Qué hay hoy?</strong>
+                </p>
+
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  style="margin: 0 0 24px"
+                >
+                  <tr>
+                    <!-- Sobre ámbar se escribe en tinta, nunca en blanco (ADR 0022). -->
+                    <td
+                      align="center"
+                      bgcolor="#fbae01"
+                      style="border-radius: 999px"
+                    >
+                      <a
+                        href="{{ .ConfirmationURL }}"
+                        style="
+                          display: inline-block;
+                          padding: 14px 28px;
+                          font-family: Nunito, 'Arial Rounded MT Bold',
+                            -apple-system, 'Segoe UI', Helvetica, Arial,
+                            sans-serif;
+                          font-size: 17px;
+                          font-weight: 800;
+                          color: #0d0c0a;
+                          text-decoration: none;
+                          border-radius: 999px;
+                        "
+                        >Elegir contraseña nueva</a
+                      >
+                    </td>
+                  </tr>
+                </table>
+
+                <p style="margin: 0 0 8px; font-size: 14px; color: #6f6553">
+                  ¿El botón no funciona? Copia este enlace en tu navegador:
+                </p>
+                <p
+                  style="
+                    margin: 0 0 24px;
+                    font-size: 13px;
+                    line-height: 1.5;
+                    word-break: break-all;
+                  "
+                >
+                  <a href="{{ .ConfirmationURL }}" style="color: #1a1713; text-decoration: underline"
+                    >{{ .ConfirmationURL }}</a
+                  >
+                </p>
+
+                <p
+                  style="
+                    margin: 0;
+                    padding-top: 20px;
+                    border-top: 1px solid #e8dcc4;
+                    font-size: 14px;
+                    color: #6f6553;
+                  "
+                >
+                  El enlace solo sirve una vez. Si no lo pediste tú, ignora este
+                  mensaje: tu contraseña actual sigue funcionando.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td
+                align="center"
+                style="
+                  padding: 20px 16px 0;
+                  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI',
+                    Roboto, Helvetica, Arial, sans-serif;
+                  font-size: 13px;
+                  line-height: 1.5;
+                  color: #6f6553;
+                "
+              >
+                <strong style="color: #1a1713">¿Qué hay hoy?</strong> ·
+                Descubre lo mejor de San Miguel.<br />
+                <a href="{{ .SiteURL }}" style="color: #6f6553">{{ .SiteURL }}</a>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

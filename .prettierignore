@@ -2,3 +2,6 @@
 node_modules
 package-lock.json
 src/types/database.ts
+# Plantillas de correo de Supabase: Prettier parte las acciones {{ … }} de Go
+# en dos líneas y cambia las comillas del CSS por entidades.
+supabase/templates/*.html
