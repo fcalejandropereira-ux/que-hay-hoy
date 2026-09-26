@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { prepararImporte } from "@/lib/money";
+
 /** Repite lo que exige `admin_add_subscription`, para dar mensajes claros. */
 export const addSubscriptionSchema = z.object({
   businessId: z.uuid({ message: "Negocio no válido." }),
@@ -8,10 +10,13 @@ export const addSubscriptionSchema = z.object({
     .int({ message: "Los meses van enteros." })
     .min(1, { message: "Al menos un mes." })
     .max(12, { message: "Como mucho doce meses de una vez." }),
-  amount: z.coerce
-    .number({ message: "Indica el importe." })
-    .min(0, { message: "El importe no puede ser negativo." })
-    .max(10000, { message: "Revisa el importe." }),
+  amount: z.preprocess(
+    prepararImporte,
+    z.coerce
+      .number({ message: "Indica el importe." })
+      .min(0, { message: "El importe no puede ser negativo." })
+      .max(10000, { message: "Revisa el importe." }),
+  ),
   paymentMethod: z.enum(["transfer", "cash", "other"], {
     message: "Elige cómo pagó.",
   }),

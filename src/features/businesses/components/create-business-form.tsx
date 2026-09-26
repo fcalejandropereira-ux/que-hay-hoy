@@ -1,15 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { FieldError } from "@/components/form/field-error";
 import { FormFeedback } from "@/components/form/form-feedback";
 import { NativeSelect } from "@/components/form/native-select";
 import { SubmitButton } from "@/components/form/submit-button";
+import { useFormAction } from "@/components/form/use-form-action";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Category } from "@/features/categories/types";
-import { emptyFormState } from "@/lib/forms";
 
 import { createBusinessAction } from "../actions";
 
@@ -19,13 +17,10 @@ import { createBusinessAction } from "../actions";
  * completa después desde el panel.
  */
 export function CreateBusinessForm({ categories }: { categories: Category[] }) {
-  const [state, formAction] = useActionState(
-    createBusinessAction,
-    emptyFormState,
-  );
+  const { state, formProps } = useFormAction(createBusinessAction);
 
   return (
-    <form action={formAction} className="grid gap-5">
+    <form {...formProps} className="grid gap-5">
       <div className="grid gap-2">
         <Label htmlFor="name">Nombre del negocio</Label>
         <Input

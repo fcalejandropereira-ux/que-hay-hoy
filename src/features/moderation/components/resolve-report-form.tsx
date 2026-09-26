@@ -1,13 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { CheckIcon, XIcon } from "lucide-react";
 
 import { FormAlert } from "@/components/form/form-alert";
 import { SubmitButton } from "@/components/form/submit-button";
+import { useFormAction } from "@/components/form/use-form-action";
 import { resolveReportAction } from "@/features/moderation/actions";
-import { emptyFormState } from "@/lib/forms";
 
 /**
  * Cerrar una denuncia.
@@ -18,13 +16,12 @@ import { emptyFormState } from "@/lib/forms";
  * negocio o en la cola de contenido, a propósito.
  */
 export function ResolveReportForm({ reportId }: { reportId: string }) {
-  const [state, formAction] = useActionState(
-    resolveReportAction,
-    emptyFormState,
-  );
+  const { state, formProps, formKey } = useFormAction(resolveReportAction, {
+    vaciarAlGuardar: true,
+  });
 
   return (
-    <form action={formAction} className="grid gap-2">
+    <form key={formKey} {...formProps} className="grid gap-2">
       <input type="hidden" name="reportId" value={reportId} />
 
       <FormAlert error={state.error} success={state.success} />

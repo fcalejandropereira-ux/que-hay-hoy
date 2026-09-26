@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 
 import { FieldError } from "@/components/form/field-error";
 import { FormAlert } from "@/components/form/form-alert";
 import { NativeSelect } from "@/components/form/native-select";
 import { SubmitButton } from "@/components/form/submit-button";
+import { useFormAction } from "@/components/form/use-form-action";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { addSubscriptionAction } from "@/features/plans/actions";
@@ -14,7 +15,6 @@ import {
   PRO_MONTHLY_PRICE,
 } from "@/features/plans/utils";
 import type { PaymentMethod } from "@/features/plans/types";
-import { emptyFormState } from "@/lib/forms";
 
 const METODOS: PaymentMethod[] = ["transfer", "cash", "other"];
 const MESES = [1, 3, 6, 12] as const;
@@ -26,15 +26,14 @@ const MESES = [1, 3, 6, 12] as const;
  * descuento pactado o un primer mes regalado se registran como lo que son.
  */
 export function SubscriptionForm({ businessId }: { businessId: string }) {
-  const [state, formAction] = useActionState(
-    addSubscriptionAction,
-    emptyFormState,
-  );
+  const { state, formProps, formKey } = useFormAction(addSubscriptionAction, {
+    vaciarAlGuardar: true,
+  });
   const [meses, setMeses] = useState<number>(1);
   const [importe, setImporte] = useState<string>(PRO_MONTHLY_PRICE.toFixed(2));
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <form key={formKey} {...formProps} className="grid gap-4">
       <input type="hidden" name="businessId" value={businessId} />
 
       <FormAlert error={state.error} success={state.success} />

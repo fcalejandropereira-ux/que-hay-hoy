@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 
 import { BadgeCheckIcon, BadgeXIcon } from "lucide-react";
 
@@ -8,6 +8,7 @@ import { FieldError } from "@/components/form/field-error";
 import { FormAlert } from "@/components/form/form-alert";
 import { NativeSelect } from "@/components/form/native-select";
 import { SubmitButton } from "@/components/form/submit-button";
+import { useFormAction } from "@/components/form/use-form-action";
 import { Label } from "@/components/ui/label";
 import { BUSINESS_STATUS_LABEL } from "@/features/businesses/utils";
 import type { BusinessStatus } from "@/features/businesses/types";
@@ -15,7 +16,6 @@ import {
   reviewBusinessAction,
   setBusinessVerifiedAction,
 } from "@/features/moderation/actions";
-import { emptyFormState } from "@/lib/forms";
 
 const ESTADOS: BusinessStatus[] = [
   "pending",
@@ -47,13 +47,9 @@ export function ReviewBusinessForm({
   status: BusinessStatus;
   isVerified: boolean;
 }) {
-  const [state, formAction] = useActionState(
-    reviewBusinessAction,
-    emptyFormState,
-  );
-  const [verifyState, verifyAction] = useActionState(
+  const { state, formProps } = useFormAction(reviewBusinessAction);
+  const { state: verifyState, formProps: verifyFormProps } = useFormAction(
     setBusinessVerifiedAction,
-    emptyFormState,
   );
   const [elegido, setElegido] = useState<BusinessStatus>(status);
 
@@ -61,7 +57,7 @@ export function ReviewBusinessForm({
 
   return (
     <div className="grid gap-6">
-      <form action={formAction} className="grid gap-4">
+      <form {...formProps} className="grid gap-4">
         <input type="hidden" name="businessId" value={businessId} />
 
         <FormAlert error={state.error} success={state.success} />
@@ -117,7 +113,7 @@ export function ReviewBusinessForm({
         formulario: el estado dice si el negocio se ve, la verificación dice
         que es quien dice ser. Mezclarlas haría que aprobar verificara.
       */}
-      <form action={verifyAction} className="grid gap-3 border-t pt-6">
+      <form {...verifyFormProps} className="grid gap-3 border-t pt-6">
         <input type="hidden" name="businessId" value={businessId} />
         <input type="hidden" name="verified" value={String(!isVerified)} />
 

@@ -1,12 +1,14 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 
 import { FieldError } from "@/components/form/field-error";
 import { FormFeedback } from "@/components/form/form-feedback";
 import { ImageField } from "@/components/form/image-field";
 import { NativeSelect } from "@/components/form/native-select";
 import { SubmitButton } from "@/components/form/submit-button";
+import { MoneyInput } from "@/components/form/money-input";
+import { useFormAction } from "@/components/form/use-form-action";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Product } from "@/features/products/types";
@@ -16,7 +18,7 @@ import {
   DISCOUNT_TYPE_LABEL,
 } from "@/features/promotions/utils";
 import { isoToLocalInput } from "@/lib/datetime";
-import { emptyFormState, type FormState } from "@/lib/forms";
+import type { FormState } from "@/lib/forms";
 
 import { POST_IMAGE_MAX_BYTES } from "../schemas";
 import type { PostType, PostWithPromotion } from "../types";
@@ -43,14 +45,14 @@ export function PostForm({
   defaultStartsAt: string;
   submitLabel: string;
 }) {
-  const [state, formAction] = useActionState(action, emptyFormState);
+  const { state, formProps } = useFormAction(action);
   const [type, setType] = useState<PostType>(post?.type ?? "promotion");
   const [discountType, setDiscountType] = useState<DiscountType>(
     post?.promotion?.discount_type ?? "percentage",
   );
 
   return (
-    <form action={formAction} className="grid gap-5">
+    <form {...formProps} className="grid gap-5">
       <input type="hidden" name="businessId" value={businessId} />
       {post && <input type="hidden" name="postId" value={post.id} />}
 
@@ -137,17 +139,37 @@ export function PostForm({
                   ? "Porcentaje"
                   : "Cuánto se descuenta"}
               </Label>
-              <Input
-                id="discountValue"
-                name="discountValue"
-                type="number"
-                step={discountType === "percentage" ? "1" : "0.01"}
-                min="0"
-                inputMode="decimal"
-                defaultValue={post?.promotion?.discount_value ?? ""}
-                placeholder={discountType === "percentage" ? "20" : "2.00"}
-                aria-invalid={Boolean(state.fieldErrors?.discountValue)}
-              />
+              {discountType === "fixed" ? (
+                <MoneyInput
+                  id="discountValue"
+                  name="discountValue"
+                  defaultValue={post?.promotion?.discount_value}
+                  placeholder="0.00"
+                  aria-invalid={Boolean(state.fieldErrors?.discountValue)}
+                />
+              ) : (
+                <div className="relative">
+                  <Input
+                    id="discountValue"
+                    name="discountValue"
+                    type="number"
+                    step="1"
+                    min="1"
+                    max="99"
+                    inputMode="numeric"
+                    defaultValue={post?.promotion?.discount_value ?? ""}
+                    placeholder="20"
+                    aria-invalid={Boolean(state.fieldErrors?.discountValue)}
+                    className="pr-8"
+                  />
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center font-semibold text-muted-foreground"
+                  >
+                    %
+                  </span>
+                </div>
+              )}
               <FieldError
                 id="discountValue-error"
                 errors={state.fieldErrors?.discountValue}
@@ -158,15 +180,11 @@ export function PostForm({
           {discountType === "price" && (
             <div className="grid gap-2">
               <Label htmlFor="promoPrice">Precio con la promoción</Label>
-              <Input
+              <MoneyInput
                 id="promoPrice"
                 name="promoPrice"
-                type="number"
-                step="0.01"
-                min="0"
-                inputMode="decimal"
-                defaultValue={post?.promotion?.promo_price ?? ""}
-                placeholder="5.00"
+                defaultValue={post?.promotion?.promo_price}
+                placeholder="0.00"
                 aria-invalid={Boolean(state.fieldErrors?.promoPrice)}
               />
               <FieldError

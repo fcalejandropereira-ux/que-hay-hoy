@@ -1,17 +1,21 @@
 "use client";
 
-import { useActionState } from "react";
+import { useState } from "react";
 
 import { FieldError } from "@/components/form/field-error";
 import { FormFeedback } from "@/components/form/form-feedback";
 import { ImageField } from "@/components/form/image-field";
+import { MoneyInput } from "@/components/form/money-input";
 import { SubmitButton } from "@/components/form/submit-button";
+import { useFormAction } from "@/components/form/use-form-action";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { emptyFormState, type FormState } from "@/lib/forms";
+import type { FormState } from "@/lib/forms";
+import { leerImporte } from "@/lib/money";
 
 import type { Product, ProductCategory } from "../types";
 import { MAX_PRODUCT_CATEGORIES, PRODUCT_IMAGE_MAX_BYTES } from "../schemas";
+import { discountPercent, formatPrice } from "../utils";
 
 type ProductAction = (
   state: FormState,
@@ -32,13 +36,34 @@ export function ProductForm({
   product?: Product & { categories?: ProductCategory[] | null };
   submitLabel: string;
 }) {
-  const [state, formAction] = useActionState(action, emptyFormState);
+  const { state, formProps } = useFormAction(action);
+  const [precio, setPrecio] = useState(product?.price?.toString() ?? "");
+  const [anterior, setAnterior] = useState(
+    product?.previous_price?.toString() ?? "",
+  );
+
+  // Los errores de precio del servidor valen para lo que se envió. En cuanto
+  // se toca un precio dejan de valer, y manda la comprobación en vivo.
+  const [preciosTocados, setPreciosTocados] = useState(false);
+  const [estadoVisto, setEstadoVisto] = useState(state);
+  if (state !== estadoVisto) {
+    setEstadoVisto(state);
+    setPreciosTocados(false);
+  }
+  const erroresPrecio = preciosTocados ? undefined : state.fieldErrors?.price;
+  const erroresAnterior = preciosTocados
+    ? undefined
+    : state.fieldErrors?.previousPrice;
+
+  const actual = leerImporte(precio);
+  const antes = leerImporte(anterior);
+  const alReves = actual !== null && antes !== null && antes <= actual;
   const seleccionadas = new Set(
     (product?.categories ?? []).map((category) => category.id),
   );
 
   return (
-    <form action={formAction} className="grid gap-5">
+    <form {...formProps} className="grid gap-5">
       <input type="hidden" name="businessId" value={businessId} />
       {product && <input type="hidden" name="productId" value={product.id} />}
 
@@ -72,52 +97,77 @@ export function ProductForm({
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="price">Precio</Label>
-          <Input
-            id="price"
-            name="price"
-            type="number"
-            step="0.01"
-            min="0"
-            inputMode="decimal"
-            defaultValue={product?.price ?? ""}
-            placeholder="15.00"
-          />
-          {state.fieldErrors?.price ? (
-            <FieldError id="price-error" errors={state.fieldErrors.price} />
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Déjalo vacío si es a consultar.
-            </p>
-          )}
+      <fieldset className="grid gap-3">
+        <legend className="sr-only">Precio</legend>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-2">
+            <Label htmlFor="price">Precio</Label>
+            <MoneyInput
+              id="price"
+              name="price"
+              defaultValue={product?.price}
+              onValueChange={(valor) => {
+                setPrecio(valor);
+                setPreciosTocados(true);
+              }}
+              placeholder="0.00"
+              aria-invalid={Boolean(erroresPrecio)}
+              aria-describedby={erroresPrecio ? "price-error" : "price-ayuda"}
+            />
+            {erroresPrecio ? (
+              <FieldError id="price-error" errors={erroresPrecio} />
+            ) : (
+              <p id="price-ayuda" className="text-sm text-muted-foreground">
+                Vacío si el precio es a consultar.
+              </p>
+            )}
+          </div>
+
+          <div className="grid gap-2">
+            <Label htmlFor="previousPrice">
+              Precio antes de la oferta{" "}
+              <span className="font-normal text-muted-foreground">
+                (opcional)
+              </span>
+            </Label>
+            <MoneyInput
+              id="previousPrice"
+              name="previousPrice"
+              defaultValue={product?.previous_price}
+              onValueChange={(valor) => {
+                setAnterior(valor);
+                setPreciosTocados(true);
+              }}
+              placeholder="0.00"
+              aria-invalid={alReves || Boolean(erroresAnterior)}
+              aria-describedby={
+                alReves || erroresAnterior
+                  ? "previousPrice-error"
+                  : "previousPrice-ayuda"
+              }
+            />
+            {alReves && actual !== null ? (
+              <FieldError
+                id="previousPrice-error"
+                errors={[
+                  `Tiene que ser mayor que ${formatPrice(actual)}. Si no hay rebaja, déjalo vacío.`,
+                ]}
+              />
+            ) : erroresAnterior ? (
+              <FieldError id="previousPrice-error" errors={erroresAnterior} />
+            ) : (
+              <p
+                id="previousPrice-ayuda"
+                className="text-sm text-muted-foreground"
+              >
+                Solo si está rebajado: se muestra tachado.
+              </p>
+            )}
+          </div>
         </div>
 
-        <div className="grid gap-2">
-          <Label htmlFor="previousPrice">Precio anterior</Label>
-          <Input
-            id="previousPrice"
-            name="previousPrice"
-            type="number"
-            step="0.01"
-            min="0"
-            inputMode="decimal"
-            defaultValue={product?.previous_price ?? ""}
-            placeholder="20.00"
-          />
-          {state.fieldErrors?.previousPrice ? (
-            <FieldError
-              id="previousPrice-error"
-              errors={state.fieldErrors.previousPrice}
-            />
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Se muestra tachado. Solo si es mayor que el actual.
-            </p>
-          )}
-        </div>
-      </div>
+        {!alReves && <VistaPrecio actual={actual} antes={antes} />}
+      </fieldset>
 
       <ImageField
         name="image"
@@ -187,5 +237,38 @@ export function ProductForm({
         <SubmitButton pendingLabel="Guardando...">{submitLabel}</SubmitButton>
       </div>
     </form>
+  );
+}
+
+/**
+ * Cómo se verá el precio en el catálogo, mientras se escribe. Así se entiende
+ * sin explicaciones qué es el «precio antes de la oferta».
+ */
+function VistaPrecio({
+  actual,
+  antes,
+}: {
+  actual: number | null;
+  antes: number | null;
+}) {
+  if (actual === null && antes === null) return null;
+
+  const rebaja = discountPercent(actual, antes);
+
+  return (
+    <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 rounded-xl bg-muted/60 px-3.5 py-2.5 text-sm">
+      <span className="text-muted-foreground">Se verá así:</span>
+      <span className="text-base font-bold tabular-nums">
+        {actual === null ? "Precio a consultar" : formatPrice(actual)}
+      </span>
+      {rebaja !== null && antes !== null && (
+        <>
+          <span className="text-muted-foreground tabular-nums line-through">
+            {formatPrice(antes)}
+          </span>
+          <span className="font-semibold text-marca-brasa">-{rebaja}%</span>
+        </>
+      )}
+    </p>
   );
 }

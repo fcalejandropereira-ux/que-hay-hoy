@@ -1,14 +1,15 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 
 import { FieldError } from "@/components/form/field-error";
 import { FormFeedback } from "@/components/form/form-feedback";
 import { SubmitButton } from "@/components/form/submit-button";
+import { useFormAction } from "@/components/form/use-form-action";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { emptyFormState, type FormState } from "@/lib/forms";
+import type { FormState } from "@/lib/forms";
 
 import type { Profile } from "../types";
 import { initials } from "../utils";
@@ -36,13 +37,13 @@ export function ProfileForm({
   pendingLabel: string;
   showBio?: boolean;
 }) {
-  const [state, formAction] = useActionState(action, emptyFormState);
+  const { state, formProps } = useFormAction(action);
   const [preview, setPreview] = useState<string | null>(null);
 
   const avatarSrc = preview ?? profile.avatar_url ?? undefined;
 
   return (
-    <form action={formAction} className="grid gap-5">
+    <form {...formProps} className="grid gap-5">
       <div className="flex items-center gap-4">
         <Avatar className="size-16">
           <AvatarImage src={avatarSrc} alt="" />

@@ -1,17 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { FieldError } from "@/components/form/field-error";
 import { FormFeedback } from "@/components/form/form-feedback";
 import { ImageField } from "@/components/form/image-field";
 import { NativeSelect } from "@/components/form/native-select";
 import { SubmitButton } from "@/components/form/submit-button";
+import { useFormAction } from "@/components/form/use-form-action";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import type { Category } from "@/features/categories/types";
-import { emptyFormState } from "@/lib/forms";
 
 import { updateBusinessAction } from "../actions";
 import { COVER_MAX_BYTES, LOGO_MAX_BYTES } from "../schemas";
@@ -24,13 +22,10 @@ export function EditBusinessForm({
   business: BusinessWithCategory;
   categories: Category[];
 }) {
-  const [state, formAction] = useActionState(
-    updateBusinessAction,
-    emptyFormState,
-  );
+  const { state, formProps } = useFormAction(updateBusinessAction);
 
   return (
-    <form action={formAction} className="grid gap-6">
+    <form {...formProps} className="grid gap-6">
       <input type="hidden" name="businessId" value={business.id} />
 
       <section className="grid gap-5">

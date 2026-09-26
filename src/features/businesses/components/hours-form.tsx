@@ -1,14 +1,14 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { CopyIcon, PlusIcon, XIcon } from "lucide-react";
 
 import { FormFeedback } from "@/components/form/form-feedback";
 import { SubmitButton } from "@/components/form/submit-button";
+import { useFormAction } from "@/components/form/use-form-action";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { emptyFormState } from "@/lib/forms";
 
 import { saveBusinessHoursAction } from "../actions";
 import type { BusinessHour } from "../types";
@@ -51,10 +51,7 @@ export function HoursForm({
   businessId: string;
   hours: BusinessHour[];
 }) {
-  const [state, formAction] = useActionState(
-    saveBusinessHoursAction,
-    emptyFormState,
-  );
+  const { state, formProps } = useFormAction(saveBusinessHoursAction);
 
   const [semana, setSemana] = useState<Record<number, Dia>>(() => {
     const byWeekday = groupHoursByWeekday(hours);
@@ -132,7 +129,7 @@ export function HoursForm({
   };
 
   return (
-    <form action={formAction} className="grid gap-6">
+    <form {...formProps} className="grid gap-6">
       <input type="hidden" name="businessId" value={businessId} />
 
       <div className="grid gap-3">

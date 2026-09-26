@@ -1,24 +1,19 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { FieldError } from "@/components/form/field-error";
 import { FormAlert } from "@/components/form/form-alert";
 import { SubmitButton } from "@/components/form/submit-button";
+import { useFormAction } from "@/components/form/use-form-action";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { emptyFormState } from "@/lib/forms";
 
 import { requestPasswordResetAction } from "../actions";
 
 export function RequestResetForm() {
-  const [state, formAction] = useActionState(
-    requestPasswordResetAction,
-    emptyFormState,
-  );
+  const { state, formProps } = useFormAction(requestPasswordResetAction);
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <form {...formProps} className="grid gap-4">
       <FormAlert error={state.error} success={state.success} />
 
       {!state.success && (

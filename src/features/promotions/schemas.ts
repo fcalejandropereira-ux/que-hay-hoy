@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { prepararImporte } from "@/lib/money";
+
 /**
  * Campos propios de una promoción.
  *
@@ -8,11 +10,13 @@ import { z } from "zod";
  * `23514 violates check constraint`.
  */
 
-/** Campo numérico opcional: vacío significa "sin valor", no cero. */
+/**
+ * Campo numérico opcional: vacío significa "sin valor", no cero. Los importes
+ * admiten `$2` o `2,50` (ver `lib/money.ts`).
+ */
 function numeroOpcional(nombre: string, max: number) {
   return z.preprocess(
-    (value) =>
-      typeof value === "string" && value.trim() === "" ? undefined : value,
+    prepararImporte,
     z.coerce
       .number({ message: `${nombre} debe ser un número.` })
       .min(0, { message: `${nombre} no puede ser negativo.` })

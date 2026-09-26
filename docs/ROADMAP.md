@@ -508,11 +508,26 @@ datos real y con un negocio de prueba que nunca llegó a ser público.
 
 **Rediseño**: ver [ADR 0027](decisions/0027-rediseno-la-cartelera.md).
 
+**Arreglado después, el 2026-09-26**, al probarlo el dueño:
+
+- **Todos los formularios se vaciaban al dar un error.** Con
+  `<form action={fn}>`, React 19 resetea los campos en cada envío, salga bien
+  o mal. Quien se equivocaba en un campo perdía todo lo demás —también la
+  imagen y las categorías— y veía los textos de ejemplo, que parecían sus
+  datos. Ahora todos usan `useFormAction` (`components/form/`), que no
+  resetea y mantiene el botón en «Guardando...».
+- **Los precios se escriben en dólares**: `MoneyInput` pinta el `$` y admite
+  `15`, `15,50` o `$15` (`lib/money.ts`, el mismo en navegador y servidor).
+  El producto enseña en vivo cómo se verá el precio tachado y avisa, antes de
+  guardar, si el «precio antes de la oferta» no es mayor que el actual.
+- Comprobado con una prueba de navegador: registro, alta de negocio,
+  producto y promoción con errores a propósito, sin perder nada, y los
+  importes guardados exactos ($15.00 / $20.00, descuento de «2,50» → 2.50).
+- Las dos plantillas `token_hash` ya están pegadas: la de registro, abierta en
+  otro navegador, confirma y entra; la de recuperación la usó el dueño.
+
 **Pendiente de esta revisión**
 
-- Pegar en Supabase las dos plantillas nuevas (`token_hash`). Hasta entonces,
-  abrir el enlace en otro navegador sigue dando el aviso, que ahora explica
-  que la cuenta seguramente ya está confirmada.
 - La promoción que ya existía se quedó sin su oferta: hay que abrirla en el
   panel y volver a guardarla con el descuento.
 - La administración no se probó con sesión: las pruebas no pueden darse ese

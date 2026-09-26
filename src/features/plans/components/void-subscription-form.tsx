@@ -1,12 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { FieldError } from "@/components/form/field-error";
 import { FormAlert } from "@/components/form/form-alert";
 import { SubmitButton } from "@/components/form/submit-button";
+import { useFormAction } from "@/components/form/use-form-action";
 import { voidSubscriptionAction } from "@/features/plans/actions";
-import { emptyFormState } from "@/lib/forms";
 
 /**
  * Anular un pago registrado por error.
@@ -19,13 +17,12 @@ export function VoidSubscriptionForm({
 }: {
   subscriptionId: string;
 }) {
-  const [state, formAction] = useActionState(
-    voidSubscriptionAction,
-    emptyFormState,
-  );
+  const { state, formProps, formKey } = useFormAction(voidSubscriptionAction, {
+    vaciarAlGuardar: true,
+  });
 
   return (
-    <form action={formAction} className="grid gap-2">
+    <form key={formKey} {...formProps} className="grid gap-2">
       <input type="hidden" name="subscriptionId" value={subscriptionId} />
 
       <FormAlert error={state.error} success={state.success} />

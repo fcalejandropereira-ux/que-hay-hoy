@@ -1,14 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 
 import { FieldError } from "@/components/form/field-error";
 import { FormAlert } from "@/components/form/form-alert";
 import { SubmitButton } from "@/components/form/submit-button";
+import { useFormAction } from "@/components/form/use-form-action";
 import { setPostHiddenAction } from "@/features/moderation/actions";
-import { emptyFormState } from "@/lib/forms";
 
 /**
  * Retirar del público una publicación, o devolverla.
@@ -24,13 +22,10 @@ export function PostModerationForm({
   postId: string;
   isHidden: boolean;
 }) {
-  const [state, formAction] = useActionState(
-    setPostHiddenAction,
-    emptyFormState,
-  );
+  const { state, formProps } = useFormAction(setPostHiddenAction);
 
   return (
-    <form action={formAction} className="grid gap-2">
+    <form {...formProps} className="grid gap-2">
       <input type="hidden" name="postId" value={postId} />
       <input type="hidden" name="hidden" value={String(!isHidden)} />
 

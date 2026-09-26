@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { prepararImporte } from "@/lib/money";
+
 /**
  * Los límites coinciden con las restricciones CHECK de la tabla `products`.
  *
@@ -8,11 +10,13 @@ import { z } from "zod";
  * números o que no publiquen nada.
  */
 
-/** Campo de precio: vacío significa "sin precio", no cero. */
+/**
+ * Campo de precio: vacío significa "sin precio", no cero. Admite `$15` o
+ * `15,50` (ver `lib/money.ts`).
+ */
 function priceField(nombre: string) {
   return z.preprocess(
-    (value) =>
-      typeof value === "string" && value.trim() === "" ? undefined : value,
+    prepararImporte,
     z.coerce
       .number({ message: `${nombre} debe ser un número.` })
       .min(0, { message: `${nombre} no puede ser negativo.` })
@@ -58,7 +62,7 @@ export const productSchema = z
       data.previousPrice > data.price,
     {
       message:
-        "El precio anterior debe ser mayor que el actual; si no, no es un descuento.",
+        "El precio antes de la oferta tiene que ser mayor que el precio actual. Si no hay rebaja, déjalo vacío.",
       path: ["previousPrice"],
     },
   );

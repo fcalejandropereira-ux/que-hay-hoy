@@ -1,24 +1,19 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { FieldError } from "@/components/form/field-error";
 import { FormAlert } from "@/components/form/form-alert";
 import { SubmitButton } from "@/components/form/submit-button";
+import { useFormAction } from "@/components/form/use-form-action";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { emptyFormState } from "@/lib/forms";
 
 import { updatePasswordAction } from "../actions";
 
 export function UpdatePasswordForm() {
-  const [state, formAction] = useActionState(
-    updatePasswordAction,
-    emptyFormState,
-  );
+  const { state, formProps } = useFormAction(updatePasswordAction);
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <form {...formProps} className="grid gap-4">
       <FormAlert error={state.error} />
 
       <div className="grid gap-2">

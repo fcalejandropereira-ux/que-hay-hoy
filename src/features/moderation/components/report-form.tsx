@@ -1,20 +1,18 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { FlagIcon } from "lucide-react";
 
 import { FieldError } from "@/components/form/field-error";
 import { FormAlert } from "@/components/form/form-alert";
 import { NativeSelect } from "@/components/form/native-select";
 import { SubmitButton } from "@/components/form/submit-button";
+import { useFormAction } from "@/components/form/use-form-action";
 import { Label } from "@/components/ui/label";
 // Los componentes de cliente importan del módulo concreto, no del index del
 // feature: ese barrel arrastra las consultas de servidor al navegador.
 import { reportContentAction } from "@/features/moderation/actions";
 import { REPORT_REASON_LABEL } from "@/features/moderation/utils";
 import type { ReportReason } from "@/features/moderation/types";
-import { emptyFormState } from "@/lib/forms";
 
 /**
  * Avisar de un problema, desde el perfil público.
@@ -37,10 +35,9 @@ export function ReportForm({
   businessId: string;
   posts: { id: string; title: string }[];
 }) {
-  const [state, formAction] = useActionState(
-    reportContentAction,
-    emptyFormState,
-  );
+  const { state, formProps, formKey } = useFormAction(reportContentAction, {
+    vaciarAlGuardar: true,
+  });
 
   return (
     <details className="group rounded-2xl border border-border bg-card">
@@ -49,7 +46,11 @@ export function ReportForm({
         Avisar de un problema
       </summary>
 
-      <form action={formAction} className="grid gap-4 border-t px-4 py-4">
+      <form
+        key={formKey}
+        {...formProps}
+        className="grid gap-4 border-t px-4 py-4"
+      >
         <input type="hidden" name="businessId" value={businessId} />
 
         <FormAlert error={state.error} success={state.success} />

@@ -1,13 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { FieldError } from "@/components/form/field-error";
 import { FormAlert } from "@/components/form/form-alert";
 import { SubmitButton } from "@/components/form/submit-button";
+import { useFormAction } from "@/components/form/use-form-action";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { emptyFormState } from "@/lib/forms";
 
 import { resendConfirmationAction } from "../actions";
 
@@ -18,13 +16,10 @@ import { resendConfirmationAction } from "../actions";
  * basta con pulsar. Si no, se pide.
  */
 export function ResendConfirmationForm({ email }: { email?: string }) {
-  const [state, formAction] = useActionState(
-    resendConfirmationAction,
-    emptyFormState,
-  );
+  const { state, formProps } = useFormAction(resendConfirmationAction);
 
   return (
-    <form action={formAction} className="grid gap-3">
+    <form {...formProps} className="grid gap-3">
       <FormAlert error={state.error} success={state.success} />
 
       {!state.success && (

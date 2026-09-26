@@ -73,6 +73,11 @@ qué se construyó y señalar las decisiones pendientes.
   promociones hasta 2026-09-25 (nota del ADR 0017).
 - Una sección oscura es `className="dark"`: los tokens cambian solos. Y
   `buttonVariants` fuera de `Button` va siempre dentro de `cn(...)` (ADR 0027).
+- **Un formulario con Server Action usa `useFormAction`**, nunca
+  `useActionState` + `<form action={...}>` a pelo: React 19 vacía todos los
+  campos en cada envío, también cuando la acción devuelve un error. Un importe
+  se pide con `MoneyInput` y se valida con `prepararImporte` (`lib/money.ts`),
+  nunca con `type="number"`, que descarta `$15` en silencio.
 
 ## Dónde va cada cosa
 
