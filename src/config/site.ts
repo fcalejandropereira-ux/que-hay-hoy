@@ -13,6 +13,13 @@ export const siteConfig = {
     "Plataforma local de descubrimiento comercial: promociones, productos, novedades y eventos de los negocios de San Miguel, El Salvador.",
   locale: "es-SV",
   /**
+   * Direcciones por las que se entró antes del dominio propio. El proxy las
+   * manda con un 308 a `NEXT_PUBLIC_SITE_URL`, conservando ruta y consulta:
+   * así siguen valiendo los enlaces ya compartidos y los de correos viejos.
+   * Las vistas previas de Vercel no están aquí y siguen funcionando.
+   */
+  legacyHosts: ["que-hay-hoy-three.vercel.app"],
+  /**
    * Cómo hablar con la plataforma. Mientras el cobro sea manual (ADR 0025),
    * pasar a Pro empieza por un mensaje aquí.
    *

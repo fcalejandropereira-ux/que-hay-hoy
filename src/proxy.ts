@@ -1,7 +1,15 @@
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 
+import { siteConfig } from "@/config/site";
+import { env } from "@/lib/env";
 import { updateSession } from "@/lib/supabase/session";
 import { ensureVisitorId, setVisitorCookie } from "@/lib/visitor";
+
+// Sin la dirección canónica: si alguien la pusiera en la lista, el proxy la
+// mandaría a sí misma en bucle.
+const direccionesAntiguas = new Set<string>(
+  siteConfig.legacyHosts.filter((host) => host !== new URL(env.siteUrl).host),
+);
 
 /**
  * Proxy (antes `middleware`, renombrado en Next.js 16).
@@ -13,12 +21,22 @@ import { ensureVisitorId, setVisitorCookie } from "@/lib/visitor";
  *   1. Mantener viva la sesión de Supabase refrescando el token.
  *   2. Dar al visitante un identificador anónimo para la analítica.
  *
+ * Y antes de nada, mandar a quien entre por una dirección antigua al dominio
+ * propio (`siteConfig.legacyHosts`).
+ *
  * El orden importa: el identificador se escribe en la petición ANTES de
  * construir la respuesta, porque `NextResponse.next({ request })` congela las
  * cabeceras en ese momento. Al revés, el primer evento de cada visitante se
  * perdería.
  */
 export async function proxy(request: NextRequest) {
+  if (direccionesAntiguas.has(request.nextUrl.hostname)) {
+    const { pathname, search } = request.nextUrl;
+    // 308 y no 301: conserva el método, y un buscador entiende que es para
+    // siempre y pasa el posicionamiento a la dirección nueva.
+    return NextResponse.redirect(new URL(pathname + search, env.siteUrl), 308);
+  }
+
   const { visitorId, esNuevo } = ensureVisitorId(request);
 
   const response = await updateSession(request);
