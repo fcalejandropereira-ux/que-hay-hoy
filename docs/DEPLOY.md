@@ -197,12 +197,34 @@ borrar la fila deja el archivo en el almacén y encima invisible en el panel.
 
 ---
 
-## 6. Dominio
+## 6. Dominio — hecho el 2026-09-26
 
 Añadirlo en Vercel y apuntar los DNS. Después, volver al paso 2 y actualizar
 `Site URL` y `Redirect URLs`, y al paso 3 y actualizar `NEXT_PUBLIC_SITE_URL`:
 los tres tienen que decir lo mismo o los correos de auth llevarán al sitio
 equivocado.
+
+Cómo quedó:
+
+- **`quehayhoysv.com`** es la dirección de la web. `www.quehayhoysv.com`
+  redirige a ella con un 308, configurado en el dominio del proyecto.
+- **`que-hay-hoy-three.vercel.app` redirige** también, pero desde el proxy
+  (`siteConfig.legacyHosts`): conserva ruta y consulta, así que siguen
+  valiendo los enlaces ya compartidos y los de correos anteriores al cambio.
+  Las vistas previas no se tocan.
+- El DNS lo sirve Vercel. Los registros de Resend (`send`,
+  `resend._domainkey`, `_dmarc`) conviven con los de la web sin tocarse.
+- `NEXT_PUBLIC_SITE_URL` vale `https://quehayhoysv.com` en los tres
+  entornos. En las vistas previas también, a propósito: el cartel QR y los
+  enlaces de los correos tienen que llevar a producción.
+- En Supabase: `Site URL` = `https://quehayhoysv.com`, y en `Redirect URLs`
+  se añade `https://quehayhoysv.com/**` sin quitar la dirección vieja.
+
+**Variables que añadió la Fase 9** (ADR 0029), las dos solo en Production y
+marcadas como sensibles: `RESEND_API_KEY` (clave de Resend con permiso solo
+de envío en `quehayhoysv.com`) y `CRON_SECRET` (generado al azar; Vercel lo
+manda a la tarea diaria). Se prueba la tarea con `vercel crons run
+/api/cron/avisos-de-plan`.
 
 ---
 

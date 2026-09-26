@@ -1,3 +1,5 @@
+import { siteConfig } from "@/config/site";
+
 import type {
   BusinessPlan,
   PaymentMethod,
@@ -81,4 +83,51 @@ export function planLimitMessage(
   if (error?.code !== PLAN_LIMIT_CODE) return null;
   const recurso = error.hint as PlanResource;
   return MENSAJE_LIMITE[recurso] ?? MENSAJE_LIMITE.posts;
+}
+
+/**
+ * WhatsApp de la plataforma con el mensaje de renovar ya escrito. Null si la
+ * plataforma no tiene WhatsApp configurado: entonces no se pinta el botón.
+ */
+export function enlaceRenovar(businessName: string): string | null {
+  const numero = siteConfig.contact.whatsapp;
+  if (!numero) return null;
+  const texto = `Hola, quiero renovar el plan Pro para «${businessName}».`;
+  return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+}
+
+export type AvisoDePlan =
+  | { tipo: "termina"; fin: string; dias: number }
+  | { tipo: "termino"; fin: string; dias: number };
+
+const DIA = 24 * 60 * 60 * 1000;
+
+/**
+ * Si toca avisar al negocio en su panel: su Pro termina en siete días o
+ * menos, o terminó hace treinta o menos. Son las mismas fechas que el correo
+ * (ADR 0029), para que el panel y el buzón digan lo mismo.
+ */
+export function avisoDePlan(
+  plan: BusinessPlan,
+  proUntil: string | null,
+  ultimoFin: string | null,
+  ahora = new Date(),
+): AvisoDePlan | null {
+  if (plan === "pro" && proUntil) {
+    const dias = Math.ceil(
+      (new Date(proUntil).getTime() - ahora.getTime()) / DIA,
+    );
+    return dias <= 7 ? { tipo: "termina", fin: proUntil, dias } : null;
+  }
+
+  if (plan === "free" && ultimoFin) {
+    const dias = Math.floor(
+      (ahora.getTime() - new Date(ultimoFin).getTime()) / DIA,
+    );
+    return dias >= 0 && dias <= 30
+      ? { tipo: "termino", fin: ultimoFin, dias }
+      : null;
+  }
+
+  return null;
 }

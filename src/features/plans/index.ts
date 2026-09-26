@@ -1,9 +1,18 @@
+export { ExpiringProList } from "./components/expiring-pro-list";
 export { PlanBadge } from "./components/plan-badge";
+export { PlanExpiryNotice } from "./components/plan-expiry-notice";
 export { PlanLimitNotice } from "./components/plan-limit-notice";
 export { QuotaMeter } from "./components/quota-meter";
 export { SubscriptionForm } from "./components/subscription-form";
 export { SubscriptionList } from "./components/subscription-list";
-export { getPlanStatus, getSubscriptions } from "./queries";
+export {
+  getLastPaidEnd,
+  getPlanStatus,
+  getProPorVencer,
+  getSubscriptions,
+  type ProPorVencer,
+} from "./queries";
+export type { AvisoDePlan } from "./utils";
 export type {
   BusinessPlan,
   PaymentMethod,
@@ -17,6 +26,8 @@ export {
   PLAN_LABEL,
   PRO_BENEFITS,
   PRO_MONTHLY_PRICE,
+  avisoDePlan,
+  enlaceRenovar,
   formatUsd,
   hasRoom,
   limitMessage,

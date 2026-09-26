@@ -59,4 +59,23 @@ export const serverEnv = {
   get writeToken(): string {
     return required("QHH_WRITE_TOKEN", process.env.QHH_WRITE_TOKEN);
   },
+
+  /**
+   * Clave de la API de Resend, para los correos que manda la aplicación (los
+   * de Auth los manda Supabase por SMTP con la suya). Opcional: sin ella los
+   * avisos no salen y la tarea lo dice en su respuesta, pero nada se rompe.
+   * Ver `docs/decisions/0029-aviso-de-caducidad.md`.
+   */
+  get resendApiKey(): string | undefined {
+    return process.env.RESEND_API_KEY?.trim() || undefined;
+  },
+
+  /**
+   * Secreto con el que Vercel firma sus tareas programadas: lo manda como
+   * `Authorization: Bearer <CRON_SECRET>`. Sin él, la ruta de la tarea no
+   * atiende a nadie.
+   */
+  get cronSecret(): string | undefined {
+    return process.env.CRON_SECRET?.trim() || undefined;
+  },
 } as const;

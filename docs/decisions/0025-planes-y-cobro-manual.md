@@ -100,7 +100,8 @@ método niegan con `QH402`.
   siguiente conserva sus fechas. Es lo correcto para corregir un error, y
   poco probable con un solo periodo al mes.
 - **No hay aviso de caducidad.** Avisar «te quedan 3 días» necesita correo, y
-  el correo sigue pendiente de la Fase 8.
+  el correo sigue pendiente de la Fase 8. _Resuelto el 2026-09-26 en el
+  [ADR 0029](0029-aviso-de-caducidad.md)._
 
 ## Aplazado a propósito
 

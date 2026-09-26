@@ -14,6 +14,7 @@ import {
   getModerationLog,
   requireAdmin,
 } from "@/features/moderation";
+import { ExpiringProList, getProPorVencer } from "@/features/plans";
 
 export const metadata: Metadata = {
   title: "Administración",
@@ -22,16 +23,17 @@ export const metadata: Metadata = {
 /**
  * Portada del panel.
  *
- * Enseña cuatro números y lo último que se ha hecho. Los dos primeros son
- * colas de trabajo —cosas que esperan una decisión— y por eso van enlazados;
- * los otros dos son contexto.
+ * Enseña cuatro números, los Pro por renovar y lo último que se ha hecho. Los
+ * dos primeros números son colas de trabajo —cosas que esperan una decisión—
+ * y por eso van enlazados; los otros dos son contexto.
  */
 export default async function AdminPage() {
   const currentUserId = await requireAdmin();
 
-  const [counts, log] = await Promise.all([
+  const [counts, log, porVencer] = await Promise.all([
     getAdminCounts(),
     getModerationLog(15),
+    getProPorVencer(),
   ]);
 
   const colas = [
@@ -97,6 +99,20 @@ export default async function AdminPage() {
           </CardHeader>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Pro por renovar</CardTitle>
+          <CardDescription>
+            Los que terminan en los próximos 14 días o terminaron en los últimos
+            14. El dueño ya recibe un correo siete días antes y el día que
+            termina.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ExpiringProList items={porVencer} />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

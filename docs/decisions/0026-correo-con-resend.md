@@ -25,6 +25,8 @@ que verificas un dominio propio. Se valoraron dos salidas:
 La primera. Se compró **`quehayhoysv.com`** en Vercel (`quehayhoy.com` y
 `quehayhoy.app` estaban ocupados). La web sigue en
 `que-hay-hoy-three.vercel.app`: el dominio **no está conectado al proyecto**.
+_Actualizado el 2026-09-26_: la web ya vive en `quehayhoysv.com` (ver el
+paso 6 de [`DEPLOY.md`](../DEPLOY.md)). Los registros de correo no cambiaron.
 
 - **DNS.** Los registros de Resend (región `us-east-1`) los creó Resend con la
   conexión automática de Vercel: `MX` y `TXT` de SPF en `send`, y la clave

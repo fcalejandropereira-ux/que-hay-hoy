@@ -357,6 +357,9 @@ Aplazado: los intereses del usuario, que dependen de `categories`.
 
 ## Fase 8 — Lanzamiento MVP (en curso)
 
+_2026-09-26: la web ya vive en su dominio, `quehayhoysv.com` (paso 6 de
+[`DEPLOY.md`](DEPLOY.md))._
+
 La parte de código está hecha. Lo que queda no es código: son cuentas,
 dominios y ajustes de panel, y está en [`DEPLOY.md`](DEPLOY.md).
 
@@ -412,7 +415,7 @@ Lo demás de esta lista se cerró:
 
 ---
 
-## Fase 9 — Monetización (en curso)
+## Fase 9 — Monetización (terminada)
 
 Empezada el 2026-09-23 con la Fase 8 aparcada a falta del correo. Freemium
 con un plan Pro a **$9.99 al mes** y **cobro manual**: el negocio paga por
@@ -448,13 +451,21 @@ transferencia o en efectivo y la administración registra el periodo. Ver
 - **Los números están escritos una sola vez**, en `private.plan_limit()`. La
   aplicación los lee de la base de datos.
 
-**Pendiente**
+**Aviso de caducidad** (2026-09-26, [ADR 0029](decisions/0029-aviso-de-caducidad.md))
 
-- La pasarela de pago, sobre esta misma tabla. _Descartada por ahora
-  (2026-09-25): Pro se cotiza y se paga por WhatsApp, que es lo que ya hace el
-  botón de `/mi-negocio/[id]/plan`._
-- Aviso de caducidad. El correo de la Fase 8 ya funciona
-  ([ADR 0026](decisions/0026-correo-con-resend.md)), así que ya no está bloqueado.
+- Correo al dueño siete días antes y el día que termina su Pro, desde una
+  tarea diaria de Vercel. Nunca se repite y, si falla, sale al día siguiente.
+- Aviso en el panel y en la página del plan, con «Renovar por WhatsApp».
+- «Pro por renovar» en la portada de la administración, con el WhatsApp de
+  cada negocio y el mensaje ya escrito.
+
+**Terminada el 2026-09-26.** Queda fuera, a propósito:
+
+- La pasarela de pago. _Descartada por ahora (2026-09-25): Pro se cotiza y se
+  paga por WhatsApp, que es lo que ya hace el botón de
+  `/mi-negocio/[id]/plan`._
+- Recibo por pago y posición preferente para Pro, que el dueño decidió no
+  incluir.
 
 ---
 

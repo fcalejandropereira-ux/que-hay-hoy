@@ -773,3 +773,17 @@ después de la autorización, y `business_audience_totals` recorta el periodo a
 `QH402`, igual que desde la aplicación.
 
 Ver [ADR 0025](decisions/0025-planes-y-cobro-manual.md).
+
+**El aviso de caducidad lee correos, así que solo lo atiende el servidor**
+
+`plan_expiry_notices_due()` devuelve el correo del dueño, que vive en
+`auth.users`. Es `SECURITY DEFINER` y la puede llamar `anon` —la tarea
+diaria no tiene sesión—, pero su primera línea es `private.trusted_writer()`:
+sin el secreto de `x-qhh-write` responde 42501. Comprobado desde fuera con la
+clave publicable, sin cabecera y con una inventada. `mark_plan_expiry_notice_sent()`
+tiene la misma guarda. `plan_expiry_notices` solo la lee la administración.
+
+La ruta `/api/cron/avisos-de-plan` exige además `Authorization: Bearer
+<CRON_SECRET>`, comparado en tiempo constante, y sin `CRON_SECRET` no atiende
+a nadie. Su respuesta no incluye correos ni nombres. Ver
+[ADR 0029](decisions/0029-aviso-de-caducidad.md).

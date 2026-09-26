@@ -4,8 +4,8 @@
 
 Plataforma local de descubrimiento comercial para San Miguel, El Salvador.
 
-Fase actual: **9 en curso** (monetización). La 8 tiene sus nueve
-comprobaciones hechas (ADR 0026). El 2026-09-25 hubo una revisión general y un
+Fase actual: **9 terminada** (monetización, ADR 0025 y 0029). La 8 tiene sus
+nueve comprobaciones hechas (ADR 0026) y la web vive en `quehayhoysv.com`. El 2026-09-25 hubo una revisión general y un
 rediseño completo (ADR 0027 y 0028, y su sección en el ROADMAP). Lo que queda
 de la 8 son ajustes de panel, en
 [`docs/DEPLOY.md`](docs/DEPLOY.md).

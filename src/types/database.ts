@@ -374,6 +374,35 @@ export type Database = {
           },
         ]
       }
+      plan_expiry_notices: {
+        Row: {
+          business_id: string
+          kind: string
+          period_ends_at: string
+          sent_at: string
+        }
+        Insert: {
+          business_id: string
+          kind: string
+          period_ends_at: string
+          sent_at?: string
+        }
+        Update: {
+          business_id?: string
+          kind?: string
+          period_ends_at?: string
+          sent_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_expiry_notices_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       platform_admins: {
         Row: {
           granted_at: string
@@ -811,6 +840,25 @@ export type Database = {
         }
       }
       generate_business_slug: { Args: { p_name: string }; Returns: string }
+      mark_plan_expiry_notice_sent: {
+        Args: {
+          p_business_id: string
+          p_kind: string
+          p_period_ends_at: string
+        }
+        Returns: undefined
+      }
+      plan_expiry_notices_due: {
+        Args: never
+        Returns: {
+          business_id: string
+          business_name: string
+          kind: string
+          owner_email: string
+          owner_name: string
+          period_ends_at: string
+        }[]
+      }
       search_businesses: {
         Args: { p_limit?: number; p_query: string }
         Returns: {

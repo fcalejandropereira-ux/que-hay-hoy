@@ -17,8 +17,10 @@ import {
   PRO_BENEFITS,
   PRO_MONTHLY_PRICE,
   PlanBadge,
+  PlanExpiryNotice,
   QuotaMeter,
   SubscriptionList,
+  avisoDePlan,
   formatUsd,
   getPlanStatus,
   getSubscriptions,
@@ -47,6 +49,13 @@ export default async function PlanPage(
   ]);
 
   const esPro = plan.plan === "pro";
+  const ultimoFin =
+    pagos
+      .filter((pago) => !pago.voided_at)
+      .map((pago) => pago.ends_at)
+      .sort()
+      .at(-1) ?? null;
+  const aviso = avisoDePlan(plan.plan, plan.proUntil, ultimoFin);
   const whatsapp = siteConfig.contact.whatsapp;
   const mensaje = encodeURIComponent(
     `Hola, quiero ${esPro ? "renovar" : "contratar"} el plan Pro para «${business.name}».`,
@@ -74,6 +83,13 @@ export default async function PlanPage(
           </p>
         )}
       </div>
+
+      <PlanExpiryNotice
+        aviso={aviso}
+        businessId={business.id}
+        businessName={business.name}
+        conEnlaceAlPlan={false}
+      />
 
       <Card>
         <CardHeader>

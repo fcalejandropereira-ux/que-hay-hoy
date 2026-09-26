@@ -60,3 +60,82 @@ export async function getSubscriptions(
 
   return data ?? [];
 }
+
+/**
+ * Cuándo termina el último periodo pagado, haya vencido o no. Null si nunca
+ * fue Pro. Es lo que necesita el aviso del panel para decir «tu Pro terminó
+ * el…», que `business_plan_status` no da porque solo mira el plan en vigor.
+ */
+export async function getLastPaidEnd(
+  businessId: string,
+): Promise<string | null> {
+  const supabase = await createClient();
+
+  const { data } = await supabase
+    .from("subscriptions")
+    .select("ends_at")
+    .eq("business_id", businessId)
+    .is("voided_at", null)
+    .order("ends_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  return data?.ends_at ?? null;
+}
+
+export type ProPorVencer = {
+  businessId: string;
+  businessName: string;
+  whatsapp: string | null;
+  endsAt: string;
+  /** Ya terminó (true) o está por terminar (false). */
+  termino: boolean;
+  /** Días que faltan, o que pasaron si ya terminó. */
+  dias: number;
+};
+
+/**
+ * Para la administración: los Pro que terminan en los próximos 14 días o
+ * terminaron en los últimos 14, del que vence antes al que vence después.
+ *
+ * Cuenta el final del último periodo de cada negocio, así que uno que ya
+ * renovó no aparece. Lo filtra RLS: solo la administración ve los pagos de
+ * todos.
+ */
+export async function getProPorVencer(): Promise<ProPorVencer[]> {
+  const supabase = await createClient();
+  const dia = 24 * 60 * 60 * 1000;
+  const desde = new Date(Date.now() - 14 * dia);
+  const hasta = new Date(Date.now() + 14 * dia);
+
+  const { data } = await supabase
+    .from("subscriptions")
+    .select("business_id, ends_at, business:businesses(name, whatsapp)")
+    .is("voided_at", null)
+    .gte("ends_at", desde.toISOString());
+
+  const ultimo = new Map<string, ProPorVencer>();
+  for (const fila of data ?? []) {
+    const actual = ultimo.get(fila.business_id);
+    if (actual && actual.endsAt >= fila.ends_at) continue;
+    ultimo.set(fila.business_id, {
+      businessId: fila.business_id,
+      businessName: fila.business?.name ?? "Negocio",
+      whatsapp: fila.business?.whatsapp ?? null,
+      endsAt: fila.ends_at,
+      termino: false,
+      dias: 0,
+    });
+  }
+
+  const ahora = Date.now();
+  return [...ultimo.values()]
+    .filter((pro) => new Date(pro.endsAt) <= hasta)
+    .sort((a, b) => a.endsAt.localeCompare(b.endsAt))
+    .map((pro) => {
+      const ms = new Date(pro.endsAt).getTime() - ahora;
+      return ms <= 0
+        ? { ...pro, termino: true, dias: Math.floor(-ms / dia) }
+        : { ...pro, termino: false, dias: Math.ceil(ms / dia) };
+    });
+}

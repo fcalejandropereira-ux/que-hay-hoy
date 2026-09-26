@@ -36,7 +36,10 @@ import {
   PRO_BENEFITS,
   PRO_MONTHLY_PRICE,
   PlanBadge,
+  PlanExpiryNotice,
+  avisoDePlan,
   formatUsd,
+  getLastPaidEnd,
   getPlanStatus,
   type PlanQuota,
 } from "@/features/plans";
@@ -72,9 +75,10 @@ export default async function PanelNegocioPage(
   const { business, role } = await requireMyBusiness(id);
   const searchParams = await props.searchParams;
 
-  const [plan, audiencia] = await Promise.all([
+  const [plan, audiencia, ultimoFin] = await Promise.all([
     getPlanStatus(business.id),
     getAudienceTotals(business.id, 7),
+    getLastPaidEnd(business.id),
   ]);
 
   const pasos = pasosDelPerfil(business, {
@@ -139,6 +143,14 @@ export default async function PanelNegocioPage(
           />
         </div>
       </header>
+
+      <div className="mt-6 empty:hidden">
+        <PlanExpiryNotice
+          aviso={avisoDePlan(plan.plan, plan.proUntil, ultimoFin)}
+          businessId={business.id}
+          businessName={business.name}
+        />
+      </div>
 
       {business.status !== "approved" && (
         <div
