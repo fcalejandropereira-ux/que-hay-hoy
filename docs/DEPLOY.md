@@ -103,7 +103,8 @@ En el panel de Supabase, **Authentication**:
   solo envío y vive únicamente en el panel de Supabase._
 - **Emails → Templates** → pegar las plantillas de
   [`supabase/templates/`](../supabase/templates/README.md), con sus asuntos.
-  Las de Supabase vienen en inglés.
+  Las de Supabase vienen en inglés. _Las del 2026-09-25 usan `token_hash`:
+  el enlace funciona aunque se abra en otro navegador que el del registro._
 - **Providers → Email → Minimum password length** → ponerlo en **10**.
   _Hecho el 2026-09-17. Comprobado llamando a `/auth/v1/signup` directamente,
   saltándose nuestro formulario: 8 y 9 caracteres devuelven **422**
@@ -307,16 +308,17 @@ comprobación, y ahora se hace sobre un sitio en la calle:
       **rechazó** la consulta hecha desde SQL con «No autorizado»: la
       autorización de la primera línea de la función se aplica incluso con
       acceso directo a la base
-- [ ] Registrarse, recibir el correo y confirmar — **recibir, hecho el
-      2026-09-25**: registro contra `/auth/v1/signup` con un buzón ajeno, y el
-      correo llegó en un segundo, firmado por `quehayhoysv.com` y con el
-      enlace a la URL de Vercel. La cuenta y el buzón se borraron después.
-      Falta **confirmar** pasando por el formulario de la web, desde un
-      móvil y con un correo que no sea del dueño. La llamada directa no usa
-      el mismo flujo que la web, así que pulsar su enlace no lo demostraba.
+- [x] Registrarse, recibir el correo y confirmar — 2026-09-25, en
+      producción, por el formulario de la web y con un navegador en modo
+      móvil y un buzón ajeno: el correo llegó, el enlace abierto en el mismo
+      navegador llevó a `/onboarding` con la sesión abierta.
+      Abierto en **otro** navegador fallaba con «el enlace ya no es válido»
+      aunque la cuenta quedaba confirmada; con las plantillas de
+      `token_hash` funciona también ahí (comprobado). Ver
+      [`supabase/templates/`](../supabase/templates/README.md).
 
-De las nueve comprobaciones queda **media**: el correo ya llega, falta ver a
-alguien que no seas tú pulsar el enlace y acabar dentro.
+Las nueve comprobaciones están hechas. Queda pegar las plantillas nuevas en
+el panel (paso 2) para que el enlace funcione en cualquier navegador.
 
 Lo que **ya no** cuelga de ella es el riesgo que de verdad importaba: que
 `QHH_WRITE_TOKEN` no coincidiera con `private.app_secrets` y la audiencia se

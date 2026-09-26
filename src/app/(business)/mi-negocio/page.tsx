@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
-import { PlusIcon, StoreIcon } from "lucide-react";
+import { ChevronRightIcon, PlusIcon, StoreIcon } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { BusinessStatusBadge, getMyBusinesses } from "@/features/businesses";
+import {
+  BusinessStatusBadge,
+  EstadoApertura,
+  getMyBusinesses,
+} from "@/features/businesses";
 
 export const metadata: Metadata = {
   title: "Mis negocios",
@@ -15,13 +19,13 @@ export default async function MisNegociosPage() {
   const businesses = await getMyBusinesses();
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 py-12">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">
+          <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
             Mis negocios
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1.5 text-muted-foreground">
             Los negocios que administras en la plataforma.
           </p>
         </div>
@@ -36,12 +40,19 @@ export default async function MisNegociosPage() {
 
       <div className="mt-8 grid gap-3">
         {businesses.length === 0 ? (
-          <div className="grid justify-items-center gap-3 rounded-xl border border-dashed border-border px-6 py-16 text-center">
-            <StoreIcon className="size-6 text-muted-foreground" aria-hidden />
-            <p className="text-sm text-muted-foreground">
-              Todavía no administras ningún negocio.
-            </p>
-            <Button asChild variant="outline" size="sm">
+          <div className="flex flex-col items-center gap-4 rounded-3xl border border-dashed border-border px-6 py-16 text-center">
+            <span className="marca-mancha flex size-16 items-center justify-center">
+              <StoreIcon className="size-7 text-marca-tinta" aria-hidden />
+            </span>
+            <div>
+              <p className="font-display text-xl font-extrabold">
+                Todavía no administras ningún negocio
+              </p>
+              <p className="mt-1 text-muted-foreground">
+                Registrarlo es gratis y lleva dos minutos.
+              </p>
+            </div>
+            <Button asChild size="lg">
               <Link href="/mi-negocio/nuevo">Registrar el primero</Link>
             </Button>
           </div>
@@ -50,13 +61,45 @@ export default async function MisNegociosPage() {
             <Link
               key={business.id}
               href={`/mi-negocio/${business.id}`}
-              className="flex flex-wrap items-center gap-3 rounded-xl border border-border p-4 transition-colors hover:bg-muted/40"
+              className="tarjeta-marca group flex items-center gap-4 rounded-3xl border border-border bg-card p-3 pr-2"
             >
-              <span className="flex-1 font-medium">{business.name}</span>
-              <Badge variant="outline">
-                {business.role === "owner" ? "Propietario" : business.role}
-              </Badge>
-              <BusinessStatusBadge status={business.status} />
+              <span className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-accent">
+                {business.logo_url ? (
+                  <Image
+                    src={business.logo_url}
+                    alt=""
+                    fill
+                    sizes="64px"
+                    className="object-cover"
+                  />
+                ) : (
+                  <span className="flex size-full items-center justify-center text-marca-brasa">
+                    <StoreIcon className="size-6" aria-hidden />
+                  </span>
+                )}
+              </span>
+
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-lg font-extrabold">
+                  {business.name}
+                </span>
+                <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <BusinessStatusBadge status={business.status} />
+                  <EstadoApertura
+                    tramos={business.hours}
+                    compacto
+                    className="text-[0.8rem]"
+                  />
+                  <span className="text-xs text-muted-foreground">
+                    {business.role === "owner" ? "Propietario" : business.role}
+                  </span>
+                </span>
+              </span>
+
+              <ChevronRightIcon
+                className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                aria-hidden
+              />
             </Link>
           ))
         )}

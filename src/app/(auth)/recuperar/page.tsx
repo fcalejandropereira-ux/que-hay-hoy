@@ -18,8 +18,10 @@ export default function RecuperarPage() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Recupera tu contraseña</CardTitle>
-        <CardDescription>
+        <CardTitle className="text-2xl font-black">
+          Recupera tu contraseña
+        </CardTitle>
+        <CardDescription className="text-base">
           Te enviaremos un enlace para crear una contraseña nueva.
         </CardDescription>
       </CardHeader>

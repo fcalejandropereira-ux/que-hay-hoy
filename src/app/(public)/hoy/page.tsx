@@ -6,7 +6,7 @@ import { SectionTitle } from "@/components/brand/section-title";
 import { siteConfig } from "@/config/site";
 import { recordEvent } from "@/features/analytics";
 import { PostCard, getLivePosts, limitPerBusiness } from "@/features/posts";
-import { cityDayRange, formatLongDay } from "@/lib/datetime";
+import { cityDayRange, formatLongDay, formatTime } from "@/lib/datetime";
 
 export const metadata: Metadata = {
   title: "Solo hoy",
@@ -16,99 +16,109 @@ export const metadata: Metadata = {
 /**
  * SOLO HOY.
  *
- * No es "lo que hay publicado", que eso ya es el Home. Es **lo que se acaba**:
- * la urgencia real está en la fecha de fin, no en la de publicación. Una
- * promoción sin caducidad puede ser muy buena, pero no obliga a salir de casa
- * hoy.
+ * No es "lo que hay publicado", que eso ya es la portada. Es **lo que se
+ * acaba**: la urgencia real está en la fecha de fin, no en la de publicación.
+ * Una promoción sin caducidad puede ser muy buena, pero no obliga a salir de
+ * casa hoy.
  *
  * Tal como se anticipó en el ADR 0004, esto es una consulta sobre `starts_at`
- * y `ends_at`, no una tabla nueva: la temporalidad estaba en el diseño de
- * `posts` desde la Fase 3.
+ * y `ends_at`, no una tabla nueva. El día es el de la ciudad, no el del
+ * servidor: a las 23:30 en San Miguel ya es el día siguiente en UTC, y "hoy"
+ * seguiría siendo hoy.
  *
- * El día es el de la ciudad, no el del servidor. A las 23:30 en San Miguel ya
- * es el día siguiente en UTC, y "hoy" seguiría siendo hoy.
+ * Desde el rediseño abre en una franja de noche: es la única pantalla que se
+ * llama como el reloj, y cada tarjeta lleva su cuenta atrás.
  */
 export default async function HoyPage() {
   const dia = cityDayRange();
 
   const [terminanHoy, promociones] = await Promise.all([
-    getLivePosts({ endsBefore: dia.end, limit: 18 }),
-    getLivePosts({ type: "promotion", limit: 18 }),
+    getLivePosts({ endsBefore: dia.end, limit: 24 }),
+    getLivePosts({ type: "promotion", limit: 24 }),
   ]);
 
-  const urgentes = limitPerBusiness(terminanHoy, 2).slice(0, 8);
+  const urgentes = limitPerBusiness(terminanHoy, 2).slice(0, 12);
 
   // Una promoción que ya sale arriba no se repite abajo.
   const yaMostradas = new Set(urgentes.map((post) => post.id));
   const vigentes = limitPerBusiness(
     promociones.filter((post) => !yaMostradas.has(post.id)),
     2,
-  ).slice(0, 8);
+  ).slice(0, 12);
 
-  const vacio = urgentes.length === 0 && vigentes.length === 0;
-
-  // Se mide aparte del Home a propósito: descubrir y aprovechar son dos
+  // Se mide aparte de la portada a propósito: descubrir y aprovechar son dos
   // intenciones distintas, y mezclarlas daría un número que no dice nada.
   await recordEvent({ type: "today_view" });
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 py-12">
-      {/* La única pantalla que se llama como el reloj. Encabezarla con la
-          fecha de la ciudad no es adorno: es la prueba de que lo de abajo
-          caduca de verdad. */}
-      <p className="flex items-center gap-2 font-mono text-xs tracking-[0.18em] text-muted-foreground uppercase">
-        <Chispas className="marca-latido size-4" />
-        {formatLongDay()}
-      </p>
-
-      <h1 className="mt-3 text-4xl font-black text-balance sm:text-5xl">
-        Solo hoy en{" "}
-        <span className="text-marca-brasa">{siteConfig.city.name}</span>
-      </h1>
-      <p className="mt-3 text-lg text-muted-foreground">
-        Lo que se acaba esta noche.
-      </p>
-
-      {vacio && (
-        <div className="mt-10 rounded-xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
-          <Chispas className="mx-auto size-7 opacity-40" />
-          <p className="mt-4">Hoy no hay nada con fecha de caducidad.</p>
-          <p className="mt-2">
-            <Link href="/" className="underline">
-              Mira lo que hay publicado
-            </Link>{" "}
-            o{" "}
-            <Link href="/negocios" className="underline">
-              explora los negocios
-            </Link>
-            .
+    <div>
+      <section className="dark marca-grano bg-background text-foreground">
+        <div className="mx-auto w-full max-w-6xl px-4 pt-12 pb-14 sm:px-6 sm:pt-16 sm:pb-20">
+          <p className="sello flex flex-wrap items-center gap-2 text-muted-foreground">
+            <Chispas className="marca-latido size-4" />
+            {formatLongDay()}
+            <span aria-hidden className="text-marca-ambar">
+              ·
+            </span>
+            {formatTime(new Date().toISOString())}
           </p>
+
+          <h1 className="mt-4 text-[clamp(2.9rem,11vw,6rem)] leading-[0.9] font-black tracking-tight text-balance">
+            Solo hoy en{" "}
+            <span className="text-marca-ambar">{siteConfig.city.name}</span>
+          </h1>
+          <p className="mt-5 max-w-xl text-lg text-pretty text-muted-foreground">
+            Lo que se acaba esta noche, de lo que menos queda a lo que más. A
+            medianoche desaparece.
+          </p>
+
+          {urgentes.length > 0 ? (
+            <div className="riel riel-rejilla mt-10 [--riel-margen:1rem] sm:[--riel-margen:1.5rem]">
+              {urgentes.map((post) => (
+                <PostCard key={post.id} post={post} business={post.business} />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-10 max-w-xl rounded-3xl border border-dashed border-border p-8">
+              <p className="text-lg font-semibold">
+                Hoy no hay nada con fecha de caducidad.
+              </p>
+              <p className="mt-2 text-muted-foreground">
+                {vigentes.length > 0
+                  ? "Pero hay promociones activas: están justo aquí abajo."
+                  : "Mira lo que está vigente en la portada o explora los negocios."}
+              </p>
+              {vigentes.length === 0 && (
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <Link
+                    href="/"
+                    className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground"
+                  >
+                    Ir a la portada
+                  </Link>
+                  <Link
+                    href="/negocios"
+                    className="rounded-full border border-border px-4 py-2 text-sm font-semibold"
+                  >
+                    Ver negocios
+                  </Link>
+                </div>
+              )}
+            </div>
+          )}
         </div>
-      )}
-
-      {urgentes.length > 0 && (
-        <section className="mt-12">
-          <SectionTitle
-            titulo="Termina hoy"
-            lead="De lo que menos queda, primero."
-          />
-
-          <div className="mt-6 grid gap-4">
-            {urgentes.map((post) => (
-              <PostCard key={post.id} post={post} business={post.business} />
-            ))}
-          </div>
-        </section>
-      )}
+      </section>
 
       {vigentes.length > 0 && (
-        <section className="mt-14">
+        <section
+          id="promociones"
+          className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 pt-14 sm:px-6"
+        >
           <SectionTitle
             titulo="Promociones activas"
             lead="Siguen en pie más allá de hoy."
           />
-
-          <div className="mt-6 grid gap-4">
+          <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {vigentes.map((post) => (
               <PostCard key={post.id} post={post} business={post.business} />
             ))}

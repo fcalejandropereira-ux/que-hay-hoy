@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Badge } from "@/components/ui/badge";
+import { SearchIcon } from "lucide-react";
+
 import { SectionTitle } from "@/components/brand/section-title";
+import { SeeAllLink } from "@/components/brand/see-all-link";
 import { siteConfig } from "@/config/site";
 import { recordEvent } from "@/features/analytics";
 import { BusinessCard, searchBusinesses } from "@/features/businesses";
 import {
   CategoryIcon,
+  CategoryRail,
   getCategories,
   matchCategories,
+  type Category,
 } from "@/features/categories";
 import { SearchForm } from "@/features/discovery";
 import { ProductCard, searchProducts } from "@/features/products";
@@ -18,6 +22,9 @@ export const metadata: Metadata = {
   title: "Buscar",
   description: `Busca negocios y productos en ${siteConfig.city.name}.`,
 };
+
+/** Ideas para quien llega sin saber qué escribir. Son búsquedas reales. */
+const SUGERENCIAS = ["café", "pizza", "pupusas", "farmacia", "ferretería"];
 
 function readQuery(value: string | string[] | undefined): string {
   const raw = Array.isArray(value) ? value[0] : value;
@@ -29,7 +36,12 @@ export default async function BuscarPage(props: PageProps<"/buscar">) {
   const query = readQuery(searchParams.q);
 
   if (query.length === 0) {
-    return <Buscador query="" />;
+    const categories = await getCategories();
+    return (
+      <Buscador query="">
+        <Sugerencias categories={categories} />
+      </Buscador>
+    );
   }
 
   // Las tres consultas son independientes: se lanzan a la vez.
@@ -46,32 +58,44 @@ export default async function BuscarPage(props: PageProps<"/buscar">) {
 
   return (
     <Buscador query={query}>
-      <p className="mt-6 text-sm text-muted-foreground" role="status">
-        {total === 0
-          ? `Sin resultados para "${query}".`
-          : `${total} ${total === 1 ? "resultado" : "resultados"} para "${query}".`}
+      <p className="mt-6 text-muted-foreground" role="status">
+        {total === 0 ? (
+          <>Sin resultados para «{query}».</>
+        ) : (
+          <>
+            <span className="font-semibold text-foreground">{total}</span>{" "}
+            {total === 1 ? "resultado" : "resultados"} para «{query}».
+          </>
+        )}
       </p>
 
       {matchedCategories.length > 0 && (
-        <section className="mt-6">
+        <section className="mt-8">
           <SectionTitle titulo="Categorías" />
           <div className="mt-5 flex flex-wrap gap-2">
             {matchedCategories.map((category) => (
-              <Badge key={category.id} asChild variant="outline">
-                <Link href={`/categorias/${category.slug}`}>
-                  <CategoryIcon name={category.icon} className="size-3" />
-                  {category.name}
-                </Link>
-              </Badge>
+              <Link
+                key={category.id}
+                href={`/categorias/${category.slug}`}
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card py-1.5 pr-4 pl-1.5 text-sm font-semibold transition-colors hover:border-marca-ambar hover:bg-accent"
+              >
+                <span className="flex size-8 items-center justify-center rounded-full bg-accent">
+                  <CategoryIcon
+                    name={category.icon}
+                    className="size-4 text-marca-brasa"
+                  />
+                </span>
+                {category.name}
+              </Link>
             ))}
           </div>
         </section>
       )}
 
       {businesses.length > 0 && (
-        <section className="mt-8">
+        <section className="mt-12">
           <SectionTitle titulo="Negocios" />
-          <div className="mt-5 grid gap-3">
+          <div className="mt-5 grid gap-3 md:grid-cols-2">
             {businesses.map((business) => (
               <BusinessCard key={business.id} business={business} />
             ))}
@@ -80,9 +104,9 @@ export default async function BuscarPage(props: PageProps<"/buscar">) {
       )}
 
       {products.length > 0 && (
-        <section className="mt-8">
+        <section className="mt-12">
           <SectionTitle titulo="Productos" />
-          <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {products.map((product) => (
               <ProductCard
                 key={product.id}
@@ -95,13 +119,14 @@ export default async function BuscarPage(props: PageProps<"/buscar">) {
       )}
 
       {total === 0 && (
-        <div className="mt-6 rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-          <p>Prueba con menos palabras o con el nombre del negocio.</p>
-          <p className="mt-2">
-            <Link href="/negocios" className="underline">
-              Ver todos los negocios
-            </Link>
+        <div className="mt-8 rounded-3xl border border-dashed border-border px-6 py-10">
+          <p className="font-semibold">
+            Prueba con menos palabras o con el nombre del negocio.
           </p>
+          <Sugerencias categories={categories} />
+          <SeeAllLink href="/negocios" className="mt-6 -ml-3">
+            Ver todos los negocios
+          </SeeAllLink>
         </div>
       )}
     </Buscador>
@@ -116,18 +141,55 @@ function Buscador({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 py-12">
+    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <SectionTitle
         as="h1"
         titulo="Buscar"
         lead={`Negocios y productos de ${siteConfig.city.name}.`}
       />
 
-      <div className="mt-6">
-        <SearchForm defaultValue={query} autoFocus={query.length === 0} />
-      </div>
+      <SearchForm
+        grande
+        defaultValue={query}
+        autoFocus={query.length === 0}
+        className="mt-7 max-w-2xl"
+      />
 
       {children}
+    </div>
+  );
+}
+
+function Sugerencias({ categories }: { categories: Category[] }) {
+  return (
+    // `min-w-0`: dentro de una rejilla, la fila de categorías ensanchaba la
+    // página entera hasta 3750 px en un móvil (medido).
+    <div className="mt-8 grid gap-8">
+      <div className="min-w-0">
+        <h2 className="sello text-muted-foreground">Prueba con</h2>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {SUGERENCIAS.map((sugerencia) => (
+            <Link
+              key={sugerencia}
+              href={`/buscar?q=${encodeURIComponent(sugerencia)}`}
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-secondary px-4 text-sm font-semibold transition-colors hover:bg-accent"
+            >
+              <SearchIcon
+                className="size-3.5 text-muted-foreground"
+                aria-hidden
+              />
+              {sugerencia}
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      <div className="min-w-0">
+        <h2 className="sello mb-3 text-muted-foreground">
+          O explora por categoría
+        </h2>
+        <CategoryRail categories={categories} max={10} />
+      </div>
     </div>
   );
 }

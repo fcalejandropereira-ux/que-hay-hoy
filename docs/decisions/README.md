@@ -34,3 +34,5 @@ sustituya y se marca la anterior como superada.
 | 0024 | [Que el panel diga lo que hizo, y cueste menos rellenarlo](0024-confirmar-lo-guardado.md)                  | 8    |
 | 0025 | [El plan es un historial de pagos, y los límites los pone la base de datos](0025-planes-y-cobro-manual.md) | 9    |
 | 0026 | [El correo sale por Resend, desde un dominio que solo sirve para eso](0026-correo-con-resend.md)           | 8    |
+| 0027 | [La cartelera de la ciudad: rediseño para el móvil que se usa en la calle](0027-rediseno-la-cartelera.md)  | —    |
+| 0028 | [El cartel con código QR, y la primera dependencia para dibujarlo](0028-cartel-con-codigo-qr.md)           | —    |

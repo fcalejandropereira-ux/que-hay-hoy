@@ -24,23 +24,39 @@ export default async function LoginPage(props: PageProps<"/login">) {
     : searchParams.next;
   const next = safeRedirect(nextParam, "/perfil");
 
-  const linkError =
-    searchParams.error === "enlace"
-      ? "El enlace ya no es válido o ha caducado. Solicita uno nuevo."
-      : undefined;
+  // Un enlace de confirmación que falla casi nunca significa que la cuenta no
+  // quedó confirmada: Supabase la confirma antes de redirigir, y lo que falla
+  // después es abrir la sesión (enlace ya usado, u otro navegador). Decir
+  // «caducado, pide otro» sin decir dónde echaba a la gente. Comprobado el
+  // 2026-09-25: tras ese aviso, iniciar sesión funcionaba.
+  const enlaceFallido = searchParams.error === "enlace";
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Inicia sesión</CardTitle>
-        <CardDescription>
-          Entra para guardar negocios, productos y promociones.
+        <CardTitle className="text-2xl font-black">Inicia sesión</CardTitle>
+        <CardDescription className="text-base">
+          Entra para seguir lo que pasa hoy en los negocios de la ciudad.
         </CardDescription>
       </CardHeader>
 
       <CardContent className="grid gap-4">
-        <FormAlert error={linkError} />
+        {enlaceFallido && (
+          <FormAlert error="Ese enlace ya se usó o caducó. Si estabas confirmando tu cuenta, prueba a iniciar sesión: lo más probable es que ya esté confirmada." />
+        )}
         <LoginForm next={next} />
+
+        {enlaceFallido && (
+          <p className="text-center text-sm text-muted-foreground">
+            ¿No te deja entrar?{" "}
+            <Link
+              href="/revisa-tu-correo"
+              className="font-semibold text-foreground underline underline-offset-4"
+            >
+              Pide otro enlace de confirmación
+            </Link>
+          </p>
+        )}
 
         <p className="text-center text-sm text-muted-foreground">
           ¿Todavía no tienes cuenta?{" "}

@@ -28,6 +28,11 @@
   --color-marca-chispa: var(--marca-chispa);
   --color-marca-brasa: var(--marca-brasa);
 
+  /* El verde de «abierto ahora». No es de la marca y no pretende serlo: es el
+     color que cualquiera lee como «se puede ir» sin tener que pensarlo. Solo
+     se usa para eso, igual que la chispa solo se usa para «termina hoy». */
+  --color-abierto: var(--abierto);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
@@ -125,6 +130,9 @@
   --chart-4: #8a6a35;
   --chart-5: #4a4034;
 
+  /* 5,3:1 sobre el papel: se lee como texto, no solo como punto de color. */
+  --abierto: #16794a;
+
   /* El logo es todo curvas orgánicas; los ángulos rectos lo contradicen. */
   --radius: 0.875rem;
 
@@ -138,12 +146,17 @@
   --sidebar-ring: #fbae01;
 }
 
-/* No hay interruptor de tema todavía y puede que nunca lo haya. Este bloque
-   existe para que, si algún día lo hay, no se encuentre con los grises que
-   traía shadcn de fábrica. El ámbar no cambia: es la marca. */
+/* No hay interruptor de tema, y el sitio no lo necesita: se usa de día, en la
+   calle. Pero este bloque trabaja igual desde el rediseño del 2026-09-25:
+   **una sección con la clase `dark` es una sección de noche**. La banda de
+   «Termina hoy», el pie y la llamada a los negocios lo usan, y todo lo que
+   llevan dentro —tarjetas, bordes, texto apagado, botones— cambia solo,
+   porque lee los mismos tokens. Así hay ritmo de papel y tinta sin un solo
+   color literal en los componentes. El ámbar no cambia: es la marca. */
 .dark {
   --marca-chispa: #ff4257;
   --marca-brasa: #ff7a1f;
+  --abierto: #4ade80;
 
   --background: #14110d;
   --foreground: #f7f1e4;
@@ -194,6 +207,9 @@
 
   html {
     @apply font-sans;
+    /* Las anclas de las publicaciones (`#p-…`) no se esconden debajo de la
+       cabecera pegajosa al llegar desde un enlace compartido. */
+    scroll-padding-top: 5rem;
   }
 
   /* Los titulares llevan la tipografía del logo en toda la aplicación, sin
@@ -206,60 +222,77 @@
     font-weight: 800;
     letter-spacing: -0.015em;
   }
+
+  /* El toque que selecciona en un móvil se pinta de ámbar suave y no de azul
+     de sistema: detalle pequeño que se nota en cada pulsación. */
+  a,
+  button {
+    -webkit-tap-highlight-color: color-mix(
+      in oklab,
+      var(--marca-ambar) 22%,
+      transparent
+    );
+  }
 }
 
 /* ==========================================================================
    Gestos de marca
    --------------------------------------------------------------------------
-   Cinco, y ni uno más. Son CSS: no añaden ni una dependencia, y ninguno hace
-   falta para entender la página. Si el navegador los ignorara todos, el sitio
-   seguiría funcionando exactamente igual.
+   Cinco, y ni uno más, desde el rediseño del 2026-09-25 (ADR 0027): el sol,
+   el grano del papel, la etiqueta, la tarjeta que se levanta y el latido de
+   la chispa. La etiqueta sustituye a la marquesina que desfilaba: un adorno
+   que se movía solo no ayudaba a nadie a elegir, y en un móvil había que
+   perseguir la categoría con el dedo.
+
+   Son CSS: no añaden ni una dependencia, y ninguno hace falta para entender
+   la página. Si el navegador los ignorara todos, el sitio seguiría
+   funcionando exactamente igual.
    ========================================================================== */
 
 @layer components {
-  /* El sol. El resplandor ámbar detrás de la portada. Son tres degradados
-     radiales, no una imagen: pesan cero bytes y se adaptan a cualquier
-     pantalla. */
+  /* El sol. El resplandor ámbar detrás de las pantallas de puerta. Son tres
+     degradados radiales, no una imagen: pesan cero bytes y se adaptan a
+     cualquier pantalla.
+
+     Lo que se topa es el **alto del elemento**, no el radio del degradado:
+     `min()` dentro del tamaño de un `radial-gradient` invalida la declaración
+     entera sin avisar (comprobado midiendo el píxel), y sin tope una pantalla
+     alta se convertía en un lavado ámbar de arriba abajo. */
   .marca-sol {
     position: relative;
     isolation: isolate;
   }
 
-  /* Lo que se topa es el **alto del elemento**, no el radio del degradado.
-     Dos razones:
-
-     · Sin tope, una pantalla alta —el 404, el acceso— convertía el amanecer en
-       un lavado ámbar de arriba abajo.
-     · Y el tope tiene que ir aquí porque `min()` **dentro del tamaño de un
-       `radial-gradient` invalida la declaración entera, sin avisar**: el CSS
-       compilaba, la regla aparecía en la hoja y el resplandor simplemente no
-       se pintaba. Comprobado midiendo el píxel: `#fbf8f1`, o sea, el papel.
-
-     Cada degradado se apaga antes del 78 % de su propia caja, así que el borde
-     inferior del elemento nunca se ve. */
   .marca-sol::before {
     content: "";
     position: absolute;
     inset: 0 -20% auto;
-    height: min(100%, 34rem);
+    height: min(100%, 38rem);
     z-index: -1;
     pointer-events: none;
     background:
       radial-gradient(
-        62% 78% at 50% 16%,
-        color-mix(in oklab, var(--marca-ambar) 52%, transparent),
+        60% 78% at 50% 14%,
+        color-mix(in oklab, var(--marca-ambar) 50%, transparent),
         transparent 72%
       ),
       radial-gradient(
-        40% 54% at 80% 4%,
-        color-mix(in oklab, var(--marca-brasa) 26%, transparent),
+        40% 54% at 82% 4%,
+        color-mix(in oklab, var(--marca-brasa) 24%, transparent),
         transparent 74%
       ),
       radial-gradient(
-        36% 48% at 18% 6%,
-        color-mix(in oklab, var(--marca-chispa) 15%, transparent),
+        36% 48% at 16% 8%,
+        color-mix(in oklab, var(--marca-chispa) 13%, transparent),
         transparent 74%
       );
+  }
+
+  /* La mancha. La misma silueta orgánica del logo, en ámbar, para sentar
+     encima el logo o una cifra. Es parte del sol, no un gesto aparte. */
+  .marca-mancha {
+    border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%;
+    background: var(--marca-ambar);
   }
 
   /* El grano del papel. Lo que separa un fondo crema de una hoja impresa. */
@@ -279,6 +312,43 @@
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23g)' opacity='0.2'/></svg>");
   }
 
+  /* Sobre una sección de noche, el grano ilumina en vez de oscurecer. */
+  .dark .marca-grano::after,
+  .marca-grano.dark::after {
+    mix-blend-mode: screen;
+    opacity: 0.22;
+  }
+
+  /* La etiqueta. La pegatina de precio del comercio de toda la vida: ámbar,
+     borde de tinta y ligeramente torcida. Es **solo** para una oferta — un
+     descuento, un precio rebajado, un 2x1 —, así que verla ya dice «aquí hay
+     algo más barato» antes de leerla. */
+  .etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.3rem 0.6rem 0.34rem;
+    border: 2px solid var(--marca-tinta);
+    border-radius: 0.6rem;
+    background: var(--marca-ambar);
+    color: var(--marca-tinta);
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transform: rotate(-4deg);
+    box-shadow: 2px 3px 0 var(--marca-tinta);
+  }
+
+  .etiqueta-grande {
+    padding: 0.45rem 0.85rem 0.5rem;
+    font-size: 1.35rem;
+    border-radius: 0.8rem;
+    box-shadow: 3px 4px 0 var(--marca-tinta);
+  }
+
   /* La tarjeta que responde. Se levanta dos píxeles y enciende un halo ámbar.
      Solo donde hay puntero de verdad: en un móvil, `:hover` se queda pegado
      después de tocar y la tarjeta se quedaría encendida sin motivo. */
@@ -293,40 +363,8 @@
     .tarjeta-marca:hover {
       transform: translateY(-2px);
       border-color: color-mix(in oklab, var(--marca-ambar) 60%, transparent);
-      box-shadow: 0 12px 28px -14px
-        color-mix(in oklab, var(--marca-ambar) 85%, transparent);
-    }
-  }
-
-  /* La marquesina de categorías. Dos copias del mismo contenido desfilando:
-     cuando la primera llega al final, la segunda está justo donde empezó la
-     primera y la costura no se ve. */
-  .marca-marquesina {
-    display: flex;
-    overflow: hidden;
-    mask-image: linear-gradient(
-      90deg,
-      transparent,
-      #000 6%,
-      #000 94%,
-      transparent
-    );
-  }
-
-  .marca-desfile {
-    display: flex;
-    flex: none;
-    align-items: center;
-    animation: marca-desfilar 46s linear infinite;
-  }
-
-  .marca-marquesina:hover .marca-desfile {
-    animation-play-state: paused;
-  }
-
-  @keyframes marca-desfilar {
-    to {
-      transform: translateX(-100%);
+      box-shadow: 0 14px 30px -16px
+        color-mix(in oklab, var(--marca-ambar) 90%, transparent);
     }
   }
 
@@ -347,11 +385,85 @@
       transform: scale(0.92);
     }
   }
+
+  /* El riel. Una fila que se desliza con el dedo en el móvil y se convierte
+     en rejilla en cuanto hay sitio (`riel-rejilla`). No es un gesto de marca:
+     es cómo se enseñan diez cosas en una pantalla de 360 px sin una columna
+     infinita. Sin JavaScript y sin librería de carrusel. */
+  .riel {
+    /* Dentro de una rejilla o un flex, sin esto la fila se ensancha hasta
+       caber entera y arrastra la página de lado. */
+    min-width: 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--riel-ancho, min(82%, 19rem));
+    gap: 0.875rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-inline: var(--riel-margen, 1rem);
+    scroll-padding-inline: var(--riel-margen, 1rem);
+    margin-inline: calc(var(--riel-margen, 1rem) * -1);
+    padding-bottom: 0.5rem;
+  }
+
+  .riel::-webkit-scrollbar {
+    display: none;
+  }
+
+  .riel > * {
+    scroll-snap-align: start;
+  }
+
+  @media (min-width: 48rem) {
+    .riel-rejilla {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(var(--riel-columnas, 3), minmax(0, 1fr));
+      overflow: visible;
+      padding-inline: 0;
+      margin-inline: 0;
+      gap: 1.25rem;
+    }
+  }
+
+  /* El sello. La fecha y la hora de la ciudad en versalitas de máquina de
+     escribir: la prueba, en cada pantalla que habla de «hoy», de que lo de
+     debajo caduca de verdad. */
+  .sello {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  /* Enlace que ocupa toda su tarjeta sin anidar botones dentro de un enlace,
+     que es HTML inválido y confunde a los lectores de pantalla. Lo que tenga
+     que seguir siendo pulsable encima lleva `relative z-10`. */
+  .enlace-tarjeta::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  /* Las barras fijas de abajo respetan la zona del gesto de inicio del
+     iPhone. */
+  .pb-seguro {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* La barra de navegación de abajo desaparece en las pantallas que ponen su
+   propia barra de acciones, como el perfil de un negocio: dos barras fijas
+   se comían un tercio de un móvil pequeño. */
+body:has([data-barra-acciones]) [data-barra-navegacion] {
+  display: none;
 }
 
 /* Windows entrega esta preferencia activada de fábrica en muchos equipos, así
    que no es un caso raro: es el estado normal de bastante gente. Todo lo que
-   se mueve se para, y la marquesina pasa a poder arrastrarse con el dedo. */
+   se mueve se para. */
 @media (prefers-reduced-motion: reduce) {
   .tarjeta-marca,
   .tarjeta-marca:hover {
@@ -360,20 +472,23 @@
     box-shadow: none;
   }
 
-  .marca-desfile {
-    animation: none;
-  }
-
-  .marca-marquesina {
-    overflow-x: auto;
-    mask-image: none;
-  }
-
-  .marca-marquesina [data-copia="true"] {
-    display: none;
-  }
-
   .marca-latido {
     animation: none;
+  }
+
+  .riel {
+    scroll-snap-type: none;
+  }
+}
+
+/* Imprimir es cosa del cartel del negocio: fuera todo lo que no es el
+   cartel. */
+@media print {
+  [data-no-imprimir] {
+    display: none !important;
+  }
+
+  body {
+    background: white;
   }
 }

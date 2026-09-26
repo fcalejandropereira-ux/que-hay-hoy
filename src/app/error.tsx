@@ -1,6 +1,8 @@
 "use client";
 
-import { Logo } from "@/components/brand/logo";
+import Link from "next/link";
+
+import { Chispas, Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -15,20 +17,30 @@ import { Button } from "@/components/ui/button";
  */
 export default function Error({ reset }: { reset: () => void }) {
   return (
-    <div className="marca-sol marca-grano flex flex-1 flex-col items-center justify-center gap-6 overflow-hidden px-6 py-24 text-center">
-      <Logo size="lg" />
+    <div className="marca-sol marca-grano flex flex-1 flex-col items-center justify-center gap-7 overflow-hidden px-6 py-24 text-center">
+      <div className="relative">
+        <Logo size="lg" className="h-32 w-auto rotate-6 grayscale-[35%]" />
+        <Chispas className="absolute -top-3 -left-6 size-9 -scale-x-100" />
+      </div>
 
       <div className="flex flex-col items-center gap-3">
-        <h1 className="text-3xl font-black text-balance sm:text-4xl">
+        <h1 className="text-3xl font-black text-balance sm:text-5xl">
           Algo no ha salido bien
         </h1>
-        <p className="max-w-sm text-pretty text-muted-foreground">
+        <p className="max-w-md text-lg text-pretty text-muted-foreground">
           Ha ocurrido un error inesperado por nuestra parte. Puedes intentarlo
-          otra vez.
+          otra vez; si sigue pasando, vuelve en un rato.
         </p>
       </div>
 
-      <Button onClick={reset}>Reintentar</Button>
+      <div className="flex flex-wrap justify-center gap-2.5">
+        <Button size="lg" onClick={reset}>
+          Reintentar
+        </Button>
+        <Button asChild size="lg" variant="outline">
+          <Link href="/">Volver al inicio</Link>
+        </Button>
+      </div>
     </div>
   );
 }

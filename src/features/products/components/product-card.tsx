@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { ImageIcon } from "lucide-react";
+import { ImageIcon, StarIcon } from "lucide-react";
+import { cn } from "cn";
 
 import { Badge } from "@/components/ui/badge";
 import type { BusinessRef } from "@/features/businesses/types";
@@ -16,13 +17,18 @@ import { discountPercent, formatPrice } from "../utils";
  * búsqueda. Lo que cambia es el contexto que se le pasa: fuera del perfil de
  * su negocio hace falta decir de quién es el producto, y en una categoría
  * conviene ver cómo está clasificado.
+ *
+ * El precio va en la tipografía de los titulares y a buen tamaño: en un
+ * catálogo es lo segundo que se mira, justo después de la foto.
  */
 export function ProductCard({
   product,
   business,
+  className,
 }: {
   product: Product & { categories?: ProductCategory[] | null };
   business?: BusinessRef | null;
+  className?: string;
 }) {
   const price = formatPrice(product.price);
   const previousPrice = formatPrice(product.previous_price);
@@ -30,57 +36,77 @@ export function ProductCard({
   const categories = product.categories ?? [];
 
   return (
-    <article className="tarjeta-marca overflow-hidden rounded-xl border border-border bg-card">
-      <div className="relative aspect-[4/3] bg-secondary">
+    <article
+      className={cn(
+        "tarjeta-marca group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-border bg-card",
+        className,
+      )}
+    >
+      <div className="relative aspect-square overflow-hidden bg-secondary">
         {product.image_url ? (
           <Image
             src={product.image_url}
             alt=""
             fill
-            sizes="(max-width: 640px) 50vw, 240px"
-            className="object-cover"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 280px"
+            className="object-cover transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none"
           />
         ) : (
           <div className="flex size-full items-center justify-center text-muted-foreground">
-            <ImageIcon className="size-6" aria-hidden />
+            <ImageIcon className="size-7" aria-hidden />
           </div>
         )}
 
+        {product.is_featured && (
+          <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-background/90 px-2 py-1 text-[0.7rem] font-semibold backdrop-blur">
+            <StarIcon
+              className="size-3 fill-marca-ambar text-marca-ambar"
+              aria-hidden
+            />
+            Destacado
+          </span>
+        )}
+
+        {discount !== null && product.is_available && (
+          <span className="etiqueta absolute right-2.5 bottom-2.5">
+            -{discount}%
+          </span>
+        )}
+
         {!product.is_available && (
-          <div className="absolute inset-0 flex items-center justify-center bg-background/80 backdrop-blur-[1px]">
-            <Badge variant="secondary">Agotado</Badge>
+          <div className="absolute inset-0 flex items-center justify-center bg-background/75 backdrop-blur-[1px]">
+            <Badge variant="secondary" className="h-7 px-3 text-sm">
+              Agotado
+            </Badge>
           </div>
         )}
       </div>
 
-      <div className="grid gap-1 p-3">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="text-sm leading-snug font-bold">{product.name}</h3>
-          {product.is_featured && (
-            <Badge variant="outline" className="shrink-0">
-              Destacado
-            </Badge>
-          )}
-        </div>
-
+      <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
         {business && (
           <Link
             href={`/negocios/${business.slug}`}
-            className="truncate text-xs text-muted-foreground hover:text-foreground"
+            className="truncate text-xs font-medium text-muted-foreground hover:text-foreground"
           >
             {business.name}
           </Link>
         )}
 
+        <h3 className="line-clamp-2 text-sm leading-snug font-bold sm:text-base">
+          {product.name}
+        </h3>
+
         {product.description && (
-          <p className="line-clamp-2 text-sm text-muted-foreground">
+          <p className="line-clamp-2 text-xs text-muted-foreground sm:text-sm">
             {product.description}
           </p>
         )}
 
-        <div className="mt-1 flex flex-wrap items-baseline gap-2">
+        <div className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1.5">
           {price ? (
-            <span className="text-base font-extrabold">{price}</span>
+            <span className="font-display text-lg font-black tracking-tight">
+              {price}
+            </span>
           ) : (
             <span className="text-sm text-muted-foreground">
               Precio a consultar
@@ -92,12 +118,10 @@ export function ProductCard({
               {previousPrice}
             </span>
           )}
-
-          {discount !== null && <Badge variant="marca">-{discount}%</Badge>}
         </div>
 
         {categories.length > 0 && (
-          <div className="mt-1 flex flex-wrap gap-1">
+          <div className="mt-1.5 flex flex-wrap gap-1">
             {categories.map((category) => (
               <Badge key={category.id} asChild variant="outline">
                 <Link href={`/categorias/${category.slug}`}>

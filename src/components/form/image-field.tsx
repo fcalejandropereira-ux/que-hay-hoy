@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ImageIcon, XIcon } from "lucide-react";
+import { ImageIcon, UploadIcon, XIcon } from "lucide-react";
+import { cn } from "cn";
 
 import { FieldError } from "@/components/form/field-error";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
 /**
@@ -110,7 +111,7 @@ export function ImageField({
 
       <div className="flex items-start gap-4">
         <div
-          className={`${proporcion} w-20 shrink-0 overflow-hidden rounded-lg border border-border bg-muted sm:w-28`}
+          className={`${proporcion} w-20 shrink-0 overflow-hidden rounded-2xl border border-border bg-muted sm:w-28`}
         >
           {mostrada ? (
             // Es <img> y no next/image a propósito: la vista previa es una URL
@@ -133,17 +134,33 @@ export function ImageField({
         </div>
 
         <div className="grid min-w-0 flex-1 gap-2">
-          <input
-            ref={input}
-            id={id}
-            name={name}
-            type="file"
-            accept={TIPOS.join(",")}
-            onChange={alElegir}
-            aria-invalid={Boolean(errors?.length) || Boolean(aviso)}
-            aria-describedby={`${id}-ayuda`}
-            className="block w-full text-xs text-muted-foreground file:mr-3 file:rounded-md file:border file:border-input file:bg-secondary file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-foreground hover:file:bg-accent sm:text-sm"
-          />
+          {/* El input de archivo del sistema no se deja maquetar y en un móvil
+              el navegador corta su texto («Nin…nado»). Se esconde a la vista
+              —sigue siendo el que se enfoca, se anuncia y se envía— y lo
+              maneja una etiqueta con forma de botón. */}
+          <div>
+            <input
+              ref={input}
+              id={id}
+              name={name}
+              type="file"
+              accept={TIPOS.join(",")}
+              onChange={alElegir}
+              aria-invalid={Boolean(errors?.length) || Boolean(aviso)}
+              aria-describedby={`${id}-ayuda`}
+              className="peer sr-only"
+            />
+            <label
+              htmlFor={id}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "cursor-pointer peer-focus-visible:border-ring peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50",
+              )}
+            >
+              <UploadIcon aria-hidden />
+              {mostrada ? "Cambiar imagen" : "Elegir imagen"}
+            </label>
+          </div>
 
           <div id={`${id}-ayuda`} className="grid gap-1">
             {aviso ? (

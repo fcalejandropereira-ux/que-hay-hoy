@@ -1,5 +1,4 @@
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
+import { SiteShell } from "@/components/layout/site-shell";
 import { requireUser } from "@/features/auth";
 
 /**
@@ -15,11 +14,5 @@ export default async function AppLayout({
 }) {
   await requireUser();
 
-  return (
-    <>
-      <SiteHeader />
-      <main className="flex-1">{children}</main>
-      <SiteFooter />
-    </>
-  );
+  return <SiteShell>{children}</SiteShell>;
 }

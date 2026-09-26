@@ -83,7 +83,8 @@ export function cityDayRange(now = new Date()): { start: string; end: string } {
 
 const timeFormatter = new Intl.DateTimeFormat("es-SV", {
   timeZone: siteConfig.city.timeZone,
-  hour: "2-digit",
+  // `numeric` y no `2-digit`: «9:00 p. m.», no «09:00 p. m.».
+  hour: "numeric",
   minute: "2-digit",
 });
 
@@ -105,6 +106,24 @@ const longDayFormatter = new Intl.DateTimeFormat("es-SV", {
  */
 export function formatLongDay(value?: string): string {
   return longDayFormatter.format(value ? new Date(value) : new Date());
+}
+
+/**
+ * Cuándo pasó algo, dicho como lo diría una persona: "hoy", "ayer", "hace 3
+ * días", y a partir de una semana la fecha. Los días son los de la ciudad:
+ * algo publicado a las 23:00 de ayer en San Miguel es de ayer, aunque en UTC
+ * ya fuera hoy.
+ */
+export function haceCuanto(value: string, now = new Date()): string {
+  const hoy = new Date(cityDayRange(now).start).getTime();
+  const instante = new Date(value).getTime();
+  const DIA = 24 * 60 * 60 * 1000;
+
+  if (instante >= hoy) return "hoy";
+  if (instante >= hoy - DIA) return "ayer";
+
+  const dias = Math.ceil((hoy - instante) / DIA);
+  return dias < 7 ? `hace ${dias} días` : `el ${formatDate(value)}`;
 }
 
 const dayLabelFormatter = new Intl.DateTimeFormat("es-SV", {

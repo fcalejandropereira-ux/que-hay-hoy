@@ -1,19 +1,12 @@
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
+import { SiteShell } from "@/components/layout/site-shell";
 
 /**
  * Layout del área pública: todo lo que un visitante puede ver sin sesión
- * (landing, explorar, negocios, ofertas...).
+ * (portada, SOLO HOY, negocios, categorías, buscador).
  *
- * Los futuros grupos de rutas — (auth), (app), (business), (admin) — tendrán
- * su propio layout y su propia navegación. Ver `docs/ARCHITECTURE.md`.
+ * Cada grupo de rutas tiene su propio layout y su propia comprobación de
+ * sesión; el marco visual es el mismo. Ver `docs/ARCHITECTURE.md`.
  */
 export default function PublicLayout({ children }: LayoutProps<"/">) {
-  return (
-    <>
-      <SiteHeader />
-      <main className="flex-1">{children}</main>
-      <SiteFooter />
-    </>
-  );
+  return <SiteShell>{children}</SiteShell>;
 }

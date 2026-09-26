@@ -73,3 +73,25 @@ sin él el esquema admite una novedad con un 20 % de descuento colgando.
 - No hay contador de canjes. `stock` lo declara el negocio y se muestra, pero
   canjear necesita un flujo que no existe todavía y una columna que nadie
   incrementa miente peor que no tenerla.
+
+## Nota del 2026-09-25: los datos de la oferta nunca se guardaron
+
+La revisión general encontró que **ninguna promoción había guardado nunca su
+descuento, su código ni sus condiciones**. La publicación se creaba; la fila
+de `promotions`, no.
+
+La causa no estaba en este diseño sino en cómo lo escribía la aplicación.
+`syncPromotion` usaba un `upsert`, y PostgREST lo traduce a
+`INSERT … ON CONFLICT (post_id) DO UPDATE SET post_id = excluded.post_id, …`.
+La migración concede `INSERT` sobre `post_id` pero no `UPDATE` —con razón: una
+oferta no se muda de publicación—, y Postgres rechaza la sentencia entera
+con `42501 permission denied for table promotions`. El error se traducía a un
+mensaje genérico y no se registraba en ningún sitio.
+
+Reproducido en SQL con la cuenta de un negocio: el `upsert` falla; el mismo
+guardado sin tocar `post_id` funciona. Arreglado en la aplicación, sin tocar el
+esquema: se actualiza la fila y, si no existía, se inserta. Y si aun así falla
+al crear, la publicación se deshace para que no quede una promoción a medias.
+
+**Regla que se lleva a `CLAUDE.md`:** nada de `upsert` de PostgREST sobre una
+tabla con privilegios de `UPDATE` por columna.

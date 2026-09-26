@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { LoaderCircleIcon, NavigationIcon } from "lucide-react";
+import { cn } from "cn";
 
 import { Button } from "@/components/ui/button";
 import { roundCoordinate } from "@/lib/geo";
@@ -28,10 +29,15 @@ const MENSAJE: Partial<Record<Estado, string>> = {
  *   de ponerlas en la URL, donde acaban en el historial y en los registros del
  *   servidor. Basta para ordenar por cercanía y no señala el portal de nadie.
  *
- * Si no hay permiso no hay plan B ni selector de zona: no existen zonas
- * definidas de San Miguel y inventarlas sería peor que el buscador.
+ * `chip` es la forma de pastilla que usa la portada junto a los otros atajos.
  */
-export function NearbyButton({ className }: { className?: string }) {
+export function NearbyButton({
+  className,
+  variante = "boton",
+}: {
+  className?: string;
+  variante?: "boton" | "chip";
+}) {
   const router = useRouter();
   const [estado, setEstado] = useState<Estado>("inicial");
 
@@ -58,25 +64,44 @@ export function NearbyButton({ className }: { className?: string }) {
     );
   }
 
+  const icono =
+    estado === "pidiendo" ? (
+      <LoaderCircleIcon className="size-4 animate-spin" aria-hidden />
+    ) : (
+      <NavigationIcon className="size-4" aria-hidden />
+    );
+  const texto = estado === "pidiendo" ? "Buscando…" : "Cerca de mí";
+
   return (
-    <div className={className}>
-      <Button
-        type="button"
-        variant="outline"
-        size="lg"
-        onClick={pedirUbicacion}
-        disabled={estado === "pidiendo"}
-      >
-        {estado === "pidiendo" ? (
-          <LoaderCircleIcon className="animate-spin" aria-hidden />
-        ) : (
-          <NavigationIcon aria-hidden />
-        )}
-        {estado === "pidiendo" ? "Buscando..." : "Ver lo que tengo cerca"}
-      </Button>
+    <div className={cn(variante === "chip" && "contents", className)}>
+      {variante === "chip" ? (
+        <button
+          type="button"
+          onClick={pedirUbicacion}
+          disabled={estado === "pidiendo"}
+          className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold transition-colors hover:border-marca-ambar hover:bg-accent disabled:opacity-60"
+        >
+          {icono}
+          {texto}
+        </button>
+      ) : (
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          onClick={pedirUbicacion}
+          disabled={estado === "pidiendo"}
+        >
+          {icono}
+          {estado === "pidiendo" ? "Buscando…" : "Ver lo que tengo cerca"}
+        </Button>
+      )}
 
       {MENSAJE[estado] && (
-        <p className="mt-2 text-sm text-muted-foreground" role="status">
+        <p
+          className="mt-2 w-full basis-full text-sm text-muted-foreground"
+          role="status"
+        >
           {MENSAJE[estado]}
         </p>
       )}

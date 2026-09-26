@@ -4,9 +4,10 @@
 
 Plataforma local de descubrimiento comercial para San Miguel, El Salvador.
 
-Fase actual: **9 en curso** (monetización). La 8 ya tiene correo (ADR 0026);
-solo le falta que alguien ajeno se registre y confirme desde la web. Lo que
-queda de ella son comprobaciones y ajustes de panel, en
+Fase actual: **9 en curso** (monetización). La 8 tiene sus nueve
+comprobaciones hechas (ADR 0026). El 2026-09-25 hubo una revisión general y un
+rediseño completo (ADR 0027 y 0028, y su sección en el ROADMAP). Lo que queda
+de la 8 son ajustes de panel, en
 [`docs/DEPLOY.md`](docs/DEPLOY.md).
 Lee [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) antes de escribir código.
 
@@ -65,6 +66,13 @@ qué se construyó y señalar las decisiones pendientes.
   a la tabla padre, en vez de reescribir sus reglas de estado.
 - Un CHECK que evalúa a NULL **pasa**. Si una rama exige que haya un dato, hay
   que escribir `is not null` explícitamente.
+- **Nada de `upsert` de PostgREST en una tabla con privilegios de UPDATE por
+  columna.** Se traduce a `ON CONFLICT DO UPDATE SET` con todas las columnas,
+  también la clave, y Postgres rechaza la sentencia entera. Actualizar y, si
+  no había fila, insertar. Así se perdieron las ofertas de todas las
+  promociones hasta 2026-09-25 (nota del ADR 0017).
+- Una sección oscura es `className="dark"`: los tokens cambian solos. Y
+  `buttonVariants` fuera de `Button` va siempre dentro de `cn(...)` (ADR 0027).
 
 ## Dónde va cada cosa
 

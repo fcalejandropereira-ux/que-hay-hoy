@@ -26,10 +26,10 @@ export default async function HorariosPage(
   const hours = await getBusinessHours(business.id);
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-6 py-12">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
       <Link
         href={`/mi-negocio/${business.id}`}
-        className="text-sm text-muted-foreground hover:underline"
+        className="-ml-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >
         ← {business.name}
       </Link>

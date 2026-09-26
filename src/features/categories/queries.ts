@@ -26,6 +26,31 @@ export const getCategories = cache(async (): Promise<Category[]> => {
 });
 
 /**
+ * Cuántos negocios publicados hay en cada categoría.
+ *
+ * Se cuenta aquí y no con un `count` por categoría: son pocas filas de una
+ * sola columna, y dieciocho consultas para pintar una pantalla serían
+ * dieciocho viajes a la base de datos.
+ */
+export const getCategoryCounts = cache(
+  async (): Promise<Map<string, number>> => {
+    const supabase = await createClient();
+
+    const { data } = await supabase
+      .from("businesses")
+      .select("category_id")
+      .eq("status", "approved");
+
+    const cuentas = new Map<string, number>();
+    for (const fila of data ?? []) {
+      if (!fila.category_id) continue;
+      cuentas.set(fila.category_id, (cuentas.get(fila.category_id) ?? 0) + 1);
+    }
+    return cuentas;
+  },
+);
+
+/**
  * Categoría por slug, buscando en la lista ya cargada.
  *
  * Son 18 filas cacheadas por petición: una consulta más a la base de datos

@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
-import { MegaphoneIcon, PlusIcon } from "lucide-react";
+import {
+  ChevronRightIcon,
+  ImageIcon,
+  MegaphoneIcon,
+  PlusIcon,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Flash } from "@/components/form/flash";
@@ -32,10 +38,10 @@ export default async function PublicacionesPage(
   const searchParams = await props.searchParams;
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-6 py-12">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
       <Link
         href={`/mi-negocio/${business.id}`}
-        className="text-sm text-muted-foreground hover:underline"
+        className="-ml-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >
         ← {business.name}
       </Link>
@@ -46,7 +52,7 @@ export default async function PublicacionesPage(
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">
+          <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
             Publicaciones
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -76,7 +82,7 @@ export default async function PublicacionesPage(
 
       <div className="mt-8 grid gap-3">
         {posts.length === 0 ? (
-          <div className="grid justify-items-center gap-3 rounded-xl border border-dashed border-border px-6 py-16 text-center">
+          <div className="grid justify-items-center gap-3 rounded-3xl border border-dashed border-border px-6 py-16 text-center">
             <MegaphoneIcon
               className="size-6 text-muted-foreground"
               aria-hidden
@@ -93,41 +99,66 @@ export default async function PublicacionesPage(
               <Link
                 key={post.id}
                 href={`/mi-negocio/${business.id}/publicaciones/${post.id}`}
-                className="grid gap-2 rounded-xl border border-border p-4 transition-colors hover:bg-muted/40"
+                className="tarjeta-marca group flex items-start gap-4 rounded-3xl border border-border bg-card p-3 pr-2"
               >
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="outline">{POST_TYPE_LABEL[post.type]}</Badge>
-                  <Badge
-                    variant={
-                      vigencia === "retirada"
-                        ? "destructive"
-                        : vigencia === "activa"
-                          ? "default"
-                          : "secondary"
-                    }
-                  >
-                    {VIGENCIA_LABEL[vigencia]}
-                  </Badge>
+                <div className="relative size-20 shrink-0 overflow-hidden rounded-2xl bg-secondary">
+                  {post.image_url ? (
+                    <Image
+                      src={post.image_url}
+                      alt=""
+                      fill
+                      sizes="80px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="flex size-full items-center justify-center text-muted-foreground">
+                      <ImageIcon className="size-5" aria-hidden />
+                    </div>
+                  )}
                 </div>
 
-                <span className="font-medium">{post.title}</span>
+                <div className="grid min-w-0 flex-1 gap-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline">
+                      {POST_TYPE_LABEL[post.type]}
+                    </Badge>
+                    <Badge
+                      variant={
+                        vigencia === "retirada"
+                          ? "destructive"
+                          : vigencia === "activa"
+                            ? "default"
+                            : "secondary"
+                      }
+                    >
+                      {VIGENCIA_LABEL[vigencia]}
+                    </Badge>
+                  </div>
 
-                <span className="text-sm text-muted-foreground">
-                  {formatDateTime(post.starts_at)}
-                  {post.ends_at ? ` — ${formatDateTime(post.ends_at)}` : ""}
-                </span>
+                  <span className="font-semibold">{post.title}</span>
 
-                {/*
+                  <span className="text-sm text-muted-foreground">
+                    {formatDateTime(post.starts_at)}
+                    {post.ends_at ? ` — ${formatDateTime(post.ends_at)}` : ""}
+                  </span>
+
+                  {/*
                   Si la plataforma retiró la publicación, el negocio lee aquí
                   por qué. Enterarse de que algo tuyo dejó de verse y no poder
                   saber la razón es la peor versión de la moderación.
                 */}
-                {post.is_hidden && (
-                  <span className="text-sm text-muted-foreground">
-                    La retiramos del público
-                    {post.hidden_note ? `: «${post.hidden_note}»` : "."}
-                  </span>
-                )}
+                  {post.is_hidden && (
+                    <span className="text-sm text-muted-foreground">
+                      La retiramos del público
+                      {post.hidden_note ? `: «${post.hidden_note}»` : "."}
+                    </span>
+                  )}
+                </div>
+
+                <ChevronRightIcon
+                  className="mt-7 size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                  aria-hidden
+                />
               </Link>
             );
           })

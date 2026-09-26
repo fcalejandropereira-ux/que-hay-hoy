@@ -98,7 +98,7 @@
                       style="border-radius: 999px"
                     >
                       <a
-                        href="{{ .ConfirmationURL }}"
+                        href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=recovery&amp;next=/actualizar-clave"
                         style="
                           display: inline-block;
                           padding: 14px 28px;
@@ -128,8 +128,8 @@
                     word-break: break-all;
                   "
                 >
-                  <a href="{{ .ConfirmationURL }}" style="color: #1a1713; text-decoration: underline"
-                    >{{ .ConfirmationURL }}</a
+                  <a href="{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=recovery&amp;next=/actualizar-clave" style="color: #1a1713; text-decoration: underline"
+                    >{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&amp;type=recovery&amp;next=/actualizar-clave</a
                   >
                 </p>
 

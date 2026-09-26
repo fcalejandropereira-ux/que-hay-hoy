@@ -80,17 +80,17 @@ export default async function AdminNegocioPage(
   ];
 
   return (
-    <div className="mx-auto grid w-full max-w-3xl gap-6 px-6 py-12">
+    <div className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-8 sm:px-6 sm:py-12">
       <div>
         <Link
           href="/admin/negocios"
-          className="text-sm text-muted-foreground hover:underline"
+          className="-ml-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           ← Negocios
         </Link>
 
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-extrabold tracking-tight">
+          <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
             {business.name}
           </h1>
           <BusinessStatusBadge status={business.status} />

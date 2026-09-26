@@ -139,6 +139,52 @@ export async function requestPasswordResetAction(
   };
 }
 
+/**
+ * Vuelve a mandar el correo de confirmación.
+ *
+ * No existía: quien no encontraba el correo, o abría un enlace caducado, se
+ * quedaba sin salida — la pantalla le decía «solicita uno nuevo» y no había
+ * dónde. Añadido en la revisión del 2026-09-25.
+ *
+ * Igual que la recuperación, responde lo mismo exista o no la cuenta, y esté
+ * confirmada o no: no se puede usar para averiguar quién está registrado.
+ * Supabase limita los reenvíos por dirección, y ese límite sí se dice.
+ */
+export async function resendConfirmationAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const parsed = requestPasswordResetSchema.safeParse({
+    email: readField(formData, "email"),
+  });
+
+  if (!parsed.success) {
+    return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: parsed.data.email,
+    options: {
+      emailRedirectTo: `${env.siteUrl}/auth/callback?next=/onboarding`,
+    },
+  });
+
+  if (
+    error &&
+    (error.code === "over_email_send_rate_limit" ||
+      error.code === "over_request_rate_limit")
+  ) {
+    return { error: authErrorMessage(error) };
+  }
+
+  return {
+    success:
+      "Si esa cuenta está pendiente de confirmar, te enviamos un enlace nuevo. Revisa también la carpeta de correo no deseado.",
+  };
+}
+
 export async function updatePasswordAction(
   _prev: FormState,
   formData: FormData,

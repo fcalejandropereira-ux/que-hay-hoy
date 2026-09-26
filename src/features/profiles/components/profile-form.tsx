@@ -110,7 +110,7 @@ export function ProfileForm({
             maxLength={280}
             defaultValue={profile.bio ?? ""}
             placeholder="Cuéntanos qué te gusta descubrir en San Miguel."
-            className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
+            className="w-full resize-y rounded-xl border border-input bg-card px-3.5 py-2.5 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive md:text-sm"
             aria-invalid={Boolean(state.fieldErrors?.bio)}
             aria-describedby={state.fieldErrors?.bio ? "bio-error" : undefined}
           />

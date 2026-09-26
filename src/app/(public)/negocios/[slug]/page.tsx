@@ -3,23 +3,25 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { MapPinIcon, StoreIcon } from "lucide-react";
+import { EyeIcon, MapPinIcon, StoreIcon } from "lucide-react";
 
 import { Chispas } from "@/components/brand/logo";
 import { SectionTitle } from "@/components/brand/section-title";
-import { Badge } from "@/components/ui/badge";
 import { recordEvent } from "@/features/analytics";
 import { getCurrentUser } from "@/features/auth";
-import { ReportForm } from "@/features/moderation";
-import { Separator } from "@/components/ui/separator";
 import {
-  BusinessContact,
+  BusinessActions,
+  BusinessContactBar,
   BusinessHoursTable,
+  BusinessLinks,
+  DirectionsLink,
+  EstadoApertura,
   VerifiedBadge,
   getBusinessBySlug,
-  getBusinessHours,
 } from "@/features/businesses";
-import { PostCard, getBusinessPosts } from "@/features/posts";
+import { CategoryIcon } from "@/features/categories";
+import { ReportForm } from "@/features/moderation";
+import { PostCard, getPublicBusinessPosts } from "@/features/posts";
 import { ProductCard, getBusinessProducts } from "@/features/products";
 
 export async function generateMetadata(
@@ -33,9 +35,23 @@ export async function generateMetadata(
   return {
     title: business.name,
     description: business.description ?? business.address,
+    openGraph: business.cover_url
+      ? { images: [{ url: business.cover_url }] }
+      : undefined,
   };
 }
 
+/**
+ * El perfil de un negocio.
+ *
+ * Lo que se lee primero es lo que decide la visita: si está abierto, dónde
+ * está y cómo escribirle. Por eso el estado va bajo el nombre y, en el móvil,
+ * WhatsApp, llamar y cómo llegar viven en una barra fija abajo, a un toque
+ * desde cualquier punto del perfil (ADR 0027).
+ *
+ * Las publicaciones son las que ve cualquiera, lo mire quien lo mire: su
+ * dueño no ve aquí sus borradores (ver `getPublicBusinessPosts`).
+ */
 export default async function NegocioPage(
   props: PageProps<"/negocios/[slug]">,
 ) {
@@ -48,15 +64,13 @@ export default async function NegocioPage(
     notFound();
   }
 
-  // Las tres consultas son independientes entre sí, así que se lanzan a la
-  // vez en lugar de una detrás de otra.
-  const [hours, posts, products, user] = await Promise.all([
-    getBusinessHours(business.id),
-    getBusinessPosts(business.id),
+  const [posts, products, user] = await Promise.all([
+    getPublicBusinessPosts(business.id),
     getBusinessProducts(business.id),
     getCurrentUser(),
   ]);
   const enRevision = business.status !== "approved";
+  const hours = business.hours ?? [];
 
   // La visita se registra solo cuando el perfil es público: contabilizar la
   // vista previa que ve su propio equipo falsearía la audiencia desde el
@@ -66,133 +80,185 @@ export default async function NegocioPage(
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-6 pb-16">
-      {/* La portada la sube el negocio (Fase 2). Mientras no lo haga, el
-          hueco es de la marca y no un rectángulo gris: un perfil a medio
-          llenar tiene que parecer nuevo, no roto. */}
-      <div className="relative -mx-6 h-40 overflow-hidden bg-secondary sm:mx-0 sm:mt-8 sm:h-56 sm:rounded-xl">
-        {business.cover_url ? (
-          <Image
-            src={business.cover_url}
-            alt=""
-            fill
-            sizes="(max-width: 768px) 100vw, 768px"
-            className="object-cover"
-            priority
-          />
-        ) : (
-          <div className="marca-sol marca-grano size-full">
-            <Chispas className="absolute top-5 right-6 size-8 opacity-70" />
-          </div>
-        )}
-      </div>
-
-      <div className="-mt-10 flex items-end gap-4">
-        <div className="relative size-20 shrink-0 overflow-hidden rounded-xl border-4 border-background bg-background">
-          <div className="size-full bg-accent">
-            {business.logo_url ? (
-              <Image
-                src={business.logo_url}
-                alt=""
-                fill
-                sizes="80px"
-                className="object-cover"
-              />
-            ) : (
-              <div className="flex size-full items-center justify-center text-marca-brasa">
-                <StoreIcon aria-hidden />
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <h1 className="text-3xl font-extrabold tracking-tight text-balance">
-          {business.name}
-        </h1>
-        {business.is_verified && <VerifiedBadge />}
-        {enRevision && <Badge variant="secondary">Vista previa</Badge>}
-      </div>
-
-      {business.category && (
-        <Badge variant="outline" className="mt-2">
-          {business.category.name}
-        </Badge>
-      )}
-
-      {business.description && (
-        <p className="mt-4 whitespace-pre-line text-muted-foreground">
-          {business.description}
-        </p>
-      )}
-
-      <div className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
-        <MapPinIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
-        <span>{business.address}</span>
-      </div>
-
-      <div className="mt-6">
-        <BusinessContact business={business} />
-      </div>
-
-      <Separator className="my-8" />
-
-      {posts.length > 0 && (
-        <section className="mb-10">
-          <SectionTitle titulo="Novedades" />
-          <div className="mt-5 grid gap-4">
-            {posts.map((post) => (
-              <PostCard key={post.id} post={post} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {products.length > 0 && (
-        <section className="mb-10">
-          <SectionTitle titulo="Catálogo" />
-          <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section>
-        <SectionTitle titulo="Horarios" />
-        <div className="mt-5">
-          <BusinessHoursTable hours={hours} />
-        </div>
-      </section>
-
-      {/*
-        Avisar de un problema exige tener cuenta. No es para poner trabas: una
-        denuncia anónima no se le puede pedir explicación a nadie, y sin
-        ninguna identidad detrás la cola se llena de ruido en una semana.
-      */}
-      {!enRevision && (
-        <section className="mt-8">
-          {user ? (
-            <ReportForm
-              businessId={business.id}
-              posts={posts.map((post) => ({
-                id: post.id,
-                title: post.title,
-              }))}
+    <div>
+      {/* --- Portada ------------------------------------------------------
+          La sube el negocio. Mientras no lo haga, el hueco es de la marca y
+          no un rectángulo gris: un perfil a medio llenar tiene que parecer
+          nuevo, no roto. */}
+      <div className="mx-auto w-full max-w-6xl sm:px-6 sm:pt-6">
+        <div className="relative h-52 overflow-hidden bg-secondary sm:h-80 sm:rounded-[2rem]">
+          {business.cover_url ? (
+            <Image
+              src={business.cover_url}
+              alt=""
+              fill
+              sizes="(max-width: 1152px) 100vw, 1104px"
+              className="object-cover"
+              priority
             />
           ) : (
-            <p className="text-sm text-muted-foreground">
-              ¿Algo no cuadra en este perfil?{" "}
-              <Link href="/login" className="underline underline-offset-4">
-                Inicia sesión
-              </Link>{" "}
-              para avisarnos.
-            </p>
+            <div className="marca-sol marca-grano size-full">
+              <Chispas className="absolute top-6 right-7 size-10 opacity-70" />
+            </div>
           )}
-        </section>
-      )}
+          {enRevision && (
+            <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-background/90 px-3 py-1.5 text-xs font-semibold backdrop-blur">
+              <EyeIcon className="size-3.5" aria-hidden />
+              Vista previa · solo tu equipo la ve
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="min-w-0">
+            {/* --- Quién es ------------------------------------------------ */}
+            <div className="relative -mt-12 size-24 overflow-hidden rounded-3xl bg-card shadow-lg ring-4 ring-background sm:-mt-16 sm:size-32">
+              {business.logo_url ? (
+                <Image
+                  src={business.logo_url}
+                  alt=""
+                  fill
+                  sizes="128px"
+                  className="object-cover"
+                  priority
+                />
+              ) : (
+                <div className="flex size-full items-center justify-center bg-accent text-marca-brasa">
+                  <StoreIcon className="size-9" aria-hidden />
+                </div>
+              )}
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              {business.category && (
+                <Link
+                  href={`/categorias/${business.category.slug}`}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-sm font-semibold transition-colors hover:bg-primary"
+                >
+                  <CategoryIcon
+                    name={business.category.icon}
+                    className="size-3.5 text-marca-brasa"
+                  />
+                  {business.category.name}
+                </Link>
+              )}
+              {business.is_verified && <VerifiedBadge />}
+            </div>
+
+            <h1 className="mt-3 text-4xl leading-[1.02] font-black tracking-tight text-balance sm:text-6xl">
+              {business.name}
+            </h1>
+
+            <div className="mt-4 grid gap-2">
+              <EstadoApertura tramos={hours} className="text-base" />
+              <p className="flex items-start gap-2 text-muted-foreground">
+                <MapPinIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <span>{business.address}</span>
+              </p>
+            </div>
+
+            {business.description && (
+              <p className="mt-6 max-w-2xl text-lg text-pretty whitespace-pre-line">
+                {business.description}
+              </p>
+            )}
+
+            {/* En el móvil las acciones viven en la barra de abajo. */}
+            <BusinessActions
+              business={business}
+              className="mt-7 hidden sm:flex"
+            />
+
+            {/* --- Lo de hoy ----------------------------------------------- */}
+            <section className="mt-14">
+              <SectionTitle
+                titulo="Lo que hay hoy"
+                lead="Promociones y novedades vigentes ahora mismo."
+              />
+              {posts.length > 0 ? (
+                <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                  {posts.map((post) => (
+                    <PostCard key={post.id} post={post} slug={business.slug} />
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-6 rounded-3xl border border-dashed border-border px-6 py-10 text-center text-muted-foreground">
+                  {business.name} no tiene nada vigente en este momento. Vuelve
+                  pronto: lo nuevo aparece aquí en cuanto se publica.
+                </p>
+              )}
+            </section>
+
+            {products.length > 0 && (
+              <section className="mt-14">
+                <SectionTitle
+                  titulo="Catálogo"
+                  lead={`${products.length} ${products.length === 1 ? "producto" : "productos"}.`}
+                />
+                <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+                  {products.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+
+          {/* --- Lateral: cuándo, dónde y lo demás ------------------------- */}
+          <aside className="grid content-start gap-5 lg:sticky lg:top-24 lg:pt-8">
+            <section className="rounded-3xl border border-border bg-card p-5">
+              <h2 className="text-lg font-extrabold">Horario</h2>
+              <EstadoApertura tramos={hours} className="mt-1" />
+              <div className="-mx-2 mt-4">
+                <BusinessHoursTable hours={hours} />
+              </div>
+            </section>
+
+            <section className="rounded-3xl border border-border bg-card p-5">
+              <h2 className="text-lg font-extrabold">Dónde está</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {business.address}
+              </p>
+              <DirectionsLink business={business} className="mt-4" />
+              <div className="-mx-2 mt-4">
+                <BusinessLinks business={business} />
+              </div>
+            </section>
+
+            {/*
+              Avisar de un problema exige tener cuenta. No es para poner
+              trabas: una denuncia anónima no se le puede pedir explicación a
+              nadie, y sin ninguna identidad detrás la cola se llena de ruido
+              en una semana.
+            */}
+            {!enRevision &&
+              (user ? (
+                <ReportForm
+                  businessId={business.id}
+                  posts={posts.map((post) => ({
+                    id: post.id,
+                    title: post.title,
+                  }))}
+                />
+              ) : (
+                <p className="px-1 text-sm text-muted-foreground">
+                  ¿Algo no cuadra en este perfil?{" "}
+                  <Link
+                    href={`/login?next=/negocios/${business.slug}`}
+                    className="font-medium text-foreground underline underline-offset-4"
+                  >
+                    Inicia sesión
+                  </Link>{" "}
+                  para avisarnos.
+                </p>
+              ))}
+          </aside>
+        </div>
+      </div>
+
+      <BusinessContactBar business={business} />
     </div>
   );
 }

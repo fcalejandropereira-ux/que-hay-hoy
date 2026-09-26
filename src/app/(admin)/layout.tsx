@@ -1,13 +1,12 @@
 import Link from "next/link";
 
-import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
+import { ShieldIcon } from "lucide-react";
+
+import { SiteShell } from "@/components/layout/site-shell";
 import { requireAdmin } from "@/features/moderation";
 
 /**
  * Área de administración de la plataforma.
- *
- * El grupo `(admin)` estaba reservado desde la Fase 0 y hasta ahora vacío.
  *
  * `requireAdmin` responde 404 —no 403— a quien no lo es: un 403 confirmaría
  * que la ruta existe. Y esto es presentación, no seguridad: aunque alguien se
@@ -30,25 +29,25 @@ export default async function AdminLayout({
   await requireAdmin();
 
   return (
-    <>
-      <SiteHeader />
-
-      <div className="border-b border-border bg-secondary">
-        <nav className="mx-auto flex w-full max-w-4xl gap-1 overflow-x-auto px-1 py-2 text-sm sm:px-3">
+    <SiteShell>
+      <div className="dark border-b border-border bg-background text-foreground">
+        <nav className="mx-auto flex w-full max-w-6xl items-center gap-1 overflow-x-auto px-4 py-2 text-sm sm:px-6">
+          <span className="mr-2 flex shrink-0 items-center gap-1.5 font-semibold text-marca-ambar">
+            <ShieldIcon className="size-4" aria-hidden />
+            Administración
+          </span>
           {SECCIONES.map((seccion) => (
             <Link
               key={seccion.href}
               href={seccion.href}
-              className="rounded-4xl px-3 py-1.5 font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="rounded-full px-3 py-1.5 font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               {seccion.label}
             </Link>
           ))}
         </nav>
       </div>
-
-      <main className="flex-1">{children}</main>
-      <SiteFooter />
-    </>
+      {children}
+    </SiteShell>
   );
 }

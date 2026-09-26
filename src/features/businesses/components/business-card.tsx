@@ -1,74 +1,158 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { StoreIcon } from "lucide-react";
+import { ChevronRightIcon, StoreIcon } from "lucide-react";
+import { cn } from "cn";
 
-import { Badge } from "@/components/ui/badge";
+import { Chispas } from "@/components/brand/logo";
 import { formatDistance } from "@/lib/geo";
 
 import type { BusinessWithCategory } from "../types";
+import { EstadoApertura } from "./apertura";
 import { VerifiedBadge } from "./business-status-badge";
 
 /**
- * Tarjeta de negocio para listados.
+ * Tarjeta de negocio para listados, en dos formas:
  *
- * `distanceM` solo llega desde el listado por cercanía. El resto de pantallas
- * no lo pasan y la tarjeta es la misma.
+ * · `tarjeta`, con la portada: para rejillas y rieles, donde hay pocas y cada
+ *   una tiene que invitar a entrar.
+ * · `fila`, compacta: para listas largas en un móvil, donde lo que importa es
+ *   ver muchas de un vistazo y saber cuáles están abiertas.
+ *
+ * `distanceM` solo llega desde el listado por cercanía.
+ *
+ * `min-w-0` no es decorativo: sin él, la tarjeta es un elemento de rejilla con
+ * `min-width: auto` y la rejilla la ensancha hasta que quepa la dirección
+ * entera sin cortar. En un móvil de 360 px eso empujaba el documento a 435 y
+ * toda la página se desplazaba de lado.
  */
 export function BusinessCard({
   business,
   distanceM,
+  variante = "fila",
+  className,
 }: {
   business: BusinessWithCategory;
   distanceM?: number | null;
+  variante?: "fila" | "tarjeta";
+  className?: string;
 }) {
+  const distancia =
+    typeof distanceM === "number" ? formatDistance(distanceM) : null;
+
+  if (variante === "tarjeta") {
+    return (
+      <Link
+        href={`/negocios/${business.slug}`}
+        className={cn(
+          "tarjeta-marca group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-border bg-card",
+          className,
+        )}
+      >
+        <div className="relative aspect-[16/9] overflow-hidden bg-secondary">
+          {business.cover_url ? (
+            <Image
+              src={business.cover_url}
+              alt=""
+              fill
+              sizes="(max-width: 768px) 85vw, 400px"
+              className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+            />
+          ) : (
+            <div className="marca-sol marca-grano size-full">
+              <Chispas className="absolute top-4 right-5 size-7 opacity-70" />
+            </div>
+          )}
+          {business.category && (
+            <span className="absolute top-3 left-3 rounded-full bg-background/90 px-2.5 py-1 text-xs font-semibold backdrop-blur">
+              {business.category.name}
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-1 flex-col gap-1.5 px-4 pb-4">
+          <Logo
+            business={business}
+            className="-mt-8 size-16 ring-4 ring-card"
+          />
+          <div className="mt-1 flex min-w-0 items-center gap-1.5">
+            <span className="truncate text-lg leading-tight font-extrabold">
+              {business.name}
+            </span>
+            {business.is_verified && <VerifiedBadge compacto />}
+          </div>
+          <EstadoApertura tramos={business.hours} />
+          <p className="truncate text-sm text-muted-foreground">
+            {distancia ? `${distancia} · ` : ""}
+            {business.address}
+          </p>
+        </div>
+      </Link>
+    );
+  }
+
   return (
     <Link
       href={`/negocios/${business.slug}`}
-      // `min-w-0` no es decorativo: sin él, la tarjeta es un elemento de
-      // rejilla con `min-width: auto` y la rejilla la ensancha hasta que quepa
-      // la dirección entera sin cortar. En un móvil de 360 px eso empujaba el
-      // documento a 435 y **toda** la página se desplazaba de lado.
-      className="tarjeta-marca flex min-w-0 items-center gap-4 rounded-xl border border-border bg-card p-4"
+      className={cn(
+        "tarjeta-marca group flex min-w-0 items-center gap-3.5 rounded-2xl border border-border bg-card p-3 pr-2",
+        className,
+      )}
     >
-      <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-accent">
-        {business.logo_url ? (
-          <Image
-            src={business.logo_url}
-            alt=""
-            fill
-            sizes="56px"
-            className="object-cover"
-          />
-        ) : (
-          <div className="flex size-full items-center justify-center text-marca-brasa">
-            <StoreIcon className="size-5" aria-hidden />
-          </div>
-        )}
-      </div>
+      <Logo business={business} className="size-16" />
 
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="truncate font-bold">{business.name}</span>
-          {business.is_verified && <VerifiedBadge />}
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span className="truncate font-extrabold">{business.name}</span>
+          {business.is_verified && <VerifiedBadge compacto />}
         </div>
 
-        <p className="mt-0.5 truncate text-sm text-muted-foreground">
-          {business.address}
+        <p className="truncate text-sm text-muted-foreground">
+          {[business.category?.name, distancia].filter(Boolean).join(" · ") ||
+            business.address}
         </p>
 
-        {typeof distanceM === "number" && (
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            {formatDistance(distanceM)}
-          </p>
-        )}
+        <EstadoApertura
+          tramos={business.hours}
+          className="mt-0.5 max-w-full text-[0.8rem]"
+        />
       </div>
 
-      {business.category && (
-        <Badge variant="outline" className="hidden sm:inline-flex">
-          {business.category.name}
-        </Badge>
-      )}
+      <ChevronRightIcon
+        className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+        aria-hidden
+      />
     </Link>
+  );
+}
+
+function Logo({
+  business,
+  className,
+}: {
+  business: Pick<BusinessWithCategory, "logo_url">;
+  className?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        "relative block shrink-0 overflow-hidden rounded-2xl bg-accent",
+        className,
+      )}
+    >
+      {business.logo_url ? (
+        <Image
+          src={business.logo_url}
+          alt=""
+          fill
+          sizes="64px"
+          className="object-cover"
+        />
+      ) : (
+        <span className="flex size-full items-center justify-center text-marca-brasa">
+          <StoreIcon className="size-6" aria-hidden />
+        </span>
+      )}
+    </span>
   );
 }

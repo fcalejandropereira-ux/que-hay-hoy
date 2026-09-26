@@ -1,6 +1,6 @@
 # 0022 — La identidad visual sale del logo, medida, no interpretada
 
-**Fecha:** 2026-09-15 · **Estado:** aceptada · **Fase:** transversal
+**Fecha:** 2026-09-15 · **Estado:** aceptada, ampliada por [0027](0027-rediseno-la-cartelera.md) · **Fase:** transversal
 
 ## Contexto
 

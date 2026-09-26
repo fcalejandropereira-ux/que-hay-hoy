@@ -18,8 +18,8 @@ export default function RegistroPage() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Crea tu cuenta</CardTitle>
-        <CardDescription>
+        <CardTitle className="text-2xl font-black">Crea tu cuenta</CardTitle>
+        <CardDescription className="text-base">
           Descubre lo que pasa hoy en los negocios de San Miguel.
         </CardDescription>
       </CardHeader>

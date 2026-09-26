@@ -19,9 +19,12 @@ import type {
  * Columnas que se piden siempre junto con la categoría resuelta.
  * `location` se omite a propósito: para leer coordenadas están `latitude` y
  * `longitude`, que son columnas generadas y legibles.
+ *
+ * Los tramos del horario viajan con el negocio desde el rediseño: son pocas
+ * filas y sin ellos ningún listado podría decir «abierto ahora».
  */
 const BUSINESS_SELECT =
-  "id, slug, name, description, logo_url, cover_url, address, latitude, longitude, phone, whatsapp, website, instagram, facebook, status, is_verified, status_note, created_by, created_at, updated_at, category_id, category:categories(id, name, slug, icon)";
+  "id, slug, name, description, logo_url, cover_url, address, latitude, longitude, phone, whatsapp, website, instagram, facebook, status, is_verified, status_note, created_by, created_at, updated_at, category_id, category:categories(id, name, slug, icon), hours:business_hours(weekday, opens_at, closes_at)";
 
 /**
  * Negocios publicados, para el directorio público.

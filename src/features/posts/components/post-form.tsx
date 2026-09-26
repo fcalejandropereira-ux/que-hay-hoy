@@ -185,7 +185,7 @@ export function PostForm({
               maxLength={300}
               defaultValue={post?.promotion?.conditions ?? ""}
               placeholder="Solo para llevar. No acumulable con otras promociones."
-              className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="w-full resize-y rounded-xl border border-input bg-card px-3.5 py-2.5 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
             />
             <FieldError
               id="conditions-error"
@@ -256,7 +256,7 @@ export function PostForm({
           rows={4}
           maxLength={1000}
           defaultValue={post?.body ?? ""}
-          className="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="w-full resize-y rounded-xl border border-input bg-card px-3.5 py-2.5 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
         />
         <FieldError id="body-error" errors={state.fieldErrors?.body} />
       </div>

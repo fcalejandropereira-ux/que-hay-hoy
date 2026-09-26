@@ -5,7 +5,12 @@ export {
 } from "./actions";
 export { PostCard } from "./components/post-card";
 export { PostForm } from "./components/post-form";
-export { getBusinessPosts, getLivePosts, requirePost } from "./queries";
+export {
+  getBusinessPosts,
+  getLivePosts,
+  getPublicBusinessPosts,
+  requirePost,
+} from "./queries";
 export type {
   FeedPost,
   Post,

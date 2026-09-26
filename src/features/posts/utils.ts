@@ -75,6 +75,30 @@ export function limitPerBusiness<T extends { business_id: string }>(
 }
 
 /**
+ * Cuánto le queda a algo que termina: "2 h 14 min", "45 min", "menos de un
+ * minuto". Null si ya terminó.
+ *
+ * Es pura para poder usarla en el servidor, que pinta la primera versión, y
+ * en el navegador, que la mantiene al día sin recargar.
+ */
+export function tiempoRestante(
+  endsAt: string,
+  now: Date = new Date(),
+): string | null {
+  const minutos = Math.floor(
+    (new Date(endsAt).getTime() - now.getTime()) / 60_000,
+  );
+
+  if (minutos < 0) return null;
+  if (minutos < 1) return "menos de un minuto";
+  if (minutos < 60) return `${minutos} min`;
+
+  const horas = Math.floor(minutos / 60);
+  const resto = minutos % 60;
+  return resto === 0 ? `${horas} h` : `${horas} h ${resto} min`;
+}
+
+/**
  * ¿Esta publicación termina hoy?
  *
  * Es la pregunta que da sentido a SOLO HOY. Una publicación sin caducidad

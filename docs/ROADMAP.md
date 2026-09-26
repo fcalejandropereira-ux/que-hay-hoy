@@ -458,6 +458,68 @@ transferencia o en efectivo y la administración registra el periodo. Ver
 
 ---
 
+## Revisión general y rediseño (2026-09-25)
+
+A petición del dueño, entre la Fase 9 y lo siguiente: revisar que todo
+funcione, añadir funciones sencillas y rediseñar la web entera. Todo se
+comprobó con pruebas que fallaban antes y pasan después, contra la base de
+datos real y con un negocio de prueba que nunca llegó a ser público.
+
+**Fallos encontrados y arreglados**
+
+- **Las promociones nunca guardaron su oferta.** Descuento, código,
+  condiciones y unidades se perdían desde la Fase 5: un `upsert` pedía
+  permiso para actualizar `post_id`, que la migración no concede. Ver la nota
+  del [ADR 0017](decisions/0017-promociones-tabla-satelite.md).
+- **Una oferta mal rellenada dejaba la promoción a medias**, ocupando el
+  único cupo del plan Gratis: se validaba después de crear la publicación.
+  Ahora se valida antes, y si algo falla al guardarla se deshace.
+- **El contenido retirado por la moderación seguía en la portada, en «Solo
+  hoy» y en las categorías** para su dueño y para la administración. Faltaba
+  `is_hidden` en la consulta del feed. Reproducido en SQL: 0 filas para un
+  visitante, 1 para el dueño.
+- **El dueño veía sus borradores en su perfil público** como si fueran
+  públicos (y lo programado y lo caducado). El perfil tiene ahora su propia
+  consulta, `getPublicBusinessPosts`.
+- **El enlace de confirmación fallaba en otro navegador** —registrarse en
+  Safari y abrir el correo en la app de Gmail— con «solicita uno nuevo», y no
+  había dónde. Las plantillas pasan a `token_hash`
+  ([`supabase/templates/`](../supabase/templates/README.md)) y se añade
+  «Reenviar el correo».
+- **El iPhone hacía zoom en cada formulario** del panel: los cuadros de texto
+  y los desplegables usaban letra de 14 px.
+- **La pantalla de acceso prometía «guardar negocios, productos y
+  promociones»**, que no existe. Ahora dice lo que hay.
+
+**Funciones nuevas**
+
+- **Abierto ahora.** Aplazado desde la Fase 2. Se calcula en hora de la
+  ciudad con los horarios que ya existían, contempla los que cruzan la
+  medianoche, y sale en el perfil, en cada tarjeta, en un filtro del
+  directorio y en un atajo de la portada.
+- **Compartir** un negocio o una publicación con la hoja nativa del móvil
+  (donde está WhatsApp); cada publicación tiene su ancla en el perfil.
+- **Cuenta atrás** en lo que termina hoy, y **copiar el código** de una
+  promoción con un toque.
+- **Cartel con código QR** para el mostrador, listo para imprimir. Ver
+  [ADR 0028](decisions/0028-cartel-con-codigo-qr.md).
+- **«Completa tu perfil»** en el panel: ocho pasos con su porqué.
+- **Reenviar el correo de confirmación.**
+
+**Rediseño**: ver [ADR 0027](decisions/0027-rediseno-la-cartelera.md).
+
+**Pendiente de esta revisión**
+
+- Pegar en Supabase las dos plantillas nuevas (`token_hash`). Hasta entonces,
+  abrir el enlace en otro navegador sigue dando el aviso, que ahora explica
+  que la cuenta seguramente ya está confirmada.
+- La promoción que ya existía se quedó sin su oferta: hay que abrirla en el
+  panel y volver a guardarla con el descuento.
+- La administración no se probó con sesión: las pruebas no pueden darse ese
+  permiso. Solo cambió de marco; lo comprueba el dueño con su cuenta.
+
+---
+
 ## Notas sobre fases posteriores
 
 Antes de enseñar un solo número a un negocio tiene que resolver dos cosas:

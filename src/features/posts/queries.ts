@@ -39,6 +39,35 @@ export async function getBusinessPosts(
   return (data ?? []) as unknown as PostWithPromotion[];
 }
 
+/**
+ * Publicaciones de un negocio tal como las ve el público, lo mire quien lo
+ * mire.
+ *
+ * `getBusinessPosts` deja que RLS decida, y RLS le enseña a un miembro sus
+ * borradores, lo programado, lo caducado y lo retirado, y a la administración
+ * todo lo publicado. En el panel eso es lo que se quiere; en el perfil
+ * público, no: el dueño que abría su perfil veía un borrador como si lo viera
+ * todo el mundo. Encontrado en la revisión del 2026-09-25.
+ */
+export async function getPublicBusinessPosts(
+  businessId: string,
+): Promise<PostWithPromotion[]> {
+  const supabase = await createClient();
+  const now = new Date().toISOString();
+
+  const { data } = await supabase
+    .from("posts")
+    .select(POST_SELECT)
+    .eq("business_id", businessId)
+    .eq("status", "published")
+    .eq("is_hidden", false)
+    .lte("starts_at", now)
+    .or(`ends_at.is.null,ends_at.gt.${now}`)
+    .order("starts_at", { ascending: false });
+
+  return (data ?? []) as unknown as PostWithPromotion[];
+}
+
 export async function requirePost(
   businessId: string,
   postId: string,
@@ -70,10 +99,17 @@ const FEED_SELECT = `id, business_id, type, title, body, image_url, product_id, 
 /**
  * Lo que está vigente ahora mismo en la ciudad. Es el Home.
  *
- * Las tres condiciones de vigencia se repiten aquí aunque RLS ya las aplique
+ * Las cuatro condiciones de vigencia se repiten aquí aunque RLS ya las aplique
  * para quien no tiene sesión. No es desconfianza: un miembro de un negocio SÍ
- * puede ver sus borradores y su contenido programado, y no debe encontrárselos
- * mezclados en un feed público. Es criterio de producto, no seguridad.
+ * puede ver sus borradores, su contenido programado y lo que la plataforma le
+ * retiró, y la administración ve todo lo publicado. Ninguno de los dos debe
+ * encontrárselo mezclado en un feed público. Es criterio de producto, no
+ * seguridad.
+ *
+ * `is_hidden` faltaba hasta la revisión del 2026-09-25: llegó en la Fase 7,
+ * después de esta consulta, y una publicación retirada seguía saliendo en el
+ * Home a su dueño y a la administración. Reproducido en SQL con la cuenta del
+ * dueño: 0 filas para un visitante, 1 para él.
  */
 export async function getLivePosts(options?: {
   limit?: number;
@@ -94,6 +130,7 @@ export async function getLivePosts(options?: {
     .from("posts")
     .select(FEED_SELECT)
     .eq("status", "published")
+    .eq("is_hidden", false)
     .eq("business.status", "approved")
     .lte("starts_at", now)
     .limit(options?.limit ?? 12);

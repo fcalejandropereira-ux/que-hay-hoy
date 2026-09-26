@@ -50,11 +50,19 @@ async function isMember(
   return Boolean(data);
 }
 
+type DatosPromocion = z.infer<typeof promotionSchema>;
+
 /**
  * Convierte el formulario en las columnas de la tabla.
  *
  * Las fechas llegan como hora de pared sin zona y se interpretan en la zona de
  * la ciudad, no en la del servidor. Ver `src/lib/datetime.ts`.
+ *
+ * Si es una promoción, sus campos se validan **aquí**, antes de escribir nada.
+ * Hasta la revisión del 2026-09-25 se validaban después de crear el post: un
+ * porcentaje vacío dejaba la publicación creada y sin descuento, y al
+ * corregirlo y guardar otra vez, el plan Gratis respondía que la única
+ * promoción ya estaba ocupada — por la que había quedado a medias.
  */
 function parsePost(formData: FormData) {
   const parsed = postSchema.safeParse({
@@ -89,7 +97,22 @@ function parsePost(formData: FormData) {
     }
   }
 
+  let promocion: DatosPromocion | null = null;
+  if (parsed.data.type === "promotion") {
+    const oferta = parsePromotion(formData);
+    if (!oferta.success) {
+      return {
+        errores: z.flattenError(oferta.error).fieldErrors as Record<
+          string,
+          string[]
+        >,
+      };
+    }
+    promocion = oferta.data;
+  }
+
   return {
+    promocion,
     valores: {
       type: parsed.data.type,
       title: parsed.data.title,
@@ -149,9 +172,14 @@ export async function createPostAction(
     };
   }
 
-  if (parsed.valores.type === "promotion") {
-    const errores = await syncPromotion(supabase, creada.id, formData);
-    if (errores) return { fieldErrors: errores };
+  if (parsed.promocion) {
+    const errores = await syncPromotion(supabase, creada.id, parsed.promocion);
+    if (errores) {
+      // Sin su oferta, la promoción no está completa: se deshace para que
+      // volver a intentarlo no deje dos, ni ocupe el cupo del plan Gratis.
+      await supabase.from("posts").delete().eq("id", creada.id);
+      return { fieldErrors: errores };
+    }
   }
 
   revalidatePath("/mi-negocio", "layout");
@@ -187,11 +215,9 @@ export async function updatePostAction(
     return { fieldErrors: { image: [imagen.error] } };
   }
 
-  const esPromocion = parsed.valores.type === "promotion";
-
   // Si deja de ser promoción hay que soltar la fila satélite ANTES: la clave
   // ajena compuesta bloquea el cambio de tipo mientras exista.
-  if (!esPromocion) {
+  if (!parsed.promocion) {
     await removePromotion(supabase, postId);
   }
 
@@ -213,8 +239,8 @@ export async function updatePostAction(
   }
 
   // Y si lo es, después: la fila necesita que el post ya sea de tipo promoción.
-  if (esPromocion) {
-    const errores = await syncPromotion(supabase, postId, formData);
+  if (parsed.promocion) {
+    const errores = await syncPromotion(supabase, postId, parsed.promocion);
     if (errores) return { fieldErrors: errores };
   }
 
@@ -319,22 +345,9 @@ async function maybeUploadImage(
   return { url: publicUrl };
 }
 
-/**
- * Deja la promoción del post exactamente como dice el formulario.
- *
- * Devuelve errores por campo, o null si fue bien.
- *
- * El orden importa y no es intercambiable: la clave ajena compuesta impide
- * cambiar el tipo de una publicación mientras tenga fila en `promotions`. Por
- * eso, cuando deja de ser promoción, primero se borra la fila y después se
- * actualiza el post; y cuando pasa a serlo, al revés.
- */
-async function syncPromotion(
-  supabase: Supabase,
-  postId: string,
-  formData: FormData,
-): Promise<Record<string, string[]> | null> {
-  const parsed = promotionSchema.safeParse({
+/** Los campos de la promoción tal como llegan del formulario. */
+function parsePromotion(formData: FormData) {
+  return promotionSchema.safeParse({
     discountType: readField(formData, "discountType") || "other",
     discountValue: readField(formData, "discountValue"),
     promoPrice: readField(formData, "promoPrice"),
@@ -342,28 +355,70 @@ async function syncPromotion(
     code: readField(formData, "code"),
     stock: readField(formData, "stock"),
   });
+}
 
-  if (!parsed.success) {
-    return z.flattenError(parsed.error).fieldErrors as Record<string, string[]>;
-  }
-
-  const fila = {
-    post_id: postId,
-    discount_type: parsed.data.discountType,
-    discount_value: parsed.data.discountValue ?? null,
-    promo_price: parsed.data.promoPrice ?? null,
-    conditions: parsed.data.conditions ?? null,
-    code: parsed.data.code ? parsed.data.code : null,
-    stock: parsed.data.stock ?? null,
+/**
+ * Deja la promoción del post exactamente como dice el formulario, con los
+ * datos **ya validados** por `parsePost`.
+ *
+ * Devuelve errores por campo, o null si fue bien. A estas alturas solo puede
+ * fallar la base de datos.
+ *
+ * El orden importa y no es intercambiable: la clave ajena compuesta impide
+ * cambiar el tipo de una publicación mientras tenga fila en `promotions`. Por
+ * eso, cuando deja de ser promoción, primero se borra la fila y después se
+ * actualiza el post; y cuando pasa a serlo, al revés.
+ *
+ * **Actualizar y, si no había fila, insertar — nunca `upsert`.** Hasta la
+ * revisión del 2026-09-25 era un `upsert`, y PostgREST lo traduce a
+ * `INSERT … ON CONFLICT DO UPDATE SET post_id = …, discount_type = …`: pide
+ * permiso para *actualizar* `post_id`, y la migración de promociones solo lo
+ * concede para *insertarla* (una oferta no se muda de publicación). Postgres
+ * rechazaba la sentencia entera con un 42501, así que **ninguna promoción
+ * guardó nunca su descuento, su código ni sus condiciones**: la publicación
+ * se creaba y la oferta no. Reproducido en SQL con la cuenta de un negocio:
+ * el `upsert` falla y la actualización sin `post_id` funciona.
+ */
+async function syncPromotion(
+  supabase: Supabase,
+  postId: string,
+  promocion: DatosPromocion,
+): Promise<Record<string, string[]> | null> {
+  const datos = {
+    discount_type: promocion.discountType,
+    discount_value: promocion.discountValue ?? null,
+    promo_price: promocion.promoPrice ?? null,
+    conditions: promocion.conditions ?? null,
+    code: promocion.code ? promocion.code : null,
+    stock: promocion.stock ?? null,
   };
 
-  const { error } = await supabase
+  // Se pide la fila de vuelta para saber si existía: sin ella, un UPDATE que
+  // no encuentra nada no da error y no habría forma de distinguirlo.
+  const { data: actualizadas, error: errorActualizar } = await supabase
     .from("promotions")
-    .upsert(fila, { onConflict: "post_id" });
+    .update(datos)
+    .eq("post_id", postId)
+    .select("post_id");
 
-  return error
-    ? { discountType: ["No pudimos guardar los datos de la promoción."] }
-    : null;
+  let error = errorActualizar;
+
+  if (!error && (actualizadas?.length ?? 0) === 0) {
+    ({ error } = await supabase
+      .from("promotions")
+      .insert({ post_id: postId, ...datos }));
+  }
+
+  if (error) {
+    // Que quede en el registro del servidor: un mensaje genérico en pantalla
+    // y nada en el registro es justo lo que escondió este fallo diez días.
+    console.warn(
+      `[promociones] no se pudo guardar la oferta (${error.code}): ${error.message}`,
+    );
+    return { discountType: ["No pudimos guardar los datos de la promoción."] };
+  }
+
+  return null;
 }
 
 /** Quita la fila de promoción, si la hay. Necesario antes de cambiar de tipo. */

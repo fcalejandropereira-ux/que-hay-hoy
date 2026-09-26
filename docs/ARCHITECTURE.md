@@ -147,7 +147,8 @@ del negocio y la administración se repintan a la vez.
 | Semillas y tokens          | `src/app/globals.css`                              |
 | Logo, chispas, nombre      | `src/components/brand/logo.tsx`                    |
 | Encabezado de sección      | `src/components/brand/section-title.tsx`           |
-| Banda de categorías        | `src/features/categories/components/category-band` |
+| Fila de categorías         | `src/features/categories/components/category-rail` |
+| Cabecera, barra de abajo   | `src/components/layout/` (`site-shell.tsx`)        |
 | Generación de los archivos | `scripts/marca.mjs` (a mano, no en cada build)     |
 
 Dos reglas que no son de gusto:
@@ -157,9 +158,21 @@ Dos reglas que no son de gusto:
   `Badge`. Usarla para otra cosa la vacía de significado.
 
 Cinco gestos de marca, todos en CSS y todos apagados con
-`prefers-reduced-motion`: el sol de la portada, el grano del papel, la banda
-que desfila, la tarjeta que se levanta y el latido de la chispa — que es lo
-único que se mueve en toda la web.
+`prefers-reduced-motion`: el sol de las pantallas de puerta, el grano del
+papel, **la etiqueta** (la pegatina de precio, solo para ofertas), la
+tarjeta que se levanta y el latido de la chispa — que es lo único que se
+mueve por su cuenta en toda la web.
+
+Desde el rediseño ([ADR 0027](decisions/0027-rediseno-la-cartelera.md)):
+
+- **Una sección de noche es una sección con la clase `dark`.** Todos los
+  tokens cambian dentro, así que no hace falta pintar nada a mano.
+- **En el móvil la navegación está abajo**, en una barra fija; el perfil de
+  un negocio la sustituye por su barra de contacto
+  (`data-barra-acciones`).
+- **Botones de 40 px y campos de 44 px con letra de 16 px**, para el dedo y
+  para que el iPhone no haga zoom al escribir.
+- **`buttonVariants` fuera de `Button`, siempre dentro de `cn(...)`.**
 
 Ver [ADR 0022](decisions/0022-identidad-visual.md).
 

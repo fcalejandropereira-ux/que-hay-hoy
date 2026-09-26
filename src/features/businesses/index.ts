@@ -3,8 +3,23 @@ export {
   saveBusinessHoursAction,
   updateBusinessAction,
 } from "./actions";
+export {
+  diaDeHoy,
+  estaAbierto,
+  estadoApertura,
+  type EstadoApertura as EstadoAperturaTipo,
+  type Tramo,
+} from "./apertura";
+export { EstadoApertura } from "./components/apertura";
+export { ProfileChecklist } from "./components/profile-checklist";
+export { pasosDelPerfil, type PasoPerfil } from "./perfil-completo";
 export { BusinessCard } from "./components/business-card";
-export { BusinessContact } from "./components/business-contact";
+export {
+  BusinessActions,
+  BusinessContactBar,
+  BusinessLinks,
+  DirectionsLink,
+} from "./components/business-contact";
 export { BusinessHoursTable } from "./components/business-hours-table";
 export {
   BusinessStatusBadge,
@@ -26,6 +41,7 @@ export {
 export type {
   Business,
   BusinessHour,
+  BusinessHourRange,
   BusinessRef,
   BusinessRole,
   BusinessStatus,

@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
-import { PackageIcon, PlusIcon } from "lucide-react";
+import {
+  ChevronRightIcon,
+  ImageIcon,
+  PackageIcon,
+  PlusIcon,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Flash } from "@/components/form/flash";
@@ -26,10 +32,10 @@ export default async function ProductosPage(
   const searchParams = await props.searchParams;
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-6 py-12">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
       <Link
         href={`/mi-negocio/${business.id}`}
-        className="text-sm text-muted-foreground hover:underline"
+        className="-ml-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       >
         ← {business.name}
       </Link>
@@ -40,7 +46,9 @@ export default async function ProductosPage(
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Catálogo</h1>
+          <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
+            Catálogo
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {products.length === 0
               ? "Todavía no tienes productos."
@@ -69,7 +77,7 @@ export default async function ProductosPage(
 
       <div className="mt-8 grid gap-3">
         {products.length === 0 ? (
-          <div className="grid justify-items-center gap-3 rounded-xl border border-dashed border-border px-6 py-16 text-center">
+          <div className="grid justify-items-center gap-3 rounded-3xl border border-dashed border-border px-6 py-16 text-center">
             <PackageIcon className="size-6 text-muted-foreground" aria-hidden />
             <p className="text-sm text-muted-foreground">
               Añade lo que vendes para que la gente sepa qué puede encontrar.
@@ -80,10 +88,26 @@ export default async function ProductosPage(
             <Link
               key={product.id}
               href={`/mi-negocio/${business.id}/productos/${product.id}`}
-              className="flex flex-wrap items-center gap-3 rounded-xl border border-border p-4 transition-colors hover:bg-muted/40"
+              className="tarjeta-marca group flex items-center gap-4 rounded-3xl border border-border bg-card p-3 pr-2"
             >
+              <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-secondary">
+                {product.image_url ? (
+                  <Image
+                    src={product.image_url}
+                    alt=""
+                    fill
+                    sizes="64px"
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="flex size-full items-center justify-center text-muted-foreground">
+                    <ImageIcon className="size-5" aria-hidden />
+                  </div>
+                )}
+              </div>
+
               <div className="min-w-0 flex-1">
-                <span className="font-medium">{product.name}</span>
+                <span className="font-semibold">{product.name}</span>
 
                 {/* En qué categorías se encuentra, para que no haya que abrir
                     el producto para saberlo. */}
@@ -101,9 +125,18 @@ export default async function ProductosPage(
                 <Badge variant="secondary">Agotado</Badge>
               )}
 
-              <span className="text-sm text-muted-foreground">
-                {formatPrice(product.price) ?? "A consultar"}
+              <span className="font-display font-black">
+                {formatPrice(product.price) ?? (
+                  <span className="font-sans text-sm font-normal text-muted-foreground">
+                    A consultar
+                  </span>
+                )}
               </span>
+
+              <ChevronRightIcon
+                className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                aria-hidden
+              />
             </Link>
           ))
         )}

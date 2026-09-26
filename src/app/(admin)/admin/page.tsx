@@ -50,9 +50,9 @@ export default async function AdminPage() {
   ];
 
   return (
-    <div className="mx-auto grid w-full max-w-4xl gap-6 px-6 py-12">
+    <div className="mx-auto grid w-full max-w-4xl gap-6 px-4 py-8 sm:px-6 sm:py-12">
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight">
+        <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
           Administración
         </h1>
         <p className="mt-1 text-muted-foreground">

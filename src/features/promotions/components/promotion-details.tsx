@@ -1,8 +1,5 @@
-import { TicketIcon } from "lucide-react";
-
-import { Badge } from "@/components/ui/badge";
-
 import type { Promotion } from "../types";
+import { PromoCode } from "./promo-code";
 
 /**
  * La letra pequeña de una promoción: condiciones, código y unidades.
@@ -19,27 +16,24 @@ export function PromotionDetails({ promotion }: { promotion: Promotion }) {
   if (!hayAlgo) return null;
 
   return (
-    <div className="mt-1 grid gap-2 rounded-lg border border-border p-3">
+    <div className="grid gap-2.5 rounded-2xl bg-secondary/60 p-3">
       {promotion.conditions && (
         <p className="text-sm text-muted-foreground">{promotion.conditions}</p>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
-        {promotion.code && (
-          <Badge variant="outline">
-            <TicketIcon aria-hidden />
-            <span className="font-mono">{promotion.code}</span>
-          </Badge>
-        )}
+      {(promotion.code || promotion.stock !== null) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {promotion.code && <PromoCode code={promotion.code} />}
 
-        {promotion.stock !== null && (
-          <span className="text-sm text-muted-foreground">
-            {promotion.stock === 0
-              ? "Agotada"
-              : `Quedan ${promotion.stock} ${promotion.stock === 1 ? "unidad" : "unidades"}`}
-          </span>
-        )}
-      </div>
+          {promotion.stock !== null && (
+            <span className="text-sm font-medium">
+              {promotion.stock === 0
+                ? "Agotada"
+                : `Quedan ${promotion.stock} ${promotion.stock === 1 ? "unidad" : "unidades"}`}
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }
