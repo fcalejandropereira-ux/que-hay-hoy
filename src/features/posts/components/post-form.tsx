@@ -17,7 +17,6 @@ import {
   DISCOUNT_TYPE_HINT,
   DISCOUNT_TYPE_LABEL,
 } from "@/features/promotions/utils";
-import { isoToLocalInput } from "@/lib/datetime";
 import type { FormState } from "@/lib/forms";
 
 import { POST_IMAGE_MAX_BYTES } from "../schemas";
@@ -27,6 +26,7 @@ import {
   POST_TYPE_LABEL,
   POST_STATUS_LABEL,
 } from "../utils";
+import { CuandoEs } from "./cuando-es";
 
 type PostAction = (state: FormState, formData: FormData) => Promise<FormState>;
 
@@ -36,6 +36,7 @@ export function PostForm({
   products,
   post,
   defaultStartsAt,
+  defaultDay,
   submitLabel,
 }: {
   action: PostAction;
@@ -43,10 +44,18 @@ export function PostForm({
   products: Product[];
   post?: PostWithPromotion;
   defaultStartsAt: string;
+  /** Hoy en la ciudad, calculado en el servidor como `defaultStartsAt`. */
+  defaultDay: string;
   submitLabel: string;
 }) {
   const { state, formProps } = useFormAction(action);
   const [type, setType] = useState<PostType>(post?.type ?? "promotion");
+  // Un evento casi siempre tiene hora: al elegirlo se propone «A una hora»,
+  // salvo que el negocio ya haya decidido el horario.
+  const [conHora, setConHora] = useState(
+    post ? post.time_start !== null : false,
+  );
+  const [horaTocada, setHoraTocada] = useState(Boolean(post));
   const [discountType, setDiscountType] = useState<DiscountType>(
     post?.promotion?.discount_type ?? "percentage",
   );
@@ -62,7 +71,11 @@ export function PostForm({
           id="type"
           name="type"
           value={type}
-          onChange={(event) => setType(event.target.value as PostType)}
+          onChange={(event) => {
+            const nuevo = event.target.value as PostType;
+            setType(nuevo);
+            if (!horaTocada) setConHora(nuevo === "event");
+          }}
         >
           {POST_TYPES_DISPONIBLES.map((value) => (
             <option key={value} value={value}>
@@ -289,41 +302,17 @@ export function PostForm({
         errors={state.fieldErrors?.image}
       />
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-2">
-          <Label htmlFor="startsAt">Se publica</Label>
-          <Input
-            id="startsAt"
-            name="startsAt"
-            type="datetime-local"
-            required
-            defaultValue={
-              post ? isoToLocalInput(post.starts_at) : defaultStartsAt
-            }
-          />
-          <FieldError
-            id="startsAt-error"
-            errors={state.fieldErrors?.startsAt}
-          />
-        </div>
-
-        <div className="grid gap-2">
-          <Label htmlFor="endsAt">Deja de mostrarse</Label>
-          <Input
-            id="endsAt"
-            name="endsAt"
-            type="datetime-local"
-            defaultValue={post ? isoToLocalInput(post.ends_at) : ""}
-          />
-          {state.fieldErrors?.endsAt ? (
-            <FieldError id="endsAt-error" errors={state.fieldErrors.endsAt} />
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Opcional. Vacío significa sin caducidad.
-            </p>
-          )}
-        </div>
-      </div>
+      <CuandoEs
+        post={post}
+        state={state}
+        defaultDay={defaultDay}
+        defaultStartsAt={defaultStartsAt}
+        conHora={conHora}
+        onConHora={(valor) => {
+          setConHora(valor);
+          setHoraTocada(true);
+        }}
+      />
 
       <div className="grid gap-2">
         <Label htmlFor="status">Estado</Label>

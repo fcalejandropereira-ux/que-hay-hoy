@@ -17,7 +17,7 @@ import {
   updatePostAction,
 } from "@/features/posts";
 import { getBusinessProducts } from "@/features/products";
-import { isoToLocalInput } from "@/lib/datetime";
+import { cityDate, isoToLocalInput } from "@/lib/datetime";
 
 export const metadata: Metadata = {
   title: "Editar publicación",
@@ -51,6 +51,7 @@ export default async function EditarPublicacionPage(
             products={products}
             post={post}
             defaultStartsAt={isoToLocalInput(post.starts_at)}
+            defaultDay={cityDate()}
             submitLabel="Guardar cambios"
           />
         </CardContent>

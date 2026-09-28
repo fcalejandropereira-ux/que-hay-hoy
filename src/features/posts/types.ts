@@ -6,6 +6,8 @@ import type { Enums, Tables } from "@/types/database";
 export type Post = Tables<"posts">;
 export type PostType = Enums<"post_type">;
 export type PostStatus = Enums<"post_status">;
+/** Cómo ocurre: varios días, un día o cada semana (ADR 0030). */
+export type PostSchedule = Enums<"post_schedule">;
 
 /** Publicación con el producto que destaca, cuando es de ese tipo. */
 export type PostWithProduct = Post & {

@@ -109,9 +109,14 @@ guardados, los reportes y la analítica apuntan todos a `posts`, y añadir un
 tipo nuevo no obliga a tocar esas consultas.
 
 **La temporalidad es parte del diseño, no un añadido**: toda publicación tiene
-`starts_at`, `ends_at` y estado. El concepto SOLO HOY de la Fase 5 acabó
-siendo, tal como se anticipó, una consulta sobre esos campos y no una tabla
-nueva. Ver [`decisions/0018-solo-hoy.md`](decisions/0018-solo-hoy.md).
+`starts_at`, `ends_at` y estado, que dicen cuándo se **ve**. Desde el
+2026-09-28 tiene además cuándo **pasa**: `schedule` (`range` varios días,
+`day` un día, `weekly` cada semana), `occurs_on`, `weekdays` (0 = domingo),
+`time_start` y `duration_minutes`. SOLO HOY es lo que ocurre hoy según esos
+campos, y para `day` la base de datos calcula `ends_at`. Una promoción de
+cada semana es una sola fila. Ver
+[`decisions/0030-solo-hoy-es-lo-que-ocurre-hoy.md`](decisions/0030-solo-hoy-es-lo-que-ocurre-hoy.md),
+que sustituye al [0018](decisions/0018-solo-hoy.md).
 
 `promotions` es la primera tabla satélite. Cuelga de `posts` con `post_id`
 como clave primaria y una **clave ajena compuesta** `(post_id, post_type)` que

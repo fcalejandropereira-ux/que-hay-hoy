@@ -37,3 +37,4 @@ sustituya y se marca la anterior como superada.
 | 0027 | [La cartelera de la ciudad: rediseño para el móvil que se usa en la calle](0027-rediseno-la-cartelera.md)  | —    |
 | 0028 | [El cartel con código QR, y la primera dependencia para dibujarlo](0028-cartel-con-codigo-qr.md)           | —    |
 | 0029 | [Aviso de caducidad del plan Pro](0029-aviso-de-caducidad.md)                                              | 9    |
+| 0030 | [SOLO HOY es lo que ocurre hoy, con su hora](0030-solo-hoy-es-lo-que-ocurre-hoy.md)                        | —    |

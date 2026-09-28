@@ -25,7 +25,7 @@ export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
 /** Lo que añade Pro, dicho en lo que gana el negocio. */
 export const PRO_BENEFITS = [
   "Publicaciones vigentes sin límite.",
-  "Promociones sin límite, todas a la vez en SOLO HOY.",
+  "Promociones sin límite a la vez: de un día, de cada semana y de temporada.",
   "Catálogo sin límite de productos.",
   "Audiencia de 30 y 90 días, día a día y por método de contacto.",
 ] as const;

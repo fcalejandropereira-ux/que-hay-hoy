@@ -31,6 +31,18 @@ const badgeVariants = cva(
          */
         marca: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
         hoy: "bg-destructive font-semibold text-white dark:text-marca-tinta [a]:hover:bg-destructive/90",
+        /**
+         * Los dos momentos de la agenda de «Solo hoy» (ADR 0030), con los
+         * colores que ya tenían ese significado en los horarios:
+         *
+         * `pronto` es brasa, el naranja de «cierra pronto»: algo empieza en
+         * menos de una hora. Avisa sin alarmar, y lleva tinta encima porque
+         * el blanco sobre brasa no se lee (3,4:1).
+         *
+         * `ahora` es el verde de «abierto»: está pasando, se puede ir ya.
+         */
+        pronto: "bg-marca-brasa font-semibold text-marca-tinta",
+        ahora: "bg-abierto font-semibold text-white dark:text-marca-tinta",
       },
     },
     defaultVariants: {

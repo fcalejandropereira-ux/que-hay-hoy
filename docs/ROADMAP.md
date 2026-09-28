@@ -570,6 +570,62 @@ al dar de alta un negocio con una cuenta nueva, y «Reintentar» no hacía nada.
 
 ---
 
+## «Solo hoy», de verdad (2026-09-28)
+
+A petición del dueño, que lo llama el alma del proyecto. Ver
+[ADR 0030](decisions/0030-solo-hoy-es-lo-que-ocurre-hoy.md), que sustituye
+al [0018](decisions/0018-solo-hoy.md).
+
+**Base de datos**
+
+- `posts` sabe cuándo **pasa** algo, además de cuándo se ve: `schedule`
+  (`range`, `day`, `weekly`), `occurs_on`, `weekdays`, `time_start` y
+  `duration_minutes`, con un CHECK que exige a cada forma sus datos.
+- Para lo de un día, `ends_at` lo calcula un trigger que se dispara antes que
+  el de los límites del plan.
+- Lo publicado antes queda como «varios días» y se sigue viendo igual.
+
+**Aplicación**
+
+- Al publicar, **«¿Cuándo es?»**: un solo día, cada semana o varios días
+  seguidos, con «todo el día» o «a una hora» y cuánto dura. Un evento propone
+  hora solo.
+- **Las promociones de cada semana salen solas** en «Solo hoy» los días que
+  tocan, sin volver a publicarlas: son una sola publicación.
+- **«Solo hoy» es la agenda del día**: Empieza pronto, Ahora mismo, Más
+  tarde, y debajo Mañana. Lo de varios días ya no sale ahí, ni su último día.
+- **El aviso en vivo**: «Hoy a las 6:00 p. m.» pasa solo, sin recargar, a
+  «Empieza en 1 hora» (brasa, la chispa latiendo, la tarjeta encendida), a
+  «Ahora mismo» (verde) y a «Ya terminó».
+- **«Añadir a mi calendario»**: un `.ics` con aviso una hora antes, y lo
+  semanal como serie. La alerta que llega sin tener la web abierta.
+- `/promociones`: todas las promociones vigentes, que antes estaban debajo
+  de «Solo hoy».
+- La portada: la franja «Termina hoy» pasa a «Solo hoy», con el mismo orden y
+  los mismos avisos.
+- El perfil del negocio pone primero lo que ocurre hoy; el panel dice de cada
+  publicación cuándo es y si sale en «Solo hoy».
+
+**Comprobado**
+
+- La migración, antes de aplicarla, en una transacción deshecha: el fin
+  calculado (también cruzando la medianoche), doce combinaciones inválidas
+  rechazadas, el orden de los triggers y los permisos del dueño.
+- La agenda (30 casos, con el ejemplo del dueño: a las 5 un evento de las 6
+  dice «Empieza en 1 hora») y el `.ics`, leído con una librería de calendario
+  independiente (9 casos: zona horaria, series, «hasta», tildes).
+- En el navegador, con una cuenta y un negocio de prueba: publicar cada forma
+  por el formulario, los errores sin perder lo escrito, las pantallas, el
+  aviso cambiando solo de «Hoy a las 4:25» a «Empieza en 1 hora» con la
+  tarjeta encendida, y editar. Todo borrado después.
+
+**Pendiente, a propósito**
+
+- Saltarse un día concreto de una semanal (un festivo).
+- Un punto en la pestaña «Hoy» cuando algo empieza pronto.
+
+---
+
 ## Notas sobre fases posteriores
 
 Antes de enseñar un solo número a un negocio tiene que resolver dos cosas:

@@ -1,12 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { CalendarIcon, StoreIcon } from "lucide-react";
+import {
+  CalendarIcon,
+  CalendarPlusIcon,
+  RepeatIcon,
+  StoreIcon,
+} from "lucide-react";
 import { cn } from "cn";
 
 import { Chispas } from "@/components/brand/logo";
 import { ShareButton } from "@/components/share/share-button";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { VerifiedBadge } from "@/features/businesses/components/business-status-badge";
 import type { BusinessRef } from "@/features/businesses/types";
 import { formatPrice } from "@/features/products/utils";
@@ -20,9 +26,11 @@ import {
   haceCuanto,
 } from "@/lib/datetime";
 
+import { cuandoEs, diasDeLaSemana, ocurrenciaDeHoy } from "../agenda";
 import type { PostWithProduct } from "../types";
 import { POST_TYPE_LABEL, endsToday, tiempoRestante } from "../utils";
 import { Countdown } from "./countdown";
+import { Momento } from "./momento";
 
 /**
  * Publicación.
@@ -32,8 +40,10 @@ import { Countdown } from "./countdown";
  * publicación tiene su ancla (`#p-…`). En el perfil del negocio va sin firma,
  * porque ya se sabe de quién es, y con el texto completo.
  *
- * Lo que se dice abajo no es cuándo se publicó sino **hasta cuándo dura**:
- * es lo que decide si merece la pena salir de casa.
+ * Lo que se dice abajo no es cuándo se publicó sino **cuándo es y hasta
+ * cuándo dura**: es lo que decide si merece la pena salir de casa. Lo que
+ * ocurre hoy lleva el aviso en vivo («Empieza en 1 hora»), y lo que tiene
+ * día y hora, un botón para llevárselo al calendario del teléfono.
  */
 export function PostCard({
   post,
@@ -54,6 +64,8 @@ export function PostCard({
   const slugNegocio = business?.slug ?? slug;
   const ruta = slugNegocio ? `/negocios/${slugNegocio}#p-${post.id}` : null;
   const enFeed = Boolean(business);
+  const ahora = new Date();
+  const enAgenda = post.schedule !== "range";
 
   return (
     <article
@@ -164,23 +176,40 @@ export function PostCard({
         {promotion && <PromotionDetails promotion={promotion} />}
 
         <div className="mt-auto flex items-center justify-between gap-2 pt-1">
-          <Vigencia post={post} acabaHoy={acabaHoy} />
+          <Vigencia post={post} acabaHoy={acabaHoy} ahora={ahora} />
 
           {ruta && (
-            <ShareButton
-              path={ruta}
-              titulo={post.title}
-              texto={
-                business
-                  ? `${post.title} — ${business.name}, en ¿Qué hay hoy?`
-                  : `${post.title}, en ¿Qué hay hoy?`
-              }
-              soloIcono
-              variant="ghost"
-              size="icon-sm"
-              etiqueta="Compartir publicación"
-              className="relative z-10 -mr-1.5 shrink-0"
-            />
+            <div className="relative z-10 -mr-1.5 flex shrink-0 items-center">
+              {enAgenda && (
+                // Un enlace normal, no `Link`: es un archivo, no una página, y
+                // el iPhone lo abre con «Añadir al calendario».
+                <a
+                  href={`/api/calendario/${post.id}`}
+                  rel="nofollow"
+                  aria-label="Añadir a mi calendario"
+                  title="Añadir a mi calendario"
+                  className={cn(
+                    buttonVariants({ variant: "ghost", size: "icon-sm" }),
+                  )}
+                >
+                  <CalendarPlusIcon aria-hidden />
+                </a>
+              )}
+              <ShareButton
+                path={ruta}
+                titulo={post.title}
+                texto={
+                  business
+                    ? `${post.title} — ${business.name}, en ¿Qué hay hoy?`
+                    : `${post.title}, en ¿Qué hay hoy?`
+                }
+                soloIcono
+                variant="ghost"
+                size="icon-sm"
+                etiqueta="Compartir publicación"
+                className="shrink-0"
+              />
+            </div>
           )}
         </div>
       </div>
@@ -191,10 +220,43 @@ export function PostCard({
 function Vigencia({
   post,
   acabaHoy,
+  ahora,
 }: {
   post: PostWithProduct;
   acabaHoy: boolean;
+  ahora: Date;
 }) {
+  // Lo que es de un día o de cada semana se dice por cuándo ocurre, no por
+  // cuándo deja de verse (ADR 0030).
+  if (post.schedule !== "range") {
+    const cada =
+      post.schedule === "weekly" && post.weekdays
+        ? diasDeLaSemana(post.weekdays)
+        : null;
+    const ocurrencia = ocurrenciaDeHoy(post, ahora);
+
+    if (ocurrencia) {
+      return (
+        <Momento
+          ocurrencia={ocurrencia}
+          ahora={ahora.toISOString()}
+          cada={cada}
+        />
+      );
+    }
+
+    const cuando = cuandoEs(post, ahora);
+    if (cuando) {
+      const Icono = post.schedule === "weekly" ? RepeatIcon : CalendarIcon;
+      return (
+        <p className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <Icono className="size-3.5 shrink-0" aria-hidden />
+          {cuando}
+        </p>
+      );
+    }
+  }
+
   if (acabaHoy && post.ends_at) {
     return (
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">

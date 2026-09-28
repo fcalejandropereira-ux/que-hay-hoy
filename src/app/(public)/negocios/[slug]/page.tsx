@@ -21,7 +21,11 @@ import {
 } from "@/features/businesses";
 import { CategoryIcon } from "@/features/categories";
 import { ReportForm } from "@/features/moderation";
-import { PostCard, getPublicBusinessPosts } from "@/features/posts";
+import {
+  PostCard,
+  getPublicBusinessPosts,
+  ocurrenciaDeHoy,
+} from "@/features/posts";
 import { ProductCard, getBusinessProducts } from "@/features/products";
 
 export async function generateMetadata(
@@ -64,11 +68,18 @@ export default async function NegocioPage(
     notFound();
   }
 
-  const [posts, products, user] = await Promise.all([
+  const [publicadas, products, user] = await Promise.all([
     getPublicBusinessPosts(business.id),
     getBusinessProducts(business.id),
     getCurrentUser(),
   ]);
+
+  // Lo que ocurre hoy —el evento de esta noche, la promoción de los martes
+  // si es martes— va primero, con su aviso; lo demás, de lo más nuevo a lo
+  // más antiguo.
+  const ahora = new Date();
+  const hoy = publicadas.filter((post) => ocurrenciaDeHoy(post, ahora));
+  const posts = [...hoy, ...publicadas.filter((post) => !hoy.includes(post))];
   const enRevision = business.status !== "approved";
   const hours = business.hours ?? [];
 
@@ -175,7 +186,7 @@ export default async function NegocioPage(
             <section className="mt-14">
               <SectionTitle
                 titulo="Lo que hay hoy"
-                lead="Promociones y novedades vigentes ahora mismo."
+                lead="Lo de hoy primero, y lo que ya tiene anunciado."
               />
               {posts.length > 0 ? (
                 <div className="mt-6 grid gap-5 sm:grid-cols-2">

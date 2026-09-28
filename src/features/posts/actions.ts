@@ -14,17 +14,27 @@ import {
   limitMessage,
   planLimitMessage,
 } from "@/features/plans/utils";
-import { localInputToIso } from "@/lib/datetime";
-import { readField, type FormState } from "@/lib/forms";
+import {
+  addDays,
+  cityDate,
+  cityWallToIso,
+  isCalendarDay,
+  localInputToIso,
+  weekdayOf,
+} from "@/lib/datetime";
+import { readField, readFields, type FormState } from "@/lib/forms";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
+import { ocurrenciaDelDia } from "./agenda";
 import {
   POST_IMAGE_MAX_BYTES,
   POST_IMAGE_MIME_TYPES,
+  horarioSchema,
   postSchema,
   promotionSchema,
 } from "./schemas";
+import type { PostSchedule } from "./types";
 
 type Supabase = SupabaseClient<Database>;
 
@@ -75,26 +85,42 @@ function parsePost(formData: FormData) {
     status: readField(formData, "status"),
   });
 
-  if (!parsed.success) {
-    return { errores: z.flattenError(parsed.error).fieldErrors };
+  // Un formulario abierto antes de que existiera la agenda no manda
+  // `schedule`: se guarda como lo que era entonces, varios días.
+  const horario = horarioSchema.safeParse({
+    schedule: readField(formData, "schedule") || "range",
+    occursOn: readField(formData, "occursOn"),
+    weekdays: readFields(formData, "weekdays"),
+    conHora: readField(formData, "horario") === "hora",
+    timeStart: readField(formData, "timeStart"),
+    duration: readField(formData, "duration"),
+    until: readField(formData, "until"),
+  });
+
+  // Los dos a la vez: quien se equivoca en el título y en la hora tiene que
+  // enterarse de las dos cosas en un solo envío.
+  if (!parsed.success || !horario.success) {
+    return {
+      errores: {
+        ...(parsed.success ? {} : z.flattenError(parsed.error).fieldErrors),
+        ...(horario.success ? {} : z.flattenError(horario.error).fieldErrors),
+      } as Record<string, string[]>,
+    };
   }
 
   const startsAt = localInputToIso(parsed.data.startsAt);
   if (!startsAt) {
-    return { errores: { startsAt: ["La fecha de inicio no es válida."] } };
+    return { errores: { startsAt: ["La fecha de publicación no es válida."] } };
   }
 
-  let endsAt: string | null = null;
-  if (parsed.data.endsAt) {
-    endsAt = localInputToIso(parsed.data.endsAt);
-    if (!endsAt) {
-      return { errores: { endsAt: ["La fecha de fin no es válida."] } };
-    }
-    if (new Date(endsAt) <= new Date(startsAt)) {
-      return {
-        errores: { endsAt: ["La fecha de fin debe ser posterior al inicio."] },
-      };
-    }
+  const vigencia = parseVigencia(
+    horario.data,
+    parsed.data.endsAt,
+    startsAt,
+    parsed.data.status === "published",
+  );
+  if ("errores" in vigencia) {
+    return { errores: vigencia.errores };
   }
 
   let promocion: DatosPromocion | null = null;
@@ -120,8 +146,169 @@ function parsePost(formData: FormData) {
       product_id:
         parsed.data.type === "product" ? (parsed.data.productId ?? null) : null,
       starts_at: startsAt,
-      ends_at: endsAt,
       status: parsed.data.status,
+      ...vigencia.valores,
+    },
+  };
+}
+
+type Vigencia = {
+  schedule: PostSchedule;
+  occurs_on: string | null;
+  weekdays: number[] | null;
+  time_start: string | null;
+  duration_minutes: number | null;
+  ends_at: string | null;
+};
+
+/**
+ * Cuándo ocurre y hasta cuándo se ve, según la forma elegida (ADR 0030).
+ *
+ * - **Varios días**: la fecha de fin la escribe el negocio, como siempre.
+ * - **Un día**: la fecha de fin es el final de lo que se anuncia. La base de
+ *   datos la vuelve a calcular con la misma regla, así que aquí se calcula
+ *   para validar y para que el plan cuente bien el hueco.
+ * - **Cada semana**: se ve hasta el final del día «hasta», o siempre.
+ *
+ * Lo que ya pasó se rechaza solo si se va a publicar: guardar como borrador
+ * o archivar un evento de la semana pasada tiene que seguir funcionando.
+ */
+function parseVigencia(
+  horario: z.infer<typeof horarioSchema>,
+  endsAtLocal: string | undefined,
+  startsAt: string,
+  publicada: boolean,
+): { valores: Vigencia } | { errores: Record<string, string[]> } {
+  const ahora = Date.now();
+  const sinAgenda = {
+    occurs_on: null,
+    weekdays: null,
+    time_start: null,
+    duration_minutes: null,
+  };
+
+  if (horario.schedule === "range") {
+    let endsAt: string | null = null;
+    if (endsAtLocal) {
+      endsAt = localInputToIso(endsAtLocal);
+      if (!endsAt) {
+        return { errores: { endsAt: ["La fecha de fin no es válida."] } };
+      }
+      if (new Date(endsAt) <= new Date(startsAt)) {
+        return {
+          errores: {
+            endsAt: ["La fecha de fin debe ser posterior a la publicación."],
+          },
+        };
+      }
+    }
+    return { valores: { schedule: "range", ...sinAgenda, ends_at: endsAt } };
+  }
+
+  const hora = horario.conHora
+    ? {
+        time_start: horario.timeStart,
+        duration_minutes: Number(horario.duration),
+      }
+    : { time_start: null, duration_minutes: null };
+
+  if (horario.schedule === "day") {
+    if (!isCalendarDay(horario.occursOn)) {
+      return { errores: { occursOn: ["Ese día no existe."] } };
+    }
+
+    // La ocurrencia tal cual, sin recortarla por la publicación: se compara
+    // con ella justo debajo para poder explicar qué falla.
+    const ocurrencia = ocurrenciaDelDia(
+      {
+        schedule: "day",
+        occurs_on: horario.occursOn,
+        weekdays: null,
+        ...hora,
+        starts_at: new Date(0).toISOString(),
+        ends_at: null,
+      },
+      horario.occursOn,
+    );
+    if (!ocurrencia) {
+      return { errores: { occursOn: ["Ese día no es válido."] } };
+    }
+
+    const fin = Date.parse(ocurrencia.fin);
+    if (publicada && fin <= ahora) {
+      return {
+        errores: {
+          occursOn: [
+            horario.conHora
+              ? "Ese día y esa hora ya pasaron. Elige hoy más tarde o un día que venga."
+              : "Ese día ya pasó. Elige hoy o un día que venga.",
+          ],
+        },
+      };
+    }
+    if (fin <= Date.parse(startsAt)) {
+      return {
+        errores: {
+          startsAt: [
+            "Así se publicaría cuando ya ha terminado. Pon una fecha de publicación anterior.",
+          ],
+        },
+      };
+    }
+
+    return {
+      valores: {
+        schedule: "day",
+        occurs_on: horario.occursOn,
+        weekdays: null,
+        ...hora,
+        ends_at: ocurrencia.fin,
+      },
+    };
+  }
+
+  const dias = [...new Set(horario.weekdays.map(Number))].sort((a, b) => a - b);
+
+  let endsAt: string | null = null;
+  if (horario.until) {
+    endsAt = isCalendarDay(horario.until)
+      ? cityWallToIso(addDays(horario.until, 1), "00:00")
+      : null;
+    if (!endsAt) {
+      return { errores: { until: ["Esa fecha no existe."] } };
+    }
+    if (publicada && Date.parse(endsAt) <= ahora) {
+      return { errores: { until: ["Esa fecha ya pasó."] } };
+    }
+    if (Date.parse(endsAt) <= Date.parse(startsAt)) {
+      return {
+        errores: { until: ["Tiene que ser posterior a la publicación."] },
+      };
+    }
+
+    // Entre la publicación y el «hasta» tiene que caer al menos uno de los
+    // días elegidos; si no, se vería «cada martes» y no llegaría nunca.
+    const desde = cityDate(new Date(startsAt));
+    let cae = false;
+    for (let i = 0; i < 7 && addDays(desde, i) <= horario.until; i++) {
+      if (dias.includes(weekdayOf(addDays(desde, i)))) cae = true;
+    }
+    if (!cae) {
+      return {
+        errores: {
+          until: ["Antes de esa fecha no cae ninguno de los días elegidos."],
+        },
+      };
+    }
+  }
+
+  return {
+    valores: {
+      schedule: "weekly",
+      occurs_on: null,
+      weekdays: dias,
+      ...hora,
+      ends_at: endsAt,
     },
   };
 }
@@ -182,11 +369,7 @@ export async function createPostAction(
     }
   }
 
-  revalidatePath("/mi-negocio", "layout");
-  revalidatePath("/negocios", "layout");
-  // Lo que se publica aparece en el Home y en su categoría.
-  revalidatePath("/", "page");
-  revalidatePath("/categorias", "layout");
+  revalidarDondeSeVe();
   redirect(
     conMensaje(`/mi-negocio/${businessId}/publicaciones`, "publicacion-creada"),
   );
@@ -244,11 +427,7 @@ export async function updatePostAction(
     if (errores) return { fieldErrors: errores };
   }
 
-  revalidatePath("/mi-negocio", "layout");
-  revalidatePath("/negocios", "layout");
-  // Lo que se publica aparece en el Home y en su categoría.
-  revalidatePath("/", "page");
-  revalidatePath("/categorias", "layout");
+  revalidarDondeSeVe();
 
   return { success: "Publicación actualizada." };
 }
@@ -271,11 +450,7 @@ export async function deletePostAction(formData: FormData): Promise<void> {
       .eq("business_id", businessId);
   }
 
-  revalidatePath("/mi-negocio", "layout");
-  revalidatePath("/negocios", "layout");
-  // Lo que se publica aparece en el Home y en su categoría.
-  revalidatePath("/", "page");
-  revalidatePath("/categorias", "layout");
+  revalidarDondeSeVe();
   redirect(
     borrada
       ? conMensaje(
@@ -284,6 +459,16 @@ export async function deletePostAction(formData: FormData): Promise<void> {
         )
       : `/mi-negocio/${businessId}/publicaciones`,
   );
+}
+
+/** Todas las pantallas en las que puede salir una publicación. */
+function revalidarDondeSeVe() {
+  revalidatePath("/mi-negocio", "layout");
+  revalidatePath("/negocios", "layout");
+  revalidatePath("/", "page");
+  revalidatePath("/hoy", "page");
+  revalidatePath("/promociones", "page");
+  revalidatePath("/categorias", "layout");
 }
 
 /**

@@ -430,51 +430,66 @@ export type Database = {
           business_id: string
           created_at: string
           created_by: string | null
+          duration_minutes: number | null
           ends_at: string | null
           hidden_note: string | null
           id: string
           image_url: string | null
           is_hidden: boolean
+          occurs_on: string | null
           product_id: string | null
+          schedule: Database["public"]["Enums"]["post_schedule"]
           starts_at: string
           status: Database["public"]["Enums"]["post_status"]
+          time_start: string | null
           title: string
           type: Database["public"]["Enums"]["post_type"]
           updated_at: string
+          weekdays: number[] | null
         }
         Insert: {
           body?: string | null
           business_id: string
           created_at?: string
           created_by?: string | null
+          duration_minutes?: number | null
           ends_at?: string | null
           hidden_note?: string | null
           id?: string
           image_url?: string | null
           is_hidden?: boolean
+          occurs_on?: string | null
           product_id?: string | null
+          schedule?: Database["public"]["Enums"]["post_schedule"]
           starts_at?: string
           status?: Database["public"]["Enums"]["post_status"]
+          time_start?: string | null
           title: string
           type?: Database["public"]["Enums"]["post_type"]
           updated_at?: string
+          weekdays?: number[] | null
         }
         Update: {
           body?: string | null
           business_id?: string
           created_at?: string
           created_by?: string | null
+          duration_minutes?: number | null
           ends_at?: string | null
           hidden_note?: string | null
           id?: string
           image_url?: string | null
           is_hidden?: boolean
+          occurs_on?: string | null
           product_id?: string | null
+          schedule?: Database["public"]["Enums"]["post_schedule"]
           starts_at?: string
           status?: Database["public"]["Enums"]["post_status"]
+          time_start?: string | null
           title?: string
           type?: Database["public"]["Enums"]["post_type"]
           updated_at?: string
+          weekdays?: number[] | null
         }
         Relationships: [
           {
@@ -947,6 +962,7 @@ export type Database = {
         | "report_accepted"
         | "report_dismissed"
       payment_method: "transfer" | "cash" | "other"
+      post_schedule: "range" | "day" | "weekly"
       post_status: "draft" | "published" | "archived"
       post_type: "promotion" | "product" | "announcement" | "event"
       report_reason:
@@ -1115,6 +1131,7 @@ export const Constants = {
         "report_dismissed",
       ],
       payment_method: ["transfer", "cash", "other"],
+      post_schedule: ["range", "day", "weekly"],
       post_status: ["draft", "published", "archived"],
       post_type: ["promotion", "product", "announcement", "event"],
       report_reason: ["spam", "inappropriate", "misleading", "closed", "other"],

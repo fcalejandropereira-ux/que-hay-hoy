@@ -14,8 +14,16 @@ import {
 } from "@/features/businesses";
 import { CategoryRail, getCategories } from "@/features/categories";
 import { NearbyButton, SearchForm } from "@/features/discovery";
-import { PostCard, getLivePosts, limitPerBusiness } from "@/features/posts";
-import { cityDayRange, formatLongDay, formatTime } from "@/lib/datetime";
+import {
+  PostCard,
+  RefrescarAlVolver,
+  compararMomentos,
+  getAgenda,
+  getLivePosts,
+  limitPerBusiness,
+  momentoDe,
+} from "@/features/posts";
+import { formatLongDay, formatTime } from "@/lib/datetime";
 
 /**
  * La portada.
@@ -32,22 +40,26 @@ import { cityDayRange, formatLongDay, formatTime } from "@/lib/datetime";
  * publica se queda con la pantalla entera.
  *
  * El rediseño (ADR 0027) la ordena como la mira alguien en la calle: primero
- * qué buscar y qué está abierto, después lo que se acaba hoy —en una franja
- * de noche, porque es lo único con prisa—, luego todo lo vigente y los
- * negocios. Los atajos llevan su número: «Abierto ahora (3)» dice más que un
+ * qué buscar y qué está abierto, después «Solo hoy» —en una franja de noche,
+ * porque es lo único con prisa—, luego todo lo vigente y los negocios. Desde
+ * el ADR 0030, la franja es lo que ocurre hoy, con el mismo orden y los
+ * mismos avisos que la pantalla de «Solo hoy». Los atajos llevan su número: «Abierto ahora (3)» dice más que un
  * botón que puede llevar a una pantalla vacía.
  */
 export default async function HomePage() {
-  const dia = cityDayRange();
+  const ahora = new Date();
 
-  const [posts, terminanHoy, categories, businesses] = await Promise.all([
+  const [posts, agenda, categories, businesses] = await Promise.all([
     getLivePosts({ limit: 30 }),
-    getLivePosts({ endsBefore: dia.end, limit: 12 }),
+    getAgenda(ahora),
     getCategories(),
     getApprovedBusinesses(),
   ]);
 
-  const urgentes = limitPerBusiness(terminanHoy, 2).slice(0, 6);
+  const deHoy = agenda.hoy
+    .map((post) => ({ ...post, momento: momentoDe(post.ocurrencia, ahora) }))
+    .sort(compararMomentos);
+  const urgentes = limitPerBusiness(deHoy, 2).slice(0, 6);
   const idsUrgentes = new Set(urgentes.map((post) => post.id));
   const feed = limitPerBusiness(
     posts.filter((post) => !idsUrgentes.has(post.id)),
@@ -64,6 +76,8 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col">
+      <RefrescarAlVolver />
+
       {/* --- Portada ------------------------------------------------------ */}
       <section className="marca-sol marca-grano overflow-hidden">
         <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pt-8 pb-12 sm:px-6 sm:pt-12 md:grid-cols-[1.2fr_0.8fr] md:pt-16 md:pb-20">
@@ -106,12 +120,12 @@ export default async function HomePage() {
               {urgentes.length > 0 && (
                 <Atajo href="/hoy">
                   <Chispas className="marca-latido size-4" />
-                  Termina hoy
-                  <Cuenta n={terminanHoy.length} />
+                  Solo hoy
+                  <Cuenta n={deHoy.length} />
                 </Atajo>
               )}
               {promociones > 0 && (
-                <Atajo href="/hoy#promociones">
+                <Atajo href="/promociones">
                   <PercentIcon
                     className="size-4 text-marca-brasa"
                     aria-hidden
@@ -136,7 +150,7 @@ export default async function HomePage() {
               <Pulso
                 publicaciones={posts.length}
                 abiertos={abiertos.length}
-                terminanHoy={terminanHoy.length}
+                soloHoy={deHoy.length}
               />
             </div>
           </div>
@@ -151,13 +165,13 @@ export default async function HomePage() {
         <CategoryRail categories={categories} max={10} />
       </section>
 
-      {/* --- Termina hoy: la franja de noche ------------------------------ */}
+      {/* --- Solo hoy: la franja de noche --------------------------------- */}
       {urgentes.length > 0 && (
         <section className="dark marca-grano mt-12 bg-background text-foreground">
           <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
             <SectionTitle
-              titulo="Termina hoy"
-              lead="Lo que se acaba esta noche, de lo que menos queda a lo que más."
+              titulo="Solo hoy"
+              lead="Lo que pasa hoy en la ciudad: primero lo que está a punto de empezar."
               icono={<Chispas className="marca-latido size-7 sm:size-8" />}
               accion={<SeeAllLink href="/hoy">Ver todo</SeeAllLink>}
             />
@@ -174,15 +188,15 @@ export default async function HomePage() {
       <section className="mx-auto mt-14 w-full max-w-6xl px-4 sm:px-6">
         <SectionTitle
           titulo={`Hoy en ${siteConfig.city.name}`}
-          lead="Todo lo que está vigente en este momento."
+          lead="Lo que está en marcha y lo que ya está anunciado."
         />
 
         {feed.length === 0 && urgentes.length === 0 ? (
           <Vacio />
         ) : feed.length === 0 ? (
           <p className="mt-6 rounded-3xl border border-dashed border-border p-8 text-center text-muted-foreground">
-            Lo único vigente ahora es lo que termina hoy. Míralo arriba antes de
-            que se acabe.
+            Lo único que hay ahora es lo de hoy. Míralo arriba antes de que se
+            acabe.
           </p>
         ) : (
           <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -275,16 +289,16 @@ function Cuenta({ n }: { n: number }) {
 function Pulso({
   publicaciones,
   abiertos,
-  terminanHoy,
+  soloHoy,
 }: {
   publicaciones: number;
   abiertos: number;
-  terminanHoy: number;
+  soloHoy: number;
 }) {
   const cifras = [
     { n: publicaciones, texto: publicaciones === 1 ? "vigente" : "vigentes" },
     { n: abiertos, texto: abiertos === 1 ? "abierto" : "abiertos" },
-    { n: terminanHoy, texto: "terminan hoy" },
+    { n: soloHoy, texto: "solo hoy" },
   ];
 
   return (
@@ -344,7 +358,8 @@ function ParaNegocios() {
     },
     {
       titulo: "Publica lo de hoy",
-      texto: "Promociones con cuenta atrás, novedades y tu catálogo.",
+      texto:
+        "Eventos con su hora, ofertas de un día y promociones que se repiten solas.",
     },
     {
       titulo: "Mira quién te ve",

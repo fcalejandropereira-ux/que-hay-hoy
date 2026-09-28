@@ -461,6 +461,21 @@ body:has([data-barra-acciones]) [data-barra-navegacion] {
   display: none;
 }
 
+/* «Empieza pronto» enciende la tarjeta entera, no solo su distintivo: es el
+   aviso de «Solo hoy» (ADR 0030) y tiene que verse de pasada, haciendo
+   scroll. Lo decide el propio distintivo, que se actualiza solo en el
+   navegador (`data-momento`), así que la tarjeta se enciende a la hora justa
+   sin recargar. Lo que ya terminó se apaga. Van fuera de las capas para
+   ganar a las utilidades de borde de la tarjeta. */
+.tarjeta-marca:has([data-momento="pronto"]) {
+  outline: 2px solid var(--marca-brasa);
+  outline-offset: 2px;
+}
+
+.tarjeta-marca:has([data-momento="termino"]) {
+  opacity: 0.55;
+}
+
 /* Windows entrega esta preferencia activada de fábrica en muchos equipos, así
    que no es un caso raro: es el estado normal de bastante gente. Todo lo que
    se mueve se para. */

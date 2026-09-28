@@ -80,6 +80,11 @@ qué se construyó y señalar las decisiones pendientes.
   nunca con `type="number"`, que descarta `$15` en silencio.
 - **Una foto se sube con `ImageField`** (o pasando por `reducirImagen`): una
   Server Action no admite más de 4 MB por envío y una foto de móvil pesa más.
+- **SOLO HOY es lo que ocurre hoy, y eso se decide en
+  `features/posts/agenda.ts` y en ningún otro sitio** (ADR 0030).
+  `starts_at`/`ends_at` dicen cuándo se ve una publicación; `schedule`,
+  `occurs_on`, `weekdays`, `time_start` y `duration_minutes`, cuándo pasa.
+  En la agenda, brasa es «empieza pronto» y el verde, «ahora mismo».
 
 ## Dónde va cada cosa
 

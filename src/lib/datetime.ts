@@ -126,6 +126,79 @@ export function haceCuanto(value: string, now = new Date()): string {
   return dias < 7 ? `hace ${dias} días` : `el ${formatDate(value)}`;
 }
 
+/**
+ * El día del calendario de la ciudad en este instante: "2026-09-28".
+ *
+ * Es la otra cara de `cityDayRange`: a las 23:30 en San Miguel ya es mañana
+ * en UTC, y el día que importa es el de aquí.
+ */
+export function cityDate(now = new Date()): string {
+  return new Date(now.getTime() + OFFSET_MS).toISOString().slice(0, 10);
+}
+
+const DIA_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * ¿Es "2026-02-30" un día que existe? `Date.UTC` lo convertiría en el 2 de
+ * marzo sin decir nada; aquí se comprueba que el día vuelve igual.
+ */
+export function isCalendarDay(dia: string): boolean {
+  const match = DIA_RE.exec(dia);
+  if (!match) return false;
+
+  const [, year, month, day] = match.map(Number);
+  const fecha = new Date(Date.UTC(year, month - 1, day));
+  return (
+    fecha.getUTCFullYear() === year &&
+    fecha.getUTCMonth() === month - 1 &&
+    fecha.getUTCDate() === day
+  );
+}
+
+/** "2026-09-28" más `n` días. Aritmética de calendario, sin zona horaria. */
+export function addDays(dia: string, n: number): string {
+  const [year, month, day] = dia.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + n))
+    .toISOString()
+    .slice(0, 10);
+}
+
+/**
+ * Día de la semana de un día del calendario, con la convención de PostgreSQL
+ * (0 = domingo): la misma de `business_hours.weekday` y de `posts.weekdays`.
+ */
+export function weekdayOf(dia: string): number {
+  const [year, month, day] = dia.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+}
+
+/**
+ * Un día y una hora de pared de la ciudad -> instante ISO en UTC. Acepta la
+ * hora como la escribe un `<input type="time">` ("18:00") y como la devuelve
+ * una columna `time` de PostgreSQL ("18:00:00").
+ */
+export function cityWallToIso(dia: string, hora: string): string | null {
+  return localInputToIso(`${dia}T${hora.slice(0, 5)}`);
+}
+
+const weekdayDayMonthFormatter = new Intl.DateTimeFormat("es-SV", {
+  timeZone: "UTC",
+  weekday: "long",
+  day: "numeric",
+  month: "short",
+});
+
+/**
+ * "2026-10-03" -> "sábado, 3 oct". Como `formatDayLabel`, trabaja en UTC
+ * porque recibe un día del calendario, no un instante.
+ */
+export function formatWeekdayDay(dia: string): string {
+  const [year, month, day] = dia.split("-").map(Number);
+  return weekdayDayMonthFormatter.format(
+    new Date(Date.UTC(year, month - 1, day)),
+  );
+}
+
 const dayLabelFormatter = new Intl.DateTimeFormat("es-SV", {
   timeZone: "UTC",
   day: "numeric",

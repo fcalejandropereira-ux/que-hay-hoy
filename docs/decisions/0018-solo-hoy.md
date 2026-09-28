@@ -1,6 +1,11 @@
 # 0018 — SOLO HOY es lo que se acaba, no lo que hay
 
-**Fecha:** 2026-09-15 · **Estado:** aceptada · **Fase:** 5
+**Fecha:** 2026-09-15 · **Estado:** sustituida por [0030](0030-solo-hoy-es-lo-que-ocurre-hoy.md) el 2026-09-28 · **Fase:** 5
+
+> Lo que se acaba hoy dejó de ser SOLO HOY: una promoción de un mes no es de
+> hoy aunque sea su último día. Ahora es lo que **ocurre** hoy, con su hora.
+> Se conserva lo que sigue valiendo de aquí: el día es el de la ciudad, no el
+> del servidor.
 
 ## Contexto
 

@@ -90,6 +90,11 @@ export function tiempoRestante(
   );
 
   if (minutos < 0) return null;
+  return duracionTexto(minutos);
+}
+
+/** Minutos dichos como se leen: "45 min", "2 h", "1 h 30 min". */
+export function duracionTexto(minutos: number): string {
   if (minutos < 1) return "menos de un minuto";
   if (minutos < 60) return `${minutos} min`;
 

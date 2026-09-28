@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireMyBusiness } from "@/features/businesses";
 import { PostForm, createPostAction } from "@/features/posts";
 import { getBusinessProducts } from "@/features/products";
-import { isoToLocalInput } from "@/lib/datetime";
+import { cityDate, isoToLocalInput } from "@/lib/datetime";
 
 export const metadata: Metadata = {
   title: "Nueva publicación",
@@ -42,6 +42,7 @@ export default async function NuevaPublicacionPage(
             businessId={business.id}
             products={products}
             defaultStartsAt={ahora}
+            defaultDay={cityDate()}
             submitLabel="Publicar"
           />
         </CardContent>

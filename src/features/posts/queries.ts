@@ -2,8 +2,10 @@ import "server-only";
 
 import { notFound } from "next/navigation";
 
+import { addDays, cityDate, weekdayOf } from "@/lib/datetime";
 import { createClient } from "@/lib/supabase/server";
 
+import { ocurrenciaDeHoy, ocurrenciaDelDia, type Ocurrencia } from "./agenda";
 import type { FeedPost, PostType, PostWithPromotion } from "./types";
 
 /**
@@ -16,7 +18,7 @@ import type { FeedPost, PostType, PostWithPromotion } from "./types";
 const PROMOTION_EMBED =
   "promotion:promotions!promotions_post_id_fkey(post_id, discount_type, discount_value, promo_price, conditions, code, stock, created_at, updated_at, post_type)";
 
-const POST_SELECT = `id, business_id, type, title, body, image_url, product_id, starts_at, ends_at, status, created_at, updated_at, created_by, product:products(id, name, price, image_url), ${PROMOTION_EMBED}`;
+const POST_SELECT = `id, business_id, type, title, body, image_url, product_id, starts_at, ends_at, schedule, occurs_on, weekdays, time_start, duration_minutes, status, created_at, updated_at, created_by, product:products(id, name, price, image_url), ${PROMOTION_EMBED}`;
 
 /**
  * Publicaciones de un negocio.
@@ -94,7 +96,7 @@ export async function requirePost(
  * `!inner` sobre el negocio hace que la publicación de un negocio no aprobado
  * se excluya, en vez de aparecer con el negocio a null.
  */
-const FEED_SELECT = `id, business_id, type, title, body, image_url, product_id, starts_at, ends_at, status, created_at, updated_at, created_by, business:businesses!inner(id, slug, name, logo_url, is_verified), product:products(id, name, price, image_url), ${PROMOTION_EMBED}`;
+const FEED_SELECT = `id, business_id, type, title, body, image_url, product_id, starts_at, ends_at, schedule, occurs_on, weekdays, time_start, duration_minutes, status, created_at, updated_at, created_by, business:businesses!inner(id, slug, name, logo_url, is_verified), product:products(id, name, price, image_url), ${PROMOTION_EMBED}`;
 
 /**
  * Lo que está vigente ahora mismo en la ciudad. Es el Home.
@@ -116,12 +118,6 @@ export async function getLivePosts(options?: {
   categoryId?: string;
   /** Solo de este tipo. Sin él, los cuatro. */
   type?: PostType;
-  /**
-   * Solo lo que caduca antes de este instante. Es lo que separa "está vigente"
-   * de "se acaba hoy", y lo que hace que SOLO HOY sea una consulta y no una
-   * tabla nueva.
-   */
-  endsBefore?: string;
 }): Promise<FeedPost[]> {
   const supabase = await createClient();
   const now = new Date().toISOString();
@@ -133,21 +129,9 @@ export async function getLivePosts(options?: {
     .eq("is_hidden", false)
     .eq("business.status", "approved")
     .lte("starts_at", now)
+    .or(`ends_at.is.null,ends_at.gt.${now}`)
+    .order("starts_at", { ascending: false })
     .limit(options?.limit ?? 12);
-
-  if (options?.endsBefore) {
-    // Lo que se acaba hoy tiene fecha de fin por definición, así que aquí no
-    // cabe el "o sin caducidad" del caso general.
-    query = query
-      .gt("ends_at", now)
-      .lte("ends_at", options.endsBefore)
-      // De lo que menos queda, primero: es el orden que pide la urgencia.
-      .order("ends_at", { ascending: true });
-  } else {
-    query = query
-      .or(`ends_at.is.null,ends_at.gt.${now}`)
-      .order("starts_at", { ascending: false });
-  }
 
   if (options?.categoryId) {
     query = query.eq("business.category_id", options.categoryId);
@@ -160,4 +144,79 @@ export async function getLivePosts(options?: {
   const { data } = await query;
 
   return (data ?? []) as unknown as FeedPost[];
+}
+
+/** Una publicación de la agenda, con la vez concreta en que ocurre. */
+export type EnAgenda = FeedPost & { ocurrencia: Ocurrencia };
+
+/**
+ * SOLO HOY: lo que ocurre hoy —y, para avisar, lo que ya está anunciado para
+ * mañana—. Ver ADR 0030.
+ *
+ * No es lo que termina hoy (eso era el ADR 0018): una promoción de un mes no
+ * es de hoy por mucho que hoy sea su último día. Es lo que el negocio publicó
+ * para un día, o para ciertos días de cada semana, y le toca hoy.
+ *
+ * La base de datos acota con dos consultas —las de un día, por fecha; las
+ * semanales, por día de la semana— y la aplicación decide el resto con
+ * `ocurrenciaDeHoy`, la misma función que mantiene la cuenta atrás de cada
+ * tarjeta. Se pide también ayer: lo de anoche que cruza la medianoche sigue
+ * siendo de hoy mientras dure.
+ *
+ * Las condiciones de vigencia se repiten por lo mismo que en `getLivePosts`:
+ * el dueño y la administración no deben ver aquí lo que el público no ve.
+ */
+export async function getAgenda(now: Date = new Date()): Promise<{
+  hoy: EnAgenda[];
+  manana: EnAgenda[];
+}> {
+  const supabase = await createClient();
+  const ahora = now.toISOString();
+  const hoy = cityDate(now);
+  const dias = [addDays(hoy, -1), hoy, addDays(hoy, 1)];
+
+  const vigentes = () =>
+    supabase
+      .from("posts")
+      .select(FEED_SELECT)
+      .eq("status", "published")
+      .eq("is_hidden", false)
+      .eq("business.status", "approved")
+      .lte("starts_at", ahora)
+      .or(`ends_at.is.null,ends_at.gt.${ahora}`)
+      .order("starts_at", { ascending: false })
+      .limit(150);
+
+  const [deUnDia, semanales] = await Promise.all([
+    vigentes().eq("schedule", "day").in("occurs_on", dias),
+    vigentes()
+      .eq("schedule", "weekly")
+      .overlaps("weekdays", dias.map(weekdayOf)),
+  ]);
+
+  const posts = [
+    ...(deUnDia.data ?? []),
+    ...(semanales.data ?? []),
+  ] as unknown as FeedPost[];
+
+  const deHoy: EnAgenda[] = [];
+  for (const post of posts) {
+    const ocurrencia = ocurrenciaDeHoy(post, now);
+    if (ocurrencia) deHoy.push({ ...post, ocurrencia });
+  }
+
+  // Lo que ya sale hoy no se repite mañana: una promoción de todos los días
+  // estaría en las dos listas.
+  const yaHoy = new Set(deHoy.map((post) => post.id));
+  const deManana: EnAgenda[] = [];
+  for (const post of posts) {
+    if (yaHoy.has(post.id)) continue;
+    const ocurrencia = ocurrenciaDelDia(post, dias[2]);
+    if (ocurrencia) deManana.push({ ...post, ocurrencia });
+  }
+  deManana.sort(
+    (a, b) => Date.parse(a.ocurrencia.inicio) - Date.parse(b.ocurrencia.inicio),
+  );
+
+  return { hoy: deHoy, manana: deManana };
 }

@@ -9,6 +9,7 @@ import {
   PlusIcon,
 } from "lucide-react";
 
+import { Chispas } from "@/components/brand/logo";
 import { Badge } from "@/components/ui/badge";
 import { Flash } from "@/components/form/flash";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ import { PlanLimitNotice, getPlanStatus, hasRoom } from "@/features/plans";
 import {
   POST_TYPE_LABEL,
   VIGENCIA_LABEL,
+  cuandoEs,
   getBusinessPosts,
   postVigencia,
 } from "@/features/posts";
@@ -56,7 +58,8 @@ export default async function PublicacionesPage(
             Publicaciones
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Novedades y productos que quieres destacar.
+            Lo que es de un día —o se repite cada semana— sale también en «Solo
+            hoy».
             {plan.posts.limit !== null &&
               ` Vigentes: ${plan.posts.used} de ${plan.posts.limit}.`}
           </p>
@@ -138,9 +141,19 @@ export default async function PublicacionesPage(
                   <span className="font-semibold">{post.title}</span>
 
                   <span className="text-sm text-muted-foreground">
-                    {formatDateTime(post.starts_at)}
-                    {post.ends_at ? ` — ${formatDateTime(post.ends_at)}` : ""}
+                    {cuandoEs(post) ??
+                      `${formatDateTime(post.starts_at)}${post.ends_at ? ` — ${formatDateTime(post.ends_at)}` : ""}`}
                   </span>
+
+                  {post.schedule !== "range" &&
+                    (vigencia === "activa" || vigencia === "programada") && (
+                      <span className="flex items-center gap-1.5 text-sm font-medium">
+                        <Chispas className="size-3.5" />
+                        {post.schedule === "weekly"
+                          ? "Sale sola en «Solo hoy» los días que toca."
+                          : "Sale en «Solo hoy» ese día."}
+                      </span>
+                    )}
 
                   {/*
                   Si la plataforma retiró la publicación, el negocio lee aquí
