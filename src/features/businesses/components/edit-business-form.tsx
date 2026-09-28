@@ -90,7 +90,8 @@ export function EditBusinessForm({
           label="Logo"
           currentUrl={business.logo_url}
           maxBytes={LOGO_MAX_BYTES}
-          hint="Cuadrado, máximo 2 MB."
+          ladoMaximo={1024}
+          hint="Cuadrado. JPG, PNG o WebP."
           errors={state.fieldErrors?.logo}
         />
 
@@ -99,8 +100,9 @@ export function EditBusinessForm({
           label="Portada"
           currentUrl={business.cover_url}
           maxBytes={COVER_MAX_BYTES}
+          ladoMaximo={2000}
           aspect="wide"
-          hint="Apaisada, máximo 5 MB."
+          hint="Apaisada. JPG, PNG o WebP."
           errors={state.fieldErrors?.cover}
         />
       </section>

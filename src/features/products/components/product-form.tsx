@@ -174,7 +174,7 @@ export function ProductForm({
         label="Imagen"
         currentUrl={product?.image_url}
         maxBytes={PRODUCT_IMAGE_MAX_BYTES}
-        hint="JPG, PNG o WebP. Máximo 3 MB. Opcional."
+        hint="JPG, PNG o WebP. Opcional."
         errors={state.fieldErrors?.image}
       />
 

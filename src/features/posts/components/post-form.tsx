@@ -285,7 +285,7 @@ export function PostForm({
         currentUrl={post?.image_url}
         maxBytes={POST_IMAGE_MAX_BYTES}
         aspect="wide"
-        hint="JPG, PNG o WebP. Máximo 3 MB. Opcional."
+        hint="JPG, PNG o WebP. Opcional."
         errors={state.fieldErrors?.image}
       />
 

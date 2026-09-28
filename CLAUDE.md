@@ -78,6 +78,8 @@ qué se construyó y señalar las decisiones pendientes.
   campos en cada envío, también cuando la acción devuelve un error. Un importe
   se pide con `MoneyInput` y se valida con `prepararImporte` (`lib/money.ts`),
   nunca con `type="number"`, que descarta `$15` en silencio.
+- **Una foto se sube con `ImageField`** (o pasando por `reducirImagen`): una
+  Server Action no admite más de 4 MB por envío y una foto de móvil pesa más.
 
 ## Dónde va cada cosa
 

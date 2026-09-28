@@ -53,6 +53,17 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  experimental: {
+    serverActions: {
+      // Por defecto son 1 MB, y los formularios del panel suben fotos: un logo
+      // de 1,4 MB tumbaba la página entera (2026-09-26). Las fotos ya llegan
+      // reducidas desde el navegador (`reducirImagen`, ~1 MB cada una); esto
+      // deja sitio para dos en el mismo envío. No se puede pasar de 4,5 MB:
+      // es el techo de Vercel para el cuerpo de una petición.
+      bodySizeLimit: "4mb",
+    },
+  },
+
   images: {
     remotePatterns: supabaseHostname
       ? [

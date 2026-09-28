@@ -5,6 +5,8 @@ import { createServerClient } from "@supabase/ssr";
 import { env } from "@/lib/env";
 import type { Database } from "@/types/database";
 
+import { fetchConReintento } from "./fetch-con-reintento";
+
 /**
  * Refresca el token de sesión de Supabase en cada petición y lo reescribe en
  * las cookies de la respuesta. Sin esto, los Server Components verían tokens
@@ -21,6 +23,7 @@ export async function updateSession(request: NextRequest) {
     env.supabaseUrl,
     env.supabaseKey,
     {
+      global: { fetch: fetchConReintento },
       cookies: {
         getAll() {
           return request.cookies.getAll();

@@ -537,6 +537,30 @@ datos real y con un negocio de prueba que nunca llegó a ser público.
 - Las dos plantillas `token_hash` ya están pegadas: la de registro, abierta en
   otro navegador, confirma y entra; la de recuperación la usó el dueño.
 
+**Arreglado el 2026-09-27**: el dueño vio «Algo no ha salido bien» dos veces
+al dar de alta un negocio con una cuenta nueva, y «Reintentar» no hacía nada.
+
+- **Al confirmar la cuenta.** El primer acceso tras confirmar leía el perfil
+  cuando el token tenía menos de un segundo, y PostgREST lo rechazaba con
+  `PGRST303` «JWT issued at future» (su reloj va por detrás del de Auth).
+  `requireProfile` lo tomaba por «usuario sin perfil». Pasó tres veces el
+  26/09, siempre en el segundo siguiente a emitirse el token. Los clientes de
+  Supabase usan ahora `fetchConReintento` (`lib/supabase/`), que reintenta
+  solo ese error.
+- **Al guardar con una foto.** Next corta las Server Actions a 1 MB y el
+  panel prometía logos de 2 MB y portadas de 5 MB: un logo de 1,4 MB tumbaba
+  la página. Las fotos se reducen en el navegador antes de enviarse
+  (`reducirImagen`, ~1 MB en WebP) y el límite sube a 4 MB (Vercel no deja
+  pasar de 4,5). Además, el aviso de «pesa demasiado» salía pero la foto se
+  enviaba igual: ahora el campo se vacía.
+- **Si un envío falla de todos modos**, `useFormAction` lo convierte en un
+  aviso dentro del formulario y no se pierde nada de lo escrito.
+- **«Reintentar»** usaba `reset()`, que no vuelve a pedir la página al
+  servidor. Ahora usa `retry()` (Next 16).
+- Comprobado con pruebas de navegador contra el código anterior (fallaban) y
+  el nuevo: logo, portada de 6 MB, avatar, producto y publicación con fotos
+  de móvil, el botón «Reintentar» y un envío de más de 4 MB forzado.
+
 **Pendiente de esta revisión**
 
 - La promoción que ya existía se quedó sin su oferta: hay que abrirla en el

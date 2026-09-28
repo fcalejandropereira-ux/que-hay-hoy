@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { FieldError } from "@/components/form/field-error";
 import { FormFeedback } from "@/components/form/form-feedback";
+import { reducirImagen } from "@/components/form/reducir-imagen";
 import { SubmitButton } from "@/components/form/submit-button";
 import { useFormAction } from "@/components/form/use-form-action";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -39,6 +40,7 @@ export function ProfileForm({
 }) {
   const { state, formProps } = useFormAction(action);
   const [preview, setPreview] = useState<string | null>(null);
+  const [preparando, setPreparando] = useState(false);
 
   const avatarSrc = preview ?? profile.avatar_url ?? undefined;
 
@@ -57,8 +59,33 @@ export function ProfileForm({
             name="avatar"
             type="file"
             accept="image/jpeg,image/png,image/webp"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
+            onChange={async (event) => {
+              const campo = event.currentTarget;
+              let file = event.target.files?.[0];
+              campo.setCustomValidity("");
+              setPreparando(false);
+
+              // Una foto de móvil no cabe en el envío del formulario: se
+              // reduce antes (ver `reducirImagen`). Mientras tanto, el campo
+              // no deja enviar.
+              if (file) {
+                setPreparando(true);
+                campo.setCustomValidity(
+                  "Espera un momento: estamos preparando la imagen.",
+                );
+                const reducida = await reducirImagen(file, { ladoMaximo: 512 });
+                // Se eligió otra foto mientras tanto: manda la última.
+                if (campo.files?.[0] !== file) return;
+                campo.setCustomValidity("");
+                setPreparando(false);
+                if (reducida !== file) {
+                  const transferencia = new DataTransfer();
+                  transferencia.items.add(reducida);
+                  campo.files = transferencia.files;
+                  file = reducida;
+                }
+              }
+
               setPreview((anterior) => {
                 // `createObjectURL` retiene el archivo hasta que se revoca a
                 // mano: sin esto, probar diez fotos deja diez retenidas.
@@ -74,9 +101,11 @@ export function ProfileForm({
             <FieldError id="avatar-error" errors={state.fieldErrors.avatar} />
           ) : (
             <p id="avatar-ayuda" className="text-sm text-muted-foreground">
-              {preview
-                ? "Así se verá. Se sube al guardar."
-                : "JPG, PNG o WebP. Máximo 2 MB. Opcional."}
+              {preparando
+                ? "Preparando la imagen…"
+                : preview
+                  ? "Así se verá. Se sube al guardar."
+                  : "JPG, PNG o WebP. Opcional."}
             </p>
           )}
         </div>

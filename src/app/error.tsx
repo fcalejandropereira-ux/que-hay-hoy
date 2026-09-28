@@ -14,8 +14,12 @@ import { Button } from "@/components/ui/button";
  * Lleva el logo por lo mismo que el 404: es de las pocas pantallas que se ven
  * sin cabecera, y una pantalla de error sin marca parece una página rota de
  * otro sitio.
+ *
+ * «Reintentar» usa `retry`, no `reset`: `reset` solo vuelve a pintar lo que
+ * ya había en el navegador, y como casi todos los fallos vienen del servidor,
+ * el botón no hacía nada. `retry` vuelve a pedirle la página al servidor.
  */
-export default function Error({ reset }: { reset: () => void }) {
+export default function Error({ retry }: { retry: () => void }) {
   return (
     <div className="marca-sol marca-grano flex flex-1 flex-col items-center justify-center gap-7 overflow-hidden px-6 py-24 text-center">
       <div className="relative">
@@ -34,7 +38,7 @@ export default function Error({ reset }: { reset: () => void }) {
       </div>
 
       <div className="flex flex-wrap justify-center gap-2.5">
-        <Button size="lg" onClick={reset}>
+        <Button size="lg" onClick={() => retry()}>
           Reintentar
         </Button>
         <Button asChild size="lg" variant="outline">

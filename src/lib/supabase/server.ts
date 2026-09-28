@@ -8,6 +8,8 @@ import { env } from "@/lib/env";
 import { serverEnv } from "@/lib/env-server";
 import type { Database } from "@/types/database";
 
+import { fetchConReintento } from "./fetch-con-reintento";
+
 /**
  * Cliente de Supabase para Server Components, Server Actions y Route Handlers.
  *
@@ -27,7 +29,10 @@ export async function createClient() {
   const cookieStore = await cookies();
 
   return createServerClient<Database>(env.supabaseUrl, env.supabaseKey, {
-    global: { headers: { "x-qhh-write": serverEnv.writeToken } },
+    global: {
+      headers: { "x-qhh-write": serverEnv.writeToken },
+      fetch: fetchConReintento,
+    },
     cookies: {
       getAll() {
         return cookieStore.getAll();

@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import {
   startTransition,
   useActionState,
@@ -31,12 +32,31 @@ type Action = (state: FormState, formData: FormData) => Promise<FormState>;
  * como una denuncia o un pago: tras guardar bien, la `key` cambia y el
  * formulario se vuelve a montar limpio. El resto se queda con lo guardado a
  * la vista.
+ *
+ * Si la acción **falla** en vez de devolver un error —se corta la conexión,
+ * el envío es demasiado grande, el servidor revienta—, `useActionState` lo
+ * lanzaría a la pantalla de error y el formulario se desmontaría con todo lo
+ * escrito. Pasó el 2026-09-26 al guardar un negocio con una foto de más de
+ * 1 MB. Aquí se convierte en un aviso dentro del propio formulario; las
+ * redirecciones de Next (`redirect`, `notFound`) se dejan pasar con
+ * `unstable_rethrow`, porque también viajan como excepciones.
  */
 export function useFormAction(
   action: Action,
   { vaciarAlGuardar = false }: { vaciarAlGuardar?: boolean } = {},
 ) {
-  const [state, formAction, pending] = useActionState(action, emptyFormState);
+  const [state, formAction, pending] = useActionState(
+    async (previo: FormState, formData: FormData): Promise<FormState> => {
+      try {
+        return await action(previo, formData);
+      } catch (error) {
+        unstable_rethrow(error);
+        console.error(error);
+        return { error: ERROR_DE_ENVIO };
+      }
+    },
+    emptyFormState,
+  );
 
   // Ajuste de estado durante el render (el patrón que recomienda React) para
   // contar los envíos correctos sin un efecto ni un render de más.
@@ -66,3 +86,6 @@ export function useFormAction(
     formProps: { action: formAction, onSubmit },
   };
 }
+
+const ERROR_DE_ENVIO =
+  "No pudimos guardar. Revisa tu conexión y vuelve a pulsar el botón: lo que escribiste sigue aquí.";

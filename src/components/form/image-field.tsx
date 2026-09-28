@@ -8,6 +8,8 @@ import { FieldError } from "@/components/form/field-error";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
+import { reducirImagen } from "./reducir-imagen";
+
 /**
  * Campo de imagen que se ve antes de guardar.
  *
@@ -17,17 +19,22 @@ import { Label } from "@/components/ui/label";
  * llegó a subirse. Esto enseña las dos cosas: la imagen que hay guardada y la
  * que está a punto de sustituirla.
  *
+ * Al elegir la foto se reduce en el navegador (`reducirImagen`) y es la
+ * reducida la que se envía: una foto de móvil sin tocar no cabe en un envío
+ * de formulario. Mientras se prepara, el campo no deja enviar el formulario.
+ *
  * **La validación de aquí es comodidad, no seguridad.** Avisa del tipo y del
- * peso en el momento de elegir el archivo, para no descubrir a los treinta
- * segundos que la foto pesaba 8 MB. El servidor vuelve a comprobar las dos
- * cosas en `uploadBusinessImage` y es esa la que manda: cualquiera puede
- * saltarse esta, porque corre en el navegador.
+ * peso en el momento de elegir el archivo. Si la imagen no vale, además vacía
+ * el campo: antes el aviso salía pero la foto se enviaba igual. El servidor
+ * vuelve a comprobar las dos cosas en `uploadBusinessImage` y es esa la que
+ * manda: cualquiera puede saltarse esta, porque corre en el navegador.
  */
 export function ImageField({
   name,
   label,
   currentUrl,
   maxBytes,
+  ladoMaximo = 1600,
   hint,
   aspect = "square",
   errors,
@@ -37,6 +44,8 @@ export function ImageField({
   /** La imagen que ya está guardada, si la hay. */
   currentUrl?: string | null;
   maxBytes: number;
+  /** Lado mayor, en píxeles, al que se reduce la foto antes de subirla. */
+  ladoMaximo?: number;
   hint?: string;
   /** `square` para logos y productos, `wide` para portadas. */
   aspect?: "square" | "wide";
@@ -50,6 +59,9 @@ export function ImageField({
     tamano: string;
   } | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [preparando, setPreparando] = useState(false);
+  // Si se elige otra foto mientras la anterior se reduce, gana la última.
+  const eleccion = useRef(0);
 
   // `createObjectURL` reserva memoria hasta que se revoca a mano. Sin esto,
   // elegir diez fotos seguidas deja diez imágenes retenidas.
@@ -59,16 +71,35 @@ export function ImageField({
     };
   }, [preview]);
 
+  const bloquearEnvio = (bloquear: boolean) => {
+    // Un campo con `customValidity` impide enviar el formulario: así nadie
+    // guarda a medias con la foto aún sin preparar.
+    input.current?.setCustomValidity(
+      bloquear ? "Espera un momento: estamos preparando la imagen." : "",
+    );
+  };
+
   const limpiar = () => {
+    eleccion.current++;
     if (preview) URL.revokeObjectURL(preview);
     setPreview(null);
     setArchivo(null);
     setAviso(null);
+    setPreparando(false);
+    bloquearEnvio(false);
     if (input.current) input.current.value = "";
   };
 
-  const alElegir = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const rechazar = (mensaje: string) => {
+    setPreview(null);
+    setArchivo(null);
+    setAviso(mensaje);
+    if (input.current) input.current.value = "";
+  };
+
+  const alElegir = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    const esta = ++eleccion.current;
 
     if (preview) URL.revokeObjectURL(preview);
 
@@ -76,30 +107,46 @@ export function ImageField({
       setPreview(null);
       setArchivo(null);
       setAviso(null);
+      setPreparando(false);
+      bloquearEnvio(false);
       return;
     }
-
-    const mb = (maxBytes / (1024 * 1024)).toFixed(0);
 
     if (!TIPOS.includes(file.type)) {
-      setPreview(null);
-      setArchivo(null);
-      setAviso("Ese archivo no es JPG, PNG ni WebP. Elige otro.");
-      return;
-    }
-
-    if (file.size > maxBytes) {
-      setPreview(null);
-      setArchivo(null);
-      setAviso(
-        `Esa imagen pesa ${formatearPeso(file.size)} y el máximo son ${mb} MB. Elige otra o redúcela.`,
-      );
+      setPreparando(false);
+      bloquearEnvio(false);
+      rechazar("Ese archivo no es JPG, PNG ni WebP. Elige otro.");
       return;
     }
 
     setAviso(null);
-    setPreview(URL.createObjectURL(file));
-    setArchivo({ nombre: file.name, tamano: formatearPeso(file.size) });
+    setPreview(null);
+    setArchivo(null);
+    setPreparando(true);
+    bloquearEnvio(true);
+
+    const reducida = await reducirImagen(file, { ladoMaximo });
+    if (esta !== eleccion.current) return;
+
+    setPreparando(false);
+    bloquearEnvio(false);
+
+    if (reducida.size > maxBytes) {
+      const mb = (maxBytes / (1024 * 1024)).toFixed(0);
+      rechazar(
+        `Esa imagen pesa ${formatearPeso(reducida.size)} y el máximo son ${mb} MB. Elige otra.`,
+      );
+      return;
+    }
+
+    if (reducida !== file && input.current) {
+      const transferencia = new DataTransfer();
+      transferencia.items.add(reducida);
+      input.current.files = transferencia.files;
+    }
+
+    setPreview(URL.createObjectURL(reducida));
+    setArchivo({ nombre: file.name, tamano: formatearPeso(reducida.size) });
   };
 
   const proporcion = aspect === "wide" ? "aspect-[16/9]" : "aspect-square";
@@ -163,7 +210,11 @@ export function ImageField({
           </div>
 
           <div id={`${id}-ayuda`} className="grid gap-1">
-            {aviso ? (
+            {preparando ? (
+              <p className="text-sm text-muted-foreground" aria-live="polite">
+                Preparando la imagen…
+              </p>
+            ) : aviso ? (
               <p className="text-sm text-destructive">{aviso}</p>
             ) : archivo ? (
               <div className="flex flex-wrap items-center gap-2">
