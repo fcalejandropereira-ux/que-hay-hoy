@@ -1,0 +1,84 @@
+# Copia de seguridad semanal: base de datos e imágenes.
+#
+# Qué guarda, cómo se configura y cómo se restaura: docs/BACKUP.md.
+# La copia trae los correos de las cuentas: el repositorio tiene que seguir
+# siendo privado.
+name: Copia de seguridad
+
+on:
+  schedule:
+    # Los lunes a las 9:00 UTC, las 3:00 de la madrugada en San Miguel.
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: copia-de-seguridad
+  cancel-in-progress: false
+
+jobs:
+  copia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.SUPABASE_S3_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.SUPABASE_S3_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: us-east-1
+      S3_ENDPOINT: https://yppodpymouneydmuqxtx.storage.supabase.co/storage/v1/s3
+    steps:
+      - name: Comprobar la configuración
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Falta el secreto SUPABASE_DB_URL. Ver docs/BACKUP.md."
+            exit 1
+          fi
+          echo "FECHA=$(date -u +%F)" >> "$GITHUB_ENV"
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      # Los tres archivos que pide la guía de restauración de Supabase. La CLI
+      # filtra lo que gestiona la plataforma; un pg_dump a pelo no se podría
+      # restaurar.
+      - name: Base de datos
+        run: |
+          mkdir -p copia/base-de-datos && cd copia/base-de-datos
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f data.sql --use-copy --data-only
+          # Una copia a medias es peor que ninguna: parece que la hay.
+          for tabla in auth.users public.businesses public.posts public.subscriptions; do
+            esquema="${tabla%%.*}"; nombre="${tabla#*.}"
+            grep -Eq "COPY \"?${esquema}\"?\.\"?${nombre}\"? " data.sql \
+              || { echo "::error::data.sql no trae ${tabla}"; exit 1; }
+          done
+          ls -l
+
+      - name: Imágenes
+        if: env.AWS_ACCESS_KEY_ID != ''
+        run: |
+          buckets=$(aws s3 ls --endpoint-url "$S3_ENDPOINT" | awk '{print $3}')
+          if [ -z "$buckets" ]; then
+            echo "::error::Storage no devolvió ningún bucket. ¿Claves S3 correctas?"
+            exit 1
+          fi
+          for bucket in $buckets; do
+            aws s3 sync "s3://$bucket" "copia/imagenes/$bucket" \
+              --endpoint-url "$S3_ENDPOINT" --only-show-errors
+          done
+          du -sh copia/imagenes/*
+
+      - name: Avisar si faltan las imágenes
+        if: env.AWS_ACCESS_KEY_ID == ''
+        run: echo "::warning::Sin claves S3 de Supabase, esta copia no incluye las imágenes. Ver docs/BACKUP.md."
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: copia-${{ env.FECHA }}
+          path: copia/
+          retention-days: 90
+          if-no-files-found: error

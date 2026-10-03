@@ -156,6 +156,7 @@ que-hay-hoy/
 ├── docs/                      Documentación viva del proyecto
 │   ├── ARCHITECTURE.md        Arquitectura, capas y convenciones
 │   ├── DATA-MODEL.md          Modelo de datos
+│   ├── BACKUP.md              Copias de seguridad y cómo restaurarlas
 │   ├── DEPLOY.md              Guion de despliegue y lanzamiento
 │   ├── ROADMAP.md             Fases del producto
 │   ├── SECURITY.md            Modelo de seguridad y RLS
