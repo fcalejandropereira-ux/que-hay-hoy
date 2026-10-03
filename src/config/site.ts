@@ -29,6 +29,17 @@ export const siteConfig = {
   contact: {
     whatsapp: "50377875743",
   },
+  /**
+   * Quién responde de la web ante quien la usa: lo que firman la política de
+   * privacidad y los términos. Es una persona natural (2026-10-03).
+   *
+   * Vacío: esas páginas lo marcan como pendiente, resaltado, en vez de
+   * publicar un hueco que no se ve.
+   */
+  legal: {
+    titular: "Alejandro Pereira",
+    correo: "fcalejandropereira@gmail.com",
+  },
   city: {
     slug: "san-miguel",
     name: "San Miguel",

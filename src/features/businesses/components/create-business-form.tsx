@@ -97,7 +97,17 @@ export function CreateBusinessForm({ categories }: { categories: Category[] }) {
 
       <p className="text-sm text-muted-foreground">
         Al registrarlo quedará en revisión. Mientras tanto podrás completar sus
-        datos, pero todavía no será visible para el público.
+        datos, pero todavía no será visible para el público. Registrarlo supone
+        aceptar las{" "}
+        {/* En otra pestaña: aquí se perdería lo ya escrito en el formulario. */}
+        <a
+          href="/terminos#negocios"
+          target="_blank"
+          className="font-medium text-foreground underline underline-offset-2"
+        >
+          condiciones para negocios
+        </a>
+        .
       </p>
 
       <div className="grid gap-3">

@@ -99,6 +99,27 @@ export function SignUpForm() {
       <SubmitButton className="w-full" pendingLabel="Creando cuenta...">
         Crear cuenta
       </SubmitButton>
+
+      {/* En otra pestaña: aquí se perdería lo ya escrito en el formulario. */}
+      <p className="text-center text-xs text-pretty text-muted-foreground">
+        Al crear tu cuenta aceptas los{" "}
+        <a
+          href="/terminos"
+          target="_blank"
+          className="font-medium text-foreground underline underline-offset-2"
+        >
+          términos de uso
+        </a>{" "}
+        y la{" "}
+        <a
+          href="/privacidad"
+          target="_blank"
+          className="font-medium text-foreground underline underline-offset-2"
+        >
+          política de privacidad
+        </a>
+        .
+      </p>
     </form>
   );
 }

@@ -72,6 +72,20 @@ export function SiteFooter() {
             © {new Date().getFullYear()} {siteConfig.name} ·{" "}
             {siteConfig.city.name}, {siteConfig.city.country}
           </p>
+          <nav aria-label="Textos legales" className="flex gap-4">
+            <Link
+              href="/privacidad"
+              className="transition-colors hover:text-marca-ambar"
+            >
+              Privacidad
+            </Link>
+            <Link
+              href="/terminos"
+              className="transition-colors hover:text-marca-ambar"
+            >
+              Términos
+            </Link>
+          </nav>
           <p className="flex items-center gap-1.5">
             <Chispas className="size-3.5" />
             Hecho en {siteConfig.city.name}.

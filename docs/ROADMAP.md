@@ -626,6 +626,54 @@ al [0018](decisions/0018-solo-hoy.md).
 
 ---
 
+## Prelanzamiento (desde 2026-10-03)
+
+A petición de los dueños, una revisión de negocio antes de anunciar la web.
+El plan completo, por secciones y con casillas, está en un documento
+compartido; aquí se apunta lo que ya está en el código. Objetivo: lanzamiento
+suave del 1 al 15 de noviembre y apertura pública a mediados de mes, antes del
+Carnaval de San Miguel.
+
+**Sección 1, imprescindible antes de abrir**
+
+- **Los programas no cuentan como personas.** 261 de los 302 «visitantes»
+  registrados eran buscadores y vistas previas de enlaces. Ver
+  [ADR 0032](decisions/0032-los-automatas-no-cuentan.md).
+- **Copia de seguridad semanal** de la base y las imágenes, en GitHub
+  Actions. Ver [`BACKUP.md`](BACKUP.md). Falta poner los secretos y probar
+  una restauración.
+
+- **Textos legales, en borrador**: `/privacidad` y `/terminos` (con las
+  condiciones para negocios en `#negocios`), enlazados desde el pie, el
+  registro y el alta de negocio. Describen lo que hace el código. El titular
+  y el correo van en `siteConfig.legal`; un dato por decidir se marca con
+  `Pendiente`, resaltado. El aviso de «Borrador» se quita cuando los revise
+  un abogado.
+
+**Lo que esos textos prometen, y el código o la operación tienen que
+cumplir:**
+
+- **Las visitas y búsquedas se borran a los 24 meses.** Es el «recorte por
+  antigüedad» aplazado en la Fase 6, que deja de ser opcional. El índice por
+  fecha ya existe; falta la tarea que borre. Fecha límite: 24 meses después
+  del primer evento que sobreviva a la limpieza previa al lanzamiento.
+- **Borrar una cuenta en 30 días a petición.** Sin botón: desde el panel de
+  Supabase (Authentication → Users). Borrar el usuario borra en cascada su
+  perfil, sus pertenencias a negocios y sus denuncias, y deja anónimos sus
+  eventos. **Su negocio no se borra**: se queda publicado y sin nadie que lo
+  gestione. Antes, preguntar si se retira o se pasa a otra persona, como dice
+  la política.
+- **Devolver Pro en los primeros 8 días**, solo la primera vez. Se anula el
+  periodo con `admin_void_subscription` y el motivo, y se devuelve el dinero
+  por el mismo medio, en 10 días hábiles como mucho.
+- **El precio de Pro es con IVA incluido.**
+
+**Pendiente de esta sección:** revisión legal de los textos; pasar Vercel a
+Pro antes de cobrar (Hobby no admite uso comercial); separar desarrollo de
+producción, y borrar los datos ficticios justo antes del lanzamiento suave.
+
+---
+
 ## Notas sobre fases posteriores
 
 Antes de enseñar un solo número a un negocio tiene que resolver dos cosas:
