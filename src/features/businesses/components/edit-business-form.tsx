@@ -14,6 +14,7 @@ import type { Category } from "@/features/categories/types";
 import { updateBusinessAction } from "../actions";
 import { COVER_MAX_BYTES, LOGO_MAX_BYTES } from "../schemas";
 import type { BusinessWithCategory } from "../types";
+import { UbicacionFields } from "./ubicacion-fields";
 
 export function EditBusinessForm({
   business,
@@ -198,43 +199,11 @@ export function EditBusinessForm({
           <FieldError id="address-error" errors={state.fieldErrors?.address} />
         </div>
 
-        <div className="grid gap-2 sm:grid-cols-2">
-          <div className="grid gap-2">
-            <Label htmlFor="latitude">Latitud</Label>
-            <Input
-              id="latitude"
-              name="latitude"
-              inputMode="decimal"
-              defaultValue={business.latitude ?? ""}
-              placeholder="13.4833"
-            />
-            <FieldError
-              id="latitude-error"
-              errors={state.fieldErrors?.latitude}
-            />
-          </div>
-
-          <div className="grid gap-2">
-            <Label htmlFor="longitude">Longitud</Label>
-            <Input
-              id="longitude"
-              name="longitude"
-              inputMode="decimal"
-              defaultValue={business.longitude ?? ""}
-              placeholder="-88.1833"
-            />
-            <FieldError
-              id="longitude-error"
-              errors={state.fieldErrors?.longitude}
-            />
-          </div>
-        </div>
-
-        <p className="text-sm text-muted-foreground">
-          Las coordenadas permiten que la gente te encuentre por cercanía. En
-          Google Maps, haz clic derecho sobre tu local y copia los dos números
-          que aparecen arriba del menú.
-        </p>
+        <UbicacionFields
+          defaultLatitude={business.latitude}
+          defaultLongitude={business.longitude}
+          errors={state.fieldErrors}
+        />
       </section>
 
       <div className="grid gap-3">

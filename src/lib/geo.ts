@@ -71,3 +71,20 @@ export function parseCoordinates(
 
   return { lat: parsedLat, lng: parsedLng };
 }
+
+/**
+ * Saca unas coordenadas de lo que alguien pega en el panel: los dos números
+ * que enseña Google Maps al mantener pulsado un sitio («13.4833, -88.1833») o
+ * la dirección de una página de Google Maps.
+ *
+ * En una dirección manda el alfiler (`!3d…!4d…`) sobre el centro de la
+ * pantalla (`@…,…`): quien comparte un local quiere el local, no el encuadre.
+ * Los enlaces cortos (`maps.app.goo.gl`) no traen números y dan null.
+ */
+export function extraerCoordenadas(texto: string): Coordinates | null {
+  const alfiler = texto.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+  const par = texto.match(/(-?\d{1,2}\.\d+)\s*[,\s]\s*(-?\d{1,3}\.\d+)/);
+  const encontrado = alfiler ?? par;
+
+  return encontrado ? parseCoordinates(encontrado[1], encontrado[2]) : null;
+}
