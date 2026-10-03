@@ -217,3 +217,33 @@ export async function updatePasswordAction(
   revalidatePath("/", "layout");
   redirect("/perfil");
 }
+
+/**
+ * «Continuar con Google»: pide a Supabase la dirección de Google y manda allí.
+ *
+ * Google vuelve a `/auth/callback` con un `code` (PKCE), que el callback ya
+ * sabe canjear: es el mismo camino que un enlace de confirmación. La primera
+ * vez crea la cuenta, confirmada, y el perfil lo crea el trigger de siempre;
+ * `requireProfile` la lleva después al onboarding.
+ *
+ * Es el único formulario de autenticación sin `useFormAction`: no tiene
+ * campos que conservar, y si algo falla la respuesta es una página, no un
+ * aviso dentro del formulario.
+ */
+export async function signInWithGoogleAction(formData: FormData) {
+  const next = safeRedirect(readField(formData, "next"), "/perfil");
+  const supabase = await createClient();
+
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: `${env.siteUrl}/auth/callback?next=${encodeURIComponent(next)}`,
+    },
+  });
+
+  if (error || !data.url) {
+    redirect("/login?error=google");
+  }
+
+  redirect(data.url);
+}

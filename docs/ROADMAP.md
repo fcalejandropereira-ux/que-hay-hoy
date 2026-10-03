@@ -667,7 +667,12 @@ Carnaval de San Miguel.
   Rellenan el formulario, también «¿Cuándo es?», y tienen atajos en la
   lista de publicaciones (`?plantilla=`).
 
-Pendiente de la sección 3: registro con Google.
+- **Continuar con Google** en `/login` y `/registro`. El botón solo sale
+  cuando Supabase tiene Google activo; activarlo es de panel, en
+  [`DEPLOY.md`](DEPLOY.md) (paso 2). El perfil toma el nombre de Google
+  (`20261003194904_nombre_desde_google`).
+
+Pendiente de la sección 3: configurar Google en Google Cloud y Supabase.
 
 **Lo que esos textos prometen, y el código o la operación tienen que
 cumplir:**

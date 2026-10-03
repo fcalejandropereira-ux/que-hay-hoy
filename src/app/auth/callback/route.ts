@@ -6,8 +6,8 @@ import { safeRedirect } from "@/lib/forms";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Punto de aterrizaje de los enlaces enviados por correo: confirmación de
- * cuenta y restablecimiento de contraseña.
+ * Punto de aterrizaje de los enlaces enviados por correo —confirmación de
+ * cuenta y restablecimiento de contraseña— y de la vuelta de Google.
  *
  * Acepta las dos formas que puede tomar el enlace según la plantilla de correo
  * configurada en Supabase:
@@ -24,6 +24,12 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
+
+  // Google vuelve con `error` si la persona cancela o algo falla allí. No es
+  // un enlace caducado y el aviso no debe decir que lo es.
+  if (searchParams.get("error")) {
+    return NextResponse.redirect(new URL("/login?error=google", origin));
+  }
 
   const supabase = await createClient();
 

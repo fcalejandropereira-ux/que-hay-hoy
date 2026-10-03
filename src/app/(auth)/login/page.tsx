@@ -9,7 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { LoginForm } from "@/features/auth";
+import { GoogleButton, LoginForm, googleDisponible } from "@/features/auth";
 import { safeRedirect } from "@/lib/forms";
 
 export const metadata: Metadata = {
@@ -30,6 +30,8 @@ export default async function LoginPage(props: PageProps<"/login">) {
   // «caducado, pide otro» sin decir dónde echaba a la gente. Comprobado el
   // 2026-09-25: tras ese aviso, iniciar sesión funcionaba.
   const enlaceFallido = searchParams.error === "enlace";
+  const googleFallido = searchParams.error === "google";
+  const conGoogle = await googleDisponible();
 
   return (
     <Card>
@@ -44,6 +46,10 @@ export default async function LoginPage(props: PageProps<"/login">) {
         {enlaceFallido && (
           <FormAlert error="Ese enlace ya se usó o caducó. Si estabas confirmando tu cuenta, prueba a iniciar sesión: lo más probable es que ya esté confirmada." />
         )}
+        {googleFallido && (
+          <FormAlert error="No se pudo entrar con Google. Prueba otra vez, o entra con tu correo." />
+        )}
+        {conGoogle && <GoogleButton next={next} />}
         <LoginForm next={next} />
 
         {enlaceFallido && (

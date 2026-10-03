@@ -8,13 +8,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { SignUpForm } from "@/features/auth";
+import { GoogleButton, SignUpForm, googleDisponible } from "@/features/auth";
 
 export const metadata: Metadata = {
   title: "Crear cuenta",
 };
 
-export default function RegistroPage() {
+export default async function RegistroPage() {
+  const conGoogle = await googleDisponible();
+
   return (
     <Card>
       <CardHeader>
@@ -25,6 +27,27 @@ export default function RegistroPage() {
       </CardHeader>
 
       <CardContent className="grid gap-4">
+        {conGoogle && (
+          <GoogleButton next="/onboarding">
+            <p className="text-center text-xs text-pretty text-muted-foreground">
+              Al continuar aceptas los{" "}
+              <Link
+                href="/terminos"
+                className="font-medium text-foreground underline underline-offset-2"
+              >
+                términos de uso
+              </Link>{" "}
+              y la{" "}
+              <Link
+                href="/privacidad"
+                className="font-medium text-foreground underline underline-offset-2"
+              >
+                política de privacidad
+              </Link>
+              .
+            </p>
+          </GoogleButton>
+        )}
         <SignUpForm />
 
         <p className="text-center text-sm text-muted-foreground">

@@ -1,4 +1,6 @@
 export { signOutAction } from "./actions";
+export { GoogleButton } from "./components/google-button";
+export { googleDisponible } from "./google";
 export { LoginForm } from "./components/login-form";
 export { RequestResetForm } from "./components/request-reset-form";
 export { ResendConfirmationForm } from "./components/resend-confirmation-form";

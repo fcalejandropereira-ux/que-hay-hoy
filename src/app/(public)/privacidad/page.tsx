@@ -78,6 +78,11 @@ export default function PrivacidadPage() {
         </li>
         <li>Si quieres, una foto de perfil y una breve descripción.</li>
         <li>
+          Si entras con Google, Google nos manda tu nombre, tu correo y tu foto.
+          Usamos el nombre y el correo; la foto no se guarda. No hay contraseña:
+          la comprueba Google.
+        </li>
+        <li>
           Mientras tengas la sesión iniciada, las visitas y búsquedas del punto
           anterior quedan asociadas a tu cuenta.
         </li>
@@ -143,6 +148,11 @@ export default function PrivacidadPage() {
           ["Supabase", "Base de datos, cuentas e imágenes", "Estados Unidos"],
           ["Vercel", "Alojamiento de la web", "Estados Unidos y red global"],
           ["Resend", "Envío de correos", "Estados Unidos"],
+          [
+            "Google",
+            "Entrar con tu cuenta de Google, si eliges hacerlo",
+            "Estados Unidos",
+          ],
           ["GitHub", "Copias de seguridad semanales", "Estados Unidos"],
           [
             "Have I Been Pwned",

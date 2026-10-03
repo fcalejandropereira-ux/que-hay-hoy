@@ -120,6 +120,55 @@ Supabase seguirá marcándolo en cada revisión y ese aviso es esperado.
 **Comprobar:** registrarse con una dirección real y recibir el correo; y que
 `Contrasena123` sea rechazada con el mensaje de contraseña filtrada.
 
+### Entrar con Google
+
+El código ya está (2026-10-03): el botón «Continuar con Google» aparece solo
+en `/login` y `/registro` cuando Supabase dice que Google está activo
+(`features/auth/google.ts`, que pregunta cada cinco minutos). Lo que falta es
+de panel.
+
+**En Google Cloud** ([console.cloud.google.com](https://console.cloud.google.com)),
+con la cuenta que vaya a ser la dueña:
+
+1. Crear un proyecto, por ejemplo «Que Hay Hoy».
+2. **Google Auth Platform → Branding** (antes «OAuth consent screen»):
+   - Nombre de la app: `¿Qué hay hoy?`. Correo de asistencia: el de la
+     plataforma.
+   - Página principal `https://quehayhoysv.com`, política de privacidad
+     `https://quehayhoysv.com/privacidad`, términos
+     `https://quehayhoysv.com/terminos`.
+   - Dominios autorizados: `quehayhoysv.com` y `supabase.co`.
+   - Sin logo: con logo, Google exige verificar la marca y tarda días.
+3. **Audience**: tipo **External**, y **Publish app** para pasarla a
+   producción. Con solo nombre y correo (los permisos por defecto) no hace
+   falta verificación. En modo prueba solo entran las cuentas de la lista de
+   probadores.
+4. **Clients → Create client → Web application**:
+   - Authorized JavaScript origins: `https://quehayhoysv.com`.
+   - Authorized redirect URIs:
+     `https://yppodpymouneydmuqxtx.supabase.co/auth/v1/callback`. Es la de
+     Supabase, no la de la web: Google vuelve a Supabase, y Supabase a
+     `/auth/callback`.
+5. Copiar el **Client ID** y el **Client secret**.
+
+**En Supabase**, Authentication:
+
+6. **Sign In / Providers → Google** → activar, pegar el Client ID y el
+   Client secret, y guardar.
+7. **URL Configuration → Redirect URLs** debe tener
+   `https://quehayhoysv.com/auth/callback` (ya está por los correos). Para
+   probar en local, añadir también `http://localhost:3000/auth/callback`.
+
+**Comprobar:** en cinco minutos como mucho aparece el botón en `/login`.
+Entrar con una cuenta de Google que no tenga cuenta en la web: debe llevar
+al onboarding con el nombre de Google ya puesto
+(`20261003194904_nombre_desde_google`). Con una que ya tenga cuenta por
+correo, entra en esa misma cuenta: Supabase las une por el correo.
+
+Google enseña «para continuar a yppodpymouneydmuqxtx.supabase.co» en su
+pantalla. Cambiarlo por el dominio propio exige el dominio personalizado de
+Supabase, que es de pago; no merece la pena hasta que haya volumen.
+
 ---
 
 ## 3. Variables de entorno en Vercel
