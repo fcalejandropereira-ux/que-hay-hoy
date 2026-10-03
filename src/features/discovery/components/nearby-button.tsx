@@ -79,7 +79,7 @@ export function NearbyButton({
           type="button"
           onClick={pedirUbicacion}
           disabled={estado === "pidiendo"}
-          className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold transition-colors hover:border-marca-ambar hover:bg-accent disabled:opacity-60"
+          className="inline-flex h-10 items-center gap-2 rounded-full border border-foreground/15 bg-card px-4 text-sm font-semibold transition-[border-color,box-shadow,translate] duration-150 hover:-translate-x-px hover:-translate-y-px hover:border-foreground hover:shadow-[2px_3px_0_var(--foreground)] disabled:opacity-60 motion-reduce:transition-none"
         >
           {icono}
           {texto}

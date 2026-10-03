@@ -54,7 +54,7 @@ export function HeaderNav() {
             href={enlace.href}
             aria-current={esActiva ? "page" : undefined}
             className={cn(
-              "flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition-colors",
+              "flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors",
               esActiva
                 ? "bg-accent text-foreground"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",

@@ -10,8 +10,11 @@ import { siteConfig } from "@/config/site";
  * las pantallas de acceso y los vacíos. Si mañana cambia el archivo, cambia en
  * todas partes a la vez y nadie tiene que acordarse de once plantillas.
  *
- * El archivo que se sirve lo genera `scripts/marca.mjs` a partir del original
- * del cliente. Ver `docs/decisions/0022-identidad-visual.md`.
+ * El archivo que se sirve es el logo en vectores (`public/marca/logo.svg`,
+ * ADR 0031): nítido a cualquier tamaño y en cualquier pantalla, también en el
+ * cartel impreso. Va sin optimizar porque no hay nada que optimizar: el
+ * optimizador de imágenes solo sabe convertir un SVG en un mapa de bits.
+ * Ver `docs/decisions/0022-identidad-visual.md`.
  */
 
 /** Alto en píxeles de cada tamaño. El ancho sale solo de la proporción. */
@@ -48,7 +51,8 @@ export function Logo({
 
   return (
     <Image
-      src="/marca/logo.webp"
+      src="/marca/logo.svg"
+      unoptimized
       alt={decorative ? "" : siteConfig.name}
       width={Math.round(alto * PROPORCION)}
       height={alto}

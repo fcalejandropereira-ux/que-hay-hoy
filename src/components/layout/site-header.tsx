@@ -41,7 +41,10 @@ export function SiteHeader({
           className="flex shrink-0 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <Logo size="sm" decorative className="h-9 w-auto" />
-          <Wordmark className="text-lg" />
+          {/* Entre tableta y ordenador no caben el nombre y la navegación:
+              el logo ya dice el nombre, y el texto sigue ahí para los
+              lectores de pantalla y los buscadores. */}
+          <Wordmark className="text-lg md:max-lg:sr-only" />
         </Link>
 
         <div className="ml-4 hidden md:block">

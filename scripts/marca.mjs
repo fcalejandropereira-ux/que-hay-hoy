@@ -56,8 +56,10 @@ await escribir(
   await sharp(marca).png({ compressionLevel: 9 }).toBuffer(),
 );
 
-// 2. La versión que consume la web. 800 px basta: el uso más grande es el
-//    inicio, a 200 px lógicos, y el doble para pantallas densas sobra.
+// 2. El logo en mapa de bits. La web ya no lo usa —sirve el vector de
+//    `public/marca/logo.svg` (ADR 0031)—, pero se sigue generando para lo que
+//    no entiende SVG, como un correo, y para no romper un enlace que ya
+//    apunte a él. Si cambia el logo, el vector hay que trazarlo otra vez.
 await escribir(
   "public/marca/logo.webp",
   await sharp(marca)

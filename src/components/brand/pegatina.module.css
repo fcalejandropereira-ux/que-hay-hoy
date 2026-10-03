@@ -1,0 +1,249 @@
+/* ==========================================================================
+   La pegatina: el logo vectorial, pegado en la portada como en un cartel.
+   --------------------------------------------------------------------------
+   Capas, de atrás adelante:
+
+     rayos    el sol que sale de detrás del logo; gira muy despacio
+     inclina  se orienta hacia el puntero (lo decide `pegatina-viva.tsx`)
+     llega    la entrada: cae desde más cerca y se pega, un poco torcida
+     sombra   la silueta en tinta, desplazada: la sombra dura de la etiqueta
+     cara     el troquel blanco, la mancha, las letras y las chispas
+
+   Las unidades de `sombra` y `cara` son las del lienzo del SVG (1 px = 1
+   unidad del logo original): la sombra crece y encoge con la pegatina sin
+   recalcular nada.
+
+   De noche (dentro de `.dark`) no hay sombra dura: el logo brilla, como un
+   rótulo encendido.
+   ========================================================================== */
+
+.pegatina {
+  --ix: 0;
+  --iy: 0;
+  --alza: 0px;
+
+  position: relative;
+  display: block;
+  aspect-ratio: 1259 / 1287;
+  border-radius: 40%;
+  outline: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pegatina:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 8px;
+}
+
+@media (hover: hover) {
+  .pegatina:hover {
+    --alza: 7px;
+  }
+}
+
+/* Al pulsarla se hunde sobre su sombra, como un botón. */
+.pegatina:active {
+  --alza: -19px;
+}
+
+/* --- Rayos ---------------------------------------------------------------- */
+
+.rayos {
+  position: absolute;
+  /* El centro de la mancha, no el del lienzo: ahí está el sol. */
+  left: 45%;
+  top: 53%;
+  z-index: -1;
+  width: 270%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  color: var(--marca-ambar);
+  opacity: 0.28;
+  mask-image: radial-gradient(closest-side, #000 18%, transparent 100%);
+}
+
+.rayos svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation:
+    rayos-entran 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    rayos-giran 180s linear infinite;
+}
+
+:global(.dark) .rayos {
+  opacity: 0.13;
+}
+
+@keyframes rayos-entran {
+  from {
+    opacity: 0;
+    scale: 0.55;
+  }
+}
+
+@keyframes rayos-giran {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* --- La pegatina ---------------------------------------------------------- */
+
+.inclina {
+  display: block;
+  height: 100%;
+  transform: perspective(1100px) rotateX(calc(var(--iy) * -8deg))
+    rotateY(calc(var(--ix) * 10deg));
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.llega {
+  display: block;
+  height: 100%;
+  rotate: -5deg;
+  animation: llega 0.8s cubic-bezier(0.2, 1.35, 0.4, 1) 0.1s backwards;
+}
+
+/* Sin fotograma final: termina en el estado normal (`rotate: -5deg`). */
+@keyframes llega {
+  from {
+    opacity: 0;
+    scale: 1.32;
+    rotate: -17deg;
+    translate: 0 -5%;
+  }
+  45% {
+    opacity: 1;
+  }
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+:global(.dark) .svg {
+  filter: drop-shadow(
+    0 0 2.2rem color-mix(in oklab, var(--marca-ambar) 50%, transparent)
+  );
+}
+
+.sombra {
+  fill: var(--marca-tinta);
+  stroke: var(--marca-tinta);
+  transform: translate(
+    calc(24px - var(--ix) * 30px),
+    calc(30px - var(--iy) * 30px)
+  );
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: sombra-llega 0.8s cubic-bezier(0.2, 1.35, 0.4, 1) 0.1s backwards;
+}
+
+/* Cae desde lejos: la sombra empieza grande y se encoge al pegarse. */
+@keyframes sombra-llega {
+  from {
+    opacity: 0.2;
+    transform: translate(110px, 140px);
+  }
+}
+
+:global(.dark) .sombra {
+  display: none;
+}
+
+.cara {
+  transform: translate(
+    calc(var(--ix) * 8px - var(--alza)),
+    calc(var(--iy) * 8px - var(--alza))
+  );
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.pegatina:active .cara {
+  transition-duration: 0.07s;
+}
+
+/* El borde blanco del troquel. De noche se funde con el fondo. */
+.troquel {
+  fill: var(--card);
+  stroke: var(--card);
+}
+
+.mancha {
+  fill: var(--marca-ambar);
+}
+
+.letras {
+  fill: var(--marca-tinta);
+}
+
+/* --- Las chispas ------------------------------------------------------------
+   Salen de la mancha («se dibujan» desde el extremo pegado a ella) y luego
+   laten cada pocos segundos, una detrás de otra: el gesto de marca que dice
+   «esto está pasando ahora». El origen es la esquina inferior izquierda de
+   cada una, que es justo el extremo pegado a la mancha. */
+
+.chispa {
+  stroke-dasharray: 1;
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation:
+    chispa-sale 0.45s cubic-bezier(0.3, 0.7, 0.2, 1)
+      calc(0.75s + var(--i) * 0.1s) both,
+    chispa-late 4.2s ease-in-out calc(2.6s + var(--i) * 0.13s) infinite;
+}
+
+.chispaColor {
+  stroke: var(--marca-chispa);
+}
+
+.brasaColor {
+  stroke: var(--marca-brasa);
+}
+
+@keyframes chispa-sale {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes chispa-late {
+  0%,
+  12%,
+  100% {
+    scale: 1;
+  }
+  5% {
+    scale: 1.13;
+  }
+}
+
+/* Windows trae esta preferencia activada en muchos equipos: todo quieto, y
+   la pegatina en su sitio desde el primer fotograma. */
+@media (prefers-reduced-motion: reduce) {
+  .rayos svg,
+  .llega,
+  .sombra,
+  .chispa {
+    animation: none;
+  }
+
+  .inclina,
+  .sombra,
+  .cara {
+    transition: none;
+  }
+}

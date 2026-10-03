@@ -136,6 +136,11 @@ export function cityDate(now = new Date()): string {
   return new Date(now.getTime() + OFFSET_MS).toISOString().slice(0, 10);
 }
 
+/** La hora de pared de la ciudad en este instante, de 0 a 23. */
+export function cityHour(now = new Date()): number {
+  return new Date(now.getTime() + OFFSET_MS).getUTCHours();
+}
+
 const DIA_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /**

@@ -1,8 +1,16 @@
 import Link from "next/link";
 
-import { ArrowRightIcon, PercentIcon, StoreIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  MoonIcon,
+  PercentIcon,
+  StoreIcon,
+  SunIcon,
+} from "lucide-react";
+import { cn } from "cn";
 
-import { Chispas, Logo } from "@/components/brand/logo";
+import { Chispas } from "@/components/brand/logo";
+import { Pegatina } from "@/components/brand/pegatina";
 import { SectionTitle } from "@/components/brand/section-title";
 import { SeeAllLink } from "@/components/brand/see-all-link";
 import { Button } from "@/components/ui/button";
@@ -23,7 +31,9 @@ import {
   limitPerBusiness,
   momentoDe,
 } from "@/features/posts";
-import { formatLongDay, formatTime } from "@/lib/datetime";
+import { cityHour, formatLongDay, formatTime } from "@/lib/datetime";
+
+import css from "./portada.module.css";
 
 /**
  * La portada.
@@ -43,17 +53,23 @@ import { formatLongDay, formatTime } from "@/lib/datetime";
  * qué buscar y qué está abierto, después «Solo hoy» —en una franja de noche,
  * porque es lo único con prisa—, luego todo lo vigente y los negocios. Desde
  * el ADR 0030, la franja es lo que ocurre hoy, con el mismo orden y los
- * mismos avisos que la pantalla de «Solo hoy». Los atajos llevan su número: «Abierto ahora (3)» dice más que un
- * botón que puede llevar a una pantalla vacía.
+ * mismos avisos que la pantalla de «Solo hoy». Los atajos llevan su número
+ * cuando lo hay: «Abierto ahora (3)» dice más que un botón que puede llevar a
+ * una pantalla vacía, y un «0» en la portada solo dice que no hay nada.
+ *
+ * La cabecera (ADR 0031) es un cartel: el logo pegado como una pegatina,
+ * vectorial, y la ciudad en grande al lado, de modo que se lee «¿Qué hay
+ * hoy? … en San Miguel». De noche en la ciudad se enciende como un rótulo.
  */
-export default async function HomePage() {
+export default async function HomePage(props: PageProps<"/">) {
   const ahora = new Date();
 
-  const [posts, agenda, categories, businesses] = await Promise.all([
+  const [posts, agenda, categories, businesses, franja] = await Promise.all([
     getLivePosts({ limit: 30 }),
     getAgenda(ahora),
     getCategories(),
     getApprovedBusinesses(),
+    franjaDelDia(props, ahora),
   ]);
 
   const deHoy = agenda.hoy
@@ -74,44 +90,76 @@ export default async function HomePage() {
     ...businesses.filter((business) => !abiertos.includes(business)),
   ].slice(0, 6);
 
+  const deNoche = franja === "noche";
+  const Astro = deNoche ? MoonIcon : SunIcon;
+
   return (
     <div className="flex flex-col">
       <RefrescarAlVolver />
 
-      {/* --- Portada ------------------------------------------------------ */}
-      <section className="marca-sol marca-grano overflow-hidden">
-        <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pt-8 pb-12 sm:px-6 sm:pt-12 md:grid-cols-[1.2fr_0.8fr] md:pt-16 md:pb-20">
-          <div>
-            <p className="sello flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
-              <Chispas className="size-4" />
-              <span>{siteConfig.city.name}</span>
-              <span aria-hidden className="text-marca-ambar">
-                ·
-              </span>
-              <span>{formatLongDay()}</span>
-              <span aria-hidden className="text-marca-ambar">
-                ·
-              </span>
-              <span>{formatTime(new Date().toISOString())}</span>
-            </p>
+      {/* --- Portada: el cartel ------------------------------------------ */}
+      <section
+        className={cn(
+          "marca-grano relative overflow-hidden bg-background text-foreground",
+          deNoche && "dark",
+        )}
+      >
+        <div className="mx-auto w-full max-w-6xl px-4 pt-6 pb-12 sm:px-6 sm:pt-10 lg:pt-12 lg:pb-20">
+          <p className="sello flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
+            <Astro className="size-3.5 text-marca-ambar" aria-hidden />
+            <span>{formatLongDay()}</span>
+            <span aria-hidden className="text-marca-ambar">
+              ·
+            </span>
+            <span>{formatTime(ahora.toISOString())}</span>
+          </p>
 
-            <h1 className="mt-4 text-[clamp(2.6rem,9vw,4.9rem)] leading-[0.95] font-black tracking-tight text-balance">
-              ¿Qué hay{" "}
-              <span className="relative inline-block whitespace-nowrap">
-                hoy
-                <Subrayado />
-              </span>{" "}
-              en {siteConfig.city.name}?
+          {/* En el móvil, la pegatina y la ciudad comparten la primera fila y
+              lo demás va debajo a todo el ancho. En el ordenador, la pegatina
+              ocupa su columna y lo demás se apila a su lado; las filas `1fr`
+              de los extremos absorben lo que sobre de alto. */}
+          <div className="mt-6 grid grid-cols-[minmax(0,0.92fr)_minmax(0,1fr)] items-center gap-x-4 gap-y-7 sm:mt-8 sm:gap-x-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:grid-rows-[1fr_auto_auto_auto_auto_1fr] lg:gap-x-16 lg:gap-y-0">
+            <Pegatina
+              destino={urgentes.length > 0 ? "solo-hoy" : "hoy"}
+              className="w-full max-w-[30rem] justify-self-center lg:row-span-6"
+            />
+
+            <h1 className="text-[clamp(2.7rem,13.4vw,4rem)] leading-[0.86] font-black tracking-[-0.035em] sm:text-[5.6rem] lg:col-start-2 lg:row-start-2 lg:text-[clamp(6.25rem,8.6vw,8.5rem)]">
+              <span className="sr-only">
+                ¿Qué hay hoy en {siteConfig.city.name}?
+              </span>
+              <span aria-hidden className="block">
+                <span className="mb-[0.12em] block text-[0.32em] leading-none font-extrabold tracking-normal text-marca-brasa">
+                  en
+                </span>
+                {siteConfig.city.name.split(" ").map((palabra, i, todas) => (
+                  <span key={i} className={css.linea}>
+                    <span
+                      style={{ "--i": i } as React.CSSProperties}
+                      className="relative"
+                    >
+                      {palabra}
+                      {i === todas.length - 1 && <Subrayado />}
+                    </span>
+                  </span>
+                ))}
+              </span>
             </h1>
 
-            <p className="mt-6 max-w-xl text-lg text-pretty text-muted-foreground sm:text-xl">
+            <p className="col-span-2 max-w-md text-lg text-pretty text-muted-foreground sm:text-xl lg:col-span-1 lg:col-start-2 lg:row-start-3 lg:mt-7">
               Promociones, productos y novedades de los negocios de la ciudad.
               Publicado hoy, vigente ahora.
             </p>
 
-            <SearchForm grande className="mt-7 max-w-xl" />
+            <SearchForm
+              grande
+              className={cn(
+                css.buscador,
+                "col-span-2 max-w-xl lg:col-span-1 lg:col-start-2 lg:row-start-4 lg:mt-8",
+              )}
+            />
 
-            <div className="mt-4 flex flex-wrap items-center gap-2">
+            <div className="col-span-2 -mt-2 flex flex-wrap items-center gap-2 lg:col-span-1 lg:col-start-2 lg:row-start-5 lg:mt-5">
               <Atajo href="/negocios?abierto=1">
                 <span className="size-2 rounded-full bg-abierto" aria-hidden />
                 Abierto ahora
@@ -137,28 +185,23 @@ export default async function HomePage() {
               <NearbyButton variante="chip" />
             </div>
           </div>
-
-          {/* En el ordenador, el logo y el pulso de la ciudad. En el móvil
-              sobra: el logo ya está en la cabecera y lo urgente es buscar. */}
-          <div className="relative hidden justify-center md:flex">
-            <div className="relative">
-              <Logo
-                size="xl"
-                priority
-                className="h-64 w-auto -rotate-3 drop-shadow-xl"
-              />
-              <Pulso
-                publicaciones={posts.length}
-                abiertos={abiertos.length}
-                soloHoy={deHoy.length}
-              />
-            </div>
-          </div>
         </div>
+
+        {/* Los rayos se apagan antes del borde en vez de cortarse en seco. */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 -z-[1] h-40 bg-gradient-to-b from-transparent to-background"
+        />
       </section>
 
       {/* --- Categorías --------------------------------------------------- */}
-      <section className="mx-auto w-full max-w-6xl px-4 pt-2 sm:px-6">
+      <section
+        className={cn(
+          "mx-auto w-full max-w-6xl px-4 sm:px-6",
+          // De noche la cabecera acaba en un borde, y pide aire.
+          deNoche ? "pt-8" : "pt-2",
+        )}
+      >
         <h2 className="sello mb-3 text-muted-foreground">
           Explora por categoría
         </h2>
@@ -167,7 +210,11 @@ export default async function HomePage() {
 
       {/* --- Solo hoy: la franja de noche --------------------------------- */}
       {urgentes.length > 0 && (
-        <section className="dark marca-grano mt-12 bg-background text-foreground">
+        <section
+          id="solo-hoy"
+          tabIndex={-1}
+          className="dark marca-grano mt-12 bg-background text-foreground outline-none"
+        >
           <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
             <SectionTitle
               titulo="Solo hoy"
@@ -175,7 +222,11 @@ export default async function HomePage() {
               icono={<Chispas className="marca-latido size-7 sm:size-8" />}
               accion={<SeeAllLink href="/hoy">Ver todo</SeeAllLink>}
             />
-            <div className="riel riel-rejilla mt-7 [--riel-margen:1rem] sm:[--riel-margen:1.5rem]">
+            {/* `relative` en los dos rieles: el texto para lectores de
+                pantalla de las tarjetas es absoluto y, sin un contenedor que
+                lo sujete, se salía del riel y ensanchaba la página en el
+                móvil (465 px de documento en una pantalla de 390). */}
+            <div className="riel riel-rejilla relative mt-7 [--riel-margen:1rem] sm:[--riel-margen:1.5rem]">
               {urgentes.map((post) => (
                 <PostCard key={post.id} post={post} business={post.business} />
               ))}
@@ -185,7 +236,11 @@ export default async function HomePage() {
       )}
 
       {/* --- Vigente ahora ------------------------------------------------ */}
-      <section className="mx-auto mt-14 w-full max-w-6xl px-4 sm:px-6">
+      <section
+        id="hoy"
+        tabIndex={-1}
+        className="mx-auto mt-14 w-full max-w-6xl px-4 outline-none sm:px-6"
+      >
         <SectionTitle
           titulo={`Hoy en ${siteConfig.city.name}`}
           lead="Lo que está en marcha y lo que ya está anunciado."
@@ -219,7 +274,7 @@ export default async function HomePage() {
             }
             accion={<SeeAllLink href="/negocios">Ver todos</SeeAllLink>}
           />
-          <div className="riel riel-rejilla mt-7 [--riel-margen:1rem] sm:[--riel-margen:1.5rem]">
+          <div className="riel riel-rejilla relative mt-7 [--riel-margen:1rem] sm:[--riel-margen:1.5rem]">
             {escaparate.map((business) => (
               <BusinessCard
                 key={business.id}
@@ -237,16 +292,20 @@ export default async function HomePage() {
   );
 }
 
-/** El trazo ámbar debajo de «hoy», como subrayado a rotulador. */
+/** El trazo ámbar debajo de la ciudad, como subrayado a rotulador. */
 function Subrayado() {
   return (
     <svg
       aria-hidden
       viewBox="0 0 200 24"
       preserveAspectRatio="none"
-      className="absolute -bottom-2 left-0 -z-[1] h-4 w-full text-marca-ambar sm:-bottom-3 sm:h-5"
+      className={cn(
+        css.subrayado,
+        "absolute -bottom-[0.08em] left-0 -z-[1] h-[0.17em] w-full text-marca-ambar",
+      )}
     >
       <path
+        pathLength={1}
         d="M4 16 C 48 6, 120 4, 196 12"
         stroke="currentColor"
         strokeWidth="9"
@@ -257,6 +316,10 @@ function Subrayado() {
   );
 }
 
+/**
+ * Un atajo de la portada. Al pasar por encima se levanta sobre una sombra
+ * dura, la de la etiqueta y la pegatina.
+ */
 function Atajo({
   href,
   children,
@@ -267,14 +330,17 @@ function Atajo({
   return (
     <Link
       href={href}
-      className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold transition-colors hover:border-marca-ambar hover:bg-accent"
+      className="inline-flex h-10 items-center gap-2 rounded-full border border-foreground/15 bg-card px-4 text-sm font-semibold transition-[border-color,box-shadow,translate] duration-150 hover:-translate-x-px hover:-translate-y-px hover:border-foreground hover:shadow-[2px_3px_0_var(--foreground)] motion-reduce:transition-none"
     >
       {children}
     </Link>
   );
 }
 
+/** El número de un atajo. Un cero no se enseña: solo diría que no hay nada. */
 function Cuenta({ n }: { n: number }) {
+  if (n === 0) return null;
+
   return (
     <span className="rounded-full bg-secondary px-1.5 py-0.5 text-xs tabular-nums">
       {n}
@@ -283,47 +349,24 @@ function Cuenta({ n }: { n: number }) {
 }
 
 /**
- * «Ahora mismo»: tres cifras vivas junto al logo. Dicen, antes de leer nada,
- * que esto se mueve a la hora a la que se está mirando.
+ * De día o de noche en la ciudad. De seis de la tarde a cinco de la mañana
+ * la cabecera es de noche (`dark`): en San Miguel anochece hacia las seis
+ * todo el año, y quien mira a esa hora busca otra cosa que a mediodía.
+ *
+ * En desarrollo, `?franja=dia` o `?franja=noche` enseña la otra mitad sin
+ * esperar a que cambie la hora. En producción se ignora.
  */
-function Pulso({
-  publicaciones,
-  abiertos,
-  soloHoy,
-}: {
-  publicaciones: number;
-  abiertos: number;
-  soloHoy: number;
-}) {
-  const cifras = [
-    { n: publicaciones, texto: publicaciones === 1 ? "vigente" : "vigentes" },
-    { n: abiertos, texto: abiertos === 1 ? "abierto" : "abiertos" },
-    { n: soloHoy, texto: "solo hoy" },
-  ];
+async function franjaDelDia(
+  props: PageProps<"/">,
+  ahora: Date,
+): Promise<"dia" | "noche"> {
+  if (process.env.NODE_ENV === "development") {
+    const { franja } = await props.searchParams;
+    if (franja === "dia" || franja === "noche") return franja;
+  }
 
-  return (
-    <div className="absolute -bottom-24 -left-28 w-60 rotate-2 rounded-3xl border border-border bg-card/95 p-4 shadow-xl shadow-marca-tinta/10 backdrop-blur">
-      <p className="sello flex items-center gap-1.5 text-muted-foreground">
-        <span className="size-1.5 rounded-full bg-abierto" aria-hidden />
-        Ahora mismo
-      </p>
-      <dl className="mt-3 grid grid-cols-3 gap-2">
-        {cifras.map((cifra) => (
-          <div key={cifra.texto}>
-            <dt className="sr-only">{cifra.texto}</dt>
-            <dd>
-              <span className="block font-display text-3xl leading-none font-black tabular-nums">
-                {cifra.n}
-              </span>
-              <span className="mt-1 block text-[0.7rem] leading-tight text-muted-foreground">
-                {cifra.texto}
-              </span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
+  const hora = cityHour(ahora);
+  return hora >= 18 || hora < 5 ? "noche" : "dia";
 }
 
 function Vacio() {
