@@ -13,6 +13,7 @@ import { WEEKDAYS } from "@/features/businesses/utils";
 import { cityDate, isoToLocalInput } from "@/lib/datetime";
 import type { FormState } from "@/lib/forms";
 
+import type { Plantilla } from "../plantillas";
 import { DURACIONES_MIN, DURACION_POR_DEFECTO } from "../schemas";
 import type { PostSchedule, PostWithPromotion } from "../types";
 import { duracionTexto } from "../utils";
@@ -55,6 +56,7 @@ const FORMAS: {
  */
 export function CuandoEs({
   post,
+  plantilla,
   state,
   defaultDay,
   defaultStartsAt,
@@ -62,6 +64,7 @@ export function CuandoEs({
   onConHora,
 }: {
   post?: PostWithPromotion;
+  plantilla?: Plantilla;
   state: FormState;
   /** Hoy en la ciudad, calculado en el servidor. */
   defaultDay: string;
@@ -69,7 +72,9 @@ export function CuandoEs({
   conHora: boolean;
   onConHora: (valor: boolean) => void;
 }) {
-  const [forma, setForma] = useState<PostSchedule>(post?.schedule ?? "day");
+  const [forma, setForma] = useState<PostSchedule>(
+    post?.schedule ?? plantilla?.schedule ?? "day",
+  );
   const errores = state.fieldErrors ?? {};
 
   // La fecha «hasta» se guarda como la medianoche del día siguiente; aquí se
@@ -150,7 +155,9 @@ export function CuandoEs({
                   type="checkbox"
                   name="weekdays"
                   value={dia.value}
-                  defaultChecked={post?.weekdays?.includes(dia.value) ?? false}
+                  defaultChecked={
+                    (post ?? plantilla)?.weekdays?.includes(dia.value) ?? false
+                  }
                   className="sr-only"
                 />
                 <span aria-hidden>{dia.short}</span>
@@ -229,7 +236,9 @@ export function CuandoEs({
               name="timeStart"
               type="time"
               required
-              defaultValue={post?.time_start?.slice(0, 5) ?? ""}
+              defaultValue={
+                post?.time_start?.slice(0, 5) ?? plantilla?.timeStart ?? ""
+              }
               aria-invalid={Boolean(errores.timeStart)}
             />
             <FieldError id="timeStart-error" errors={errores.timeStart} />
@@ -241,7 +250,9 @@ export function CuandoEs({
               id="duration"
               name="duration"
               defaultValue={String(
-                post?.duration_minutes ?? DURACION_POR_DEFECTO,
+                post?.duration_minutes ??
+                  plantilla?.durationMinutes ??
+                  DURACION_POR_DEFECTO,
               )}
               aria-invalid={Boolean(errores.duration)}
             >

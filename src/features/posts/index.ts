@@ -16,6 +16,8 @@ export {
 } from "./agenda";
 export { PostCard } from "./components/post-card";
 export { PostForm } from "./components/post-form";
+export { NuevaPublicacion } from "./components/nueva-publicacion";
+export { PLANTILLAS } from "./plantillas";
 export { RefrescarAlVolver } from "./components/refrescar-al-volver";
 export {
   getAgenda,

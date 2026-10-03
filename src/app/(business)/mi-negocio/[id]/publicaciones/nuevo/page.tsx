@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { requireMyBusiness } from "@/features/businesses";
-import { PostForm, createPostAction } from "@/features/posts";
+import { NuevaPublicacion, createPostAction } from "@/features/posts";
 import { getBusinessProducts } from "@/features/products";
 import { cityDate, isoToLocalInput } from "@/lib/datetime";
 
@@ -15,6 +15,7 @@ export default async function NuevaPublicacionPage(
   props: PageProps<"/mi-negocio/[id]/publicaciones/nuevo">,
 ) {
   const { id } = await props.params;
+  const { plantilla } = await props.searchParams;
   const { business } = await requireMyBusiness(id);
   const products = await getBusinessProducts(business.id);
 
@@ -37,7 +38,10 @@ export default async function NuevaPublicacionPage(
           <CardTitle>Nueva publicación</CardTitle>
         </CardHeader>
         <CardContent>
-          <PostForm
+          <NuevaPublicacion
+            plantillaInicial={
+              typeof plantilla === "string" ? plantilla : undefined
+            }
             action={createPostAction}
             businessId={business.id}
             products={products}

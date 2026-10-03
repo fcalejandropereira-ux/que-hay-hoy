@@ -19,6 +19,7 @@ import {
 } from "@/features/promotions/utils";
 import type { FormState } from "@/lib/forms";
 
+import type { Plantilla } from "../plantillas";
 import { POST_IMAGE_MAX_BYTES } from "../schemas";
 import type { PostType, PostWithPromotion } from "../types";
 import {
@@ -35,6 +36,7 @@ export function PostForm({
   businessId,
   products,
   post,
+  plantilla,
   defaultStartsAt,
   defaultDay,
   submitLabel,
@@ -43,21 +45,26 @@ export function PostForm({
   businessId: string;
   products: Product[];
   post?: PostWithPromotion;
+  /** Valores de partida de una publicación nueva (`PLANTILLAS`). */
+  plantilla?: Plantilla;
   defaultStartsAt: string;
   /** Hoy en la ciudad, calculado en el servidor como `defaultStartsAt`. */
   defaultDay: string;
   submitLabel: string;
 }) {
   const { state, formProps } = useFormAction(action);
-  const [type, setType] = useState<PostType>(post?.type ?? "promotion");
+  const [type, setType] = useState<PostType>(
+    post?.type ?? plantilla?.type ?? "promotion",
+  );
   // Un evento casi siempre tiene hora: al elegirlo se propone «A una hora»,
   // salvo que el negocio ya haya decidido el horario.
   const [conHora, setConHora] = useState(
-    post ? post.time_start !== null : false,
+    post ? post.time_start !== null : Boolean(plantilla?.timeStart),
   );
-  const [horaTocada, setHoraTocada] = useState(Boolean(post));
+  // Una plantilla ya decidió el horario, igual que una publicación guardada.
+  const [horaTocada, setHoraTocada] = useState(Boolean(post ?? plantilla));
   const [discountType, setDiscountType] = useState<DiscountType>(
-    post?.promotion?.discount_type ?? "percentage",
+    post?.promotion?.discount_type ?? plantilla?.discountType ?? "percentage",
   );
 
   return (
@@ -170,7 +177,11 @@ export function PostForm({
                     min="1"
                     max="99"
                     inputMode="numeric"
-                    defaultValue={post?.promotion?.discount_value ?? ""}
+                    defaultValue={
+                      post?.promotion?.discount_value ??
+                      plantilla?.discountValue ??
+                      ""
+                    }
                     placeholder="20"
                     aria-invalid={Boolean(state.fieldErrors?.discountValue)}
                     className="pr-8"
@@ -214,7 +225,9 @@ export function PostForm({
               name="conditions"
               rows={2}
               maxLength={300}
-              defaultValue={post?.promotion?.conditions ?? ""}
+              defaultValue={
+                post?.promotion?.conditions ?? plantilla?.conditions ?? ""
+              }
               placeholder="Solo para llevar. No acumulable con otras promociones."
               className="w-full resize-y rounded-xl border border-input bg-card px-3.5 py-2.5 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
             />
@@ -272,7 +285,7 @@ export function PostForm({
           id="title"
           name="title"
           required
-          defaultValue={post?.title ?? ""}
+          defaultValue={post?.title ?? plantilla?.title ?? ""}
           placeholder="Ya tenemos el café de la nueva cosecha"
           aria-invalid={Boolean(state.fieldErrors?.title)}
         />
@@ -286,7 +299,7 @@ export function PostForm({
           name="body"
           rows={4}
           maxLength={1000}
-          defaultValue={post?.body ?? ""}
+          defaultValue={post?.body ?? plantilla?.body ?? ""}
           className="w-full resize-y rounded-xl border border-input bg-card px-3.5 py-2.5 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
         />
         <FieldError id="body-error" errors={state.fieldErrors?.body} />
@@ -304,6 +317,7 @@ export function PostForm({
 
       <CuandoEs
         post={post}
+        plantilla={plantilla}
         state={state}
         defaultDay={defaultDay}
         defaultStartsAt={defaultStartsAt}

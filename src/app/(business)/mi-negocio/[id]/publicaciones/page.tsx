@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { requireMyBusiness } from "@/features/businesses";
 import { PlanLimitNotice, getPlanStatus, hasRoom } from "@/features/plans";
 import {
+  PLANTILLAS,
   POST_TYPE_LABEL,
   VIGENCIA_LABEL,
   cuandoEs,
@@ -72,6 +73,23 @@ export default async function PublicacionesPage(
           </Link>
         </Button>
       </div>
+
+      {/* Atajos a las plantillas: el menú del día en dos toques. */}
+      <nav
+        aria-label="Publicar con una plantilla"
+        className="mt-5 flex flex-wrap items-center gap-2"
+      >
+        <span className="text-sm text-muted-foreground">Rápido:</span>
+        {PLANTILLAS.map((plantilla) => (
+          <Link
+            key={plantilla.id}
+            href={`/mi-negocio/${business.id}/publicaciones/nuevo?plantilla=${plantilla.id}`}
+            className="rounded-full border border-border bg-card px-3 py-1.5 text-sm font-semibold transition-colors hover:bg-muted"
+          >
+            {plantilla.nombre}
+          </Link>
+        ))}
+      </nav>
 
       {!hasRoom(plan.posts) && (
         <div className="mt-6">

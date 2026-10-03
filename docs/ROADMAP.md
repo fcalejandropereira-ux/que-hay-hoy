@@ -662,7 +662,12 @@ Carnaval de San Miguel.
   ([ADR 0033](decisions/0033-limites-del-plan-en-publico.md)), cómo empezar
   y preguntas frecuentes.
 
-Pendiente de la sección 3: registro con Google y plantillas de publicación.
+- **Plantillas de publicación** (`features/posts/plantillas.ts`): menú del
+  día, 2x1, happy hour, descuento de hoy, música en vivo y recién llegado.
+  Rellenan el formulario, también «¿Cuándo es?», y tienen atajos en la
+  lista de publicaciones (`?plantilla=`).
+
+Pendiente de la sección 3: registro con Google.
 
 **Lo que esos textos prometen, y el código o la operación tienen que
 cumplir:**
