@@ -1,3 +1,6 @@
+import { siteConfig } from "@/config/site";
+import type { Enums } from "@/types/database";
+
 import type { BusinessHour, BusinessStatus } from "./types";
 
 /**
@@ -29,11 +32,46 @@ export function phoneDigits(value: string): string {
 /**
  * Enlace de WhatsApp. Los números salvadoreños son de 8 dígitos, así que si
  * llega uno sin código de país se le añade el 503.
+ *
+ * Con `mensaje`, el chat se abre con ese texto ya escrito (`mensajeAlNegocio`).
  */
-export function whatsappUrl(value: string): string {
+export function whatsappUrl(value: string, mensaje?: string): string {
   const digits = phoneDigits(value);
   const international = digits.length === 8 ? `503${digits}` : digits;
-  return `https://wa.me/${international}`;
+  const base = `https://wa.me/${international}`;
+  return mensaje ? `${base}?text=${encodeURIComponent(mensaje)}` : base;
+}
+
+/**
+ * El primer mensaje de quien escribe a un negocio desde la web.
+ *
+ * Dice de dónde viene, y es a propósito: el negocio ve en su propio WhatsApp,
+ * sin entrar al panel, cuántos clientes le llegan por aquí. Es la prueba que
+ * más pesa a la hora de pagar Pro, y la única que no pide creerse nuestras
+ * cifras. Quien escribe puede cambiarlo antes de enviarlo.
+ *
+ * Desde una publicación, la nombra: el negocio sabe enseguida qué le piden.
+ */
+export function mensajeAlNegocio(publicacion?: {
+  type: Enums<"post_type">;
+  title: string;
+}): string {
+  // «Vi en Qué hay hoy su promoción» se lee mal: el nombre necesita apoyo.
+  const origen = `la web ${siteConfig.shortName}`;
+
+  if (!publicacion) {
+    return `Hola, los encontré en ${origen} y quería hacerles una consulta.`;
+  }
+
+  const titulo = `«${publicacion.title}»`;
+  const que: Record<Enums<"post_type">, string> = {
+    promotion: `su promoción ${titulo}. ¿Sigue disponible?`,
+    product: `${titulo}. ¿Lo tienen disponible?`,
+    event: `su evento ${titulo}. Quería más información.`,
+    announcement: `${titulo}. Quería más información.`,
+  };
+
+  return `Hola, vi en ${origen} ${que[publicacion.type]}`;
 }
 
 export function telUrl(value: string): string {

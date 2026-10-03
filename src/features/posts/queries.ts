@@ -96,7 +96,7 @@ export async function requirePost(
  * `!inner` sobre el negocio hace que la publicación de un negocio no aprobado
  * se excluya, en vez de aparecer con el negocio a null.
  */
-const FEED_SELECT = `id, business_id, type, title, body, image_url, product_id, starts_at, ends_at, schedule, occurs_on, weekdays, time_start, duration_minutes, status, created_at, updated_at, created_by, business:businesses!inner(id, slug, name, logo_url, is_verified), product:products(id, name, price, image_url), ${PROMOTION_EMBED}`;
+const FEED_SELECT = `id, business_id, type, title, body, image_url, product_id, starts_at, ends_at, schedule, occurs_on, weekdays, time_start, duration_minutes, status, created_at, updated_at, created_by, business:businesses!inner(id, slug, name, logo_url, is_verified, whatsapp), product:products(id, name, price, image_url), ${PROMOTION_EMBED}`;
 
 /**
  * Lo que está vigente ahora mismo en la ciudad. Es el Home.

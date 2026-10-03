@@ -59,7 +59,7 @@ export function ExpiringProList({ items }: { items: ProPorVencer[] }) {
             </div>
             {pro.whatsapp && (
               <a
-                href={`${whatsappUrl(pro.whatsapp)}?text=${encodeURIComponent(mensaje)}`}
+                href={whatsappUrl(pro.whatsapp, mensaje)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm font-semibold transition-colors hover:bg-muted"

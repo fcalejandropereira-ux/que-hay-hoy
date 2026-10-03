@@ -191,7 +191,12 @@ export default async function NegocioPage(
               {posts.length > 0 ? (
                 <div className="mt-6 grid gap-5 sm:grid-cols-2">
                   {posts.map((post) => (
-                    <PostCard key={post.id} post={post} slug={business.slug} />
+                    <PostCard
+                      key={post.id}
+                      post={post}
+                      slug={business.slug}
+                      whatsapp={business.whatsapp}
+                    />
                   ))}
                 </div>
               ) : (

@@ -16,7 +16,8 @@ export type PostWithProduct = Post & {
 
 /** Publicación en un feed: fuera del perfil hay que decir de quién es. */
 export type PostWithBusiness = PostWithProduct & {
-  business: BusinessRef | null;
+  /** Con su WhatsApp, para «Preguntar por WhatsApp» desde la tarjeta. */
+  business: (BusinessRef & { whatsapp: string | null }) | null;
 };
 
 /**

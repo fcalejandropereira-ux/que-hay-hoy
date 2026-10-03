@@ -21,6 +21,7 @@ import {
   facebookUrl,
   instagramUrl,
   mapsUrl,
+  mensajeAlNegocio,
   telUrl,
   whatsappUrl,
 } from "../utils";
@@ -58,7 +59,7 @@ function accionesPrincipales(business: BusinessWithCategory): Accion[] {
   if (business.whatsapp) {
     acciones.push({
       key: "whatsapp",
-      href: whatsappUrl(business.whatsapp),
+      href: whatsappUrl(business.whatsapp, mensajeAlNegocio()),
       label: "Escribir por WhatsApp",
       corta: "WhatsApp",
       icon: MessageCircleIcon,

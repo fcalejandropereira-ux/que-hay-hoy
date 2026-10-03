@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   CalendarIcon,
   CalendarPlusIcon,
+  MessageCircleIcon,
   RepeatIcon,
   StoreIcon,
 } from "lucide-react";
@@ -14,7 +15,9 @@ import { ShareButton } from "@/components/share/share-button";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { VerifiedBadge } from "@/features/businesses/components/business-status-badge";
+import { ContactLink } from "@/features/businesses/components/contact-link";
 import type { BusinessRef } from "@/features/businesses/types";
+import { mensajeAlNegocio, whatsappUrl } from "@/features/businesses/utils";
 import { formatPrice } from "@/features/products/utils";
 import { PromotionDetails } from "@/features/promotions/components/promotion-details";
 import type { Promotion } from "@/features/promotions/types";
@@ -49,14 +52,18 @@ export function PostCard({
   post,
   business,
   slug,
+  whatsapp,
   className,
 }: {
   post: PostWithProduct & { promotion?: Promotion | null };
-  business?: BusinessRef | null;
+  business?: (BusinessRef & { whatsapp?: string | null }) | null;
   /** El slug del negocio, para el ancla y para compartir desde su perfil. */
   slug?: string;
+  /** En el perfil, el WhatsApp del negocio; en un feed llega con `business`. */
+  whatsapp?: string | null;
   className?: string;
 }) {
+  const numeroWhatsapp = business?.whatsapp ?? whatsapp ?? null;
   const promotion = post.promotion ?? null;
   const oferta = promotion ? discountBadge(promotion) : null;
   // El día se calcula en hora de la ciudad, no en la del servidor.
@@ -212,6 +219,26 @@ export function PostCard({
             </div>
           )}
         </div>
+
+        {/* Por encima del enlace que cubre la tarjeta, como los iconos. El
+            mensaje nombra la publicación: el negocio sabe qué le piden y de
+            dónde viene quien escribe (`mensajeAlNegocio`). */}
+        {numeroWhatsapp && (
+          <ContactLink
+            businessId={post.business_id}
+            method="whatsapp"
+            href={whatsappUrl(numeroWhatsapp, mensajeAlNegocio(post))}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              buttonVariants({ variant: "outline", size: "sm" }),
+              "relative z-10 w-full",
+            )}
+          >
+            <MessageCircleIcon aria-hidden />
+            Preguntar por WhatsApp
+          </ContactLink>
+        )}
       </div>
     </article>
   );
