@@ -137,7 +137,10 @@ con la cuenta que vaya a ser la dueña:
    - Página principal `https://quehayhoysv.com`, política de privacidad
      `https://quehayhoysv.com/privacidad`, términos
      `https://quehayhoysv.com/terminos`.
-   - Dominios autorizados: `quehayhoysv.com` y `supabase.co`.
+   - Dominios autorizados: `quehayhoysv.com` y
+     `yppodpymouneydmuqxtx.supabase.co`. `supabase.co` a secas no lo acepta:
+     es un dominio compartido. Si el segundo tampoco entra, basta el
+     primero con los permisos básicos.
    - Sin logo: con logo, Google exige verificar la marca y tarda días.
 3. **Audience**: tipo **External**, y **Publish app** para pasarla a
    producción. Con solo nombre y correo (los permisos por defecto) no hace
