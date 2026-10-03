@@ -37,12 +37,13 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(pathname + search, env.siteUrl), 308);
   }
 
-  const { visitorId, esNuevo } = ensureVisitorId(request);
+  // `null` para un buscador o una vista previa: no cuentan como personas.
+  const visitante = ensureVisitorId(request);
 
   const response = await updateSession(request);
 
-  if (esNuevo) {
-    setVisitorCookie(response, visitorId);
+  if (visitante?.esNuevo) {
+    setVisitorCookie(response, visitante.visitorId);
   }
 
   return response;

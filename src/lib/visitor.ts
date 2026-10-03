@@ -25,6 +25,28 @@ const NOVENTA_DIAS_EN_SEGUNDOS = 60 * 60 * 24 * 90;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * Programas que piden páginas sin que haya una persona delante: buscadores,
+ * las vistas previas de un enlace pegado en un chat, monitores y scripts.
+ *
+ * Ver ADR 0032. Dos detalles que no se ven a simple vista:
+ *
+ * · **`(?<!cu)bot`**: «bot» a secas atrapa a todos los rastreadores
+ *   (Googlebot, bingbot, GPTBot, ClaudeBot, TelegramBot…), pero también a los
+ *   móviles Cubot, que escriben su modelo en el agente de usuario.
+ * · **`^whatsapp/`, anclado**: el que pide la vista previa de un enlace se
+ *   presenta como `WhatsApp/2.23…`. La lista de Next.js (`userAgent().isBot`)
+ *   busca «WhatsApp» en cualquier parte, y WhatsApp es por donde va a llegar
+ *   la gente: un falso positivo ahí borraría a las personas que importan.
+ */
+const AUTOMATA =
+  /(?<!cu)bot|crawl|spider|slurp|archiver|preview|facebookexternalhit|facebookcatalog|^whatsapp\/|google-inspectiontool|google-pagerenderer|mediapartners|headless|lighthouse|pagespeed|curl|wget|python|okhttp|axios|^node\b|node-fetch|undici|go-http|java\/|libwww|scrapy|httpclient|http-client|monitor|uptime|vercel-/i;
+
+/** Sin agente de usuario también es un programa: un navegador siempre lo manda. */
+export function esAutomata(userAgent: string | null): boolean {
+  return !userAgent || AUTOMATA.test(userAgent);
+}
+
 /** Descarta un valor manipulado en vez de mandárselo a Postgres. */
 export function parseVisitorId(value: string | undefined): string | null {
   return value && UUID.test(value) ? value : null;
@@ -37,11 +59,20 @@ export function parseVisitorId(value: string | undefined): string | null {
  * respuesta: así los Server Components de esta misma petición ya lo ven, y no
  * hace falta esperar a la siguiente navegación para registrar el primer
  * evento.
+ *
+ * A un programa no le da ninguno, y le quita el que traiga: sin
+ * identificador, `recordEvent` no escribe nada. Así un rastreador que pide
+ * cien páginas no son cien personas en el panel de un negocio (ADR 0032).
  */
 export function ensureVisitorId(request: NextRequest): {
   visitorId: string;
   esNuevo: boolean;
-} {
+} | null {
+  if (esAutomata(request.headers.get("user-agent"))) {
+    request.cookies.delete(VISITOR_COOKIE);
+    return null;
+  }
+
   const actual = parseVisitorId(request.cookies.get(VISITOR_COOKIE)?.value);
 
   if (actual) {

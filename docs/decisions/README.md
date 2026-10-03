@@ -39,3 +39,4 @@ sustituya y se marca la anterior como superada.
 | 0029 | [Aviso de caducidad del plan Pro](0029-aviso-de-caducidad.md)                                              | 9    |
 | 0030 | [SOLO HOY es lo que ocurre hoy, con su hora](0030-solo-hoy-es-lo-que-ocurre-hoy.md)                        | —    |
 | 0031 | [La portada es un cartel: el logo en vectores, pegado y vivo](0031-portada-el-cartel-de-hoy.md)            | —    |
+| 0032 | [Los programas no cuentan como personas](0032-los-automatas-no-cuentan.md)                                 | 8    |
