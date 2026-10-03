@@ -854,6 +854,15 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      free_plan_limits: {
+        Args: never
+        Returns: {
+          audience_days: number
+          posts: number
+          products: number
+          promotions: number
+        }[]
+      }
       generate_business_slug: { Args: { p_name: string }; Returns: string }
       mark_plan_expiry_notice_sent: {
         Args: {

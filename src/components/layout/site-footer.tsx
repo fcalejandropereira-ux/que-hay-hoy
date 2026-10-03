@@ -23,6 +23,7 @@ const DESCUBRE = [
 ];
 
 const NEGOCIOS = [
+  { href: "/para-negocios", label: "Planes y precios" },
   { href: "/mi-negocio/nuevo", label: "Registrar mi negocio" },
   { href: "/mi-negocio", label: "Mis negocios" },
 ];

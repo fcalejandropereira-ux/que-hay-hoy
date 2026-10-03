@@ -650,6 +650,20 @@ Carnaval de San Miguel.
   `Pendiente`, resaltado. El aviso de «Borrador» se quita cuando los revise
   un abogado.
 
+**Sección 3, experiencia del negocio**
+
+- **Ubicación desde el móvil**: «Usar mi ubicación actual», pegar los
+  números o la dirección de Google Maps, y comprobarla antes de guardar.
+- **WhatsApp con el mensaje ya escrito**, en el perfil y en cada
+  publicación (`mensajeAlNegocio`): el negocio ve de dónde viene cada
+  cliente.
+- **`/para-negocios`**: qué gana un negocio, Gratis frente a Pro con los
+  límites leídos de la base
+  ([ADR 0033](decisions/0033-limites-del-plan-en-publico.md)), cómo empezar
+  y preguntas frecuentes.
+
+Pendiente de la sección 3: registro con Google y plantillas de publicación.
+
 **Lo que esos textos prometen, y el código o la operación tienen que
 cumplir:**
 

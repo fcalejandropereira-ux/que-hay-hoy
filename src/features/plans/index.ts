@@ -6,10 +6,12 @@ export { QuotaMeter } from "./components/quota-meter";
 export { SubscriptionForm } from "./components/subscription-form";
 export { SubscriptionList } from "./components/subscription-list";
 export {
+  getFreePlanLimits,
   getLastPaidEnd,
   getPlanStatus,
   getProPorVencer,
   getSubscriptions,
+  type FreePlanLimits,
   type ProPorVencer,
 } from "./queries";
 export type { AvisoDePlan } from "./utils";

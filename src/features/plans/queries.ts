@@ -139,3 +139,35 @@ export async function getProPorVencer(): Promise<ProPorVencer[]> {
         : { ...pro, termino: false, dias: Math.ceil(ms / dia) };
     });
 }
+
+export type FreePlanLimits = {
+  posts: number;
+  promotions: number;
+  products: number;
+  audienceDays: number;
+};
+
+/**
+ * Los límites del plan Gratis, para la página pública de planes.
+ *
+ * Los da `free_plan_limits()`, que lee `private.plan_limit()`: el mismo sitio
+ * de donde los toman los triggers, así que la página no puede prometer un
+ * cupo que luego el trigger niegue (ADR 0025 y 0033). Si la consulta falla
+ * devuelve null y la página habla de los límites sin cifras.
+ */
+export const getFreePlanLimits = cache(
+  async (): Promise<FreePlanLimits | null> => {
+    const supabase = await createClient();
+    const { data } = await supabase.rpc("free_plan_limits");
+    const fila = data?.[0];
+
+    return fila
+      ? {
+          posts: fila.posts,
+          promotions: fila.promotions,
+          products: fila.products,
+          audienceDays: fila.audience_days,
+        }
+      : null;
+  },
+);

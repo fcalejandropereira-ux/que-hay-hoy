@@ -426,12 +426,20 @@ function ParaNegocios() {
               Publica tus promociones y tu catálogo, y entérate de cuánta gente
               los mira. Crear el perfil es gratis.
             </p>
-            <Button asChild size="lg" variant="tinta" className="mt-8">
-              <Link href="/mi-negocio/nuevo">
-                Registrar mi negocio
-                <ArrowRightIcon aria-hidden />
+            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <Button asChild size="lg" variant="tinta">
+                <Link href="/mi-negocio/nuevo">
+                  Registrar mi negocio
+                  <ArrowRightIcon aria-hidden />
+                </Link>
+              </Button>
+              <Link
+                href="/para-negocios"
+                className="font-semibold underline underline-offset-4"
+              >
+                Ver planes y precios
               </Link>
-            </Button>
+            </div>
           </div>
 
           <ol className="grid gap-3">
