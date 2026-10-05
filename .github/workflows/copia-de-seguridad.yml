@@ -50,6 +50,9 @@ jobs:
           supabase db dump --db-url "$SUPABASE_DB_URL" -f roles.sql --role-only
           supabase db dump --db-url "$SUPABASE_DB_URL" -f schema.sql
           supabase db dump --db-url "$SUPABASE_DB_URL" -f data.sql --use-copy --data-only
+          # La versión de Postgres, para restaurar sobre la misma (los volcados
+          # de la CLI no la dicen). La usa la prueba de restauración.
+          psql "$SUPABASE_DB_URL" -tAc "show server_version" > version.txt
           # Una copia a medias es peor que ninguna: parece que la hay.
           for tabla in auth.users public.businesses public.posts public.subscriptions; do
             esquema="${tabla%%.*}"; nombre="${tabla#*.}"

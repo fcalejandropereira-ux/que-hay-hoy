@@ -61,12 +61,16 @@ jobs:
           version: latest
 
       # Un Supabase local vacío hace de «proyecto nuevo». Con la misma versión
-      # mayor de Postgres que producción, que la copia dice en su cabecera.
+      # mayor de Postgres que producción, que la copia guarda en version.txt
+      # (las copias anteriores al 2026-10-05 no lo traen: se usa la de la CLI).
       # Solo arranca lo que crea los esquemas de auth y storage.
       - name: Supabase vacío
         run: |
-          version=$(grep -m1 -oE 'Dumped from database version [0-9]+' copia/base-de-datos/schema.sql | grep -oE '[0-9]+$')
-          echo "Postgres de producción: ${version:-desconocido}"
+          version=""
+          if [ -f copia/base-de-datos/version.txt ]; then
+            version=$(grep -oE '^[0-9]+' copia/base-de-datos/version.txt || true)
+          fi
+          echo "Postgres de producción: $(cat copia/base-de-datos/version.txt 2>/dev/null || echo 'sin version.txt, se usa la de la CLI')"
           mkdir vacio && cd vacio
           supabase init
           if [ -n "$version" ]; then
