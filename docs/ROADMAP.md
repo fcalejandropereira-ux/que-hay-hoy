@@ -676,8 +676,10 @@ Carnaval de San Miguel.
   `NEXT_PUBLIC_GOOGLE_CLIENT_ID` y los orígenes de JavaScript en Google
   Cloud ([`DEPLOY.md`](DEPLOY.md), pasos 4, 8 y 9).
 
-Sección 3 sin pendientes de código. El botón oficial se probó en local el
-2026-10-04 con una cuenta de Google; la variable ya está en Vercel.
+Sección 3 cerrada (2026-10-05): botón oficial y One Tap en producción, app
+de Google publicada («In production») y probada con una cuenta ajena, marca
+verificada con logo. Search Console verificado (propiedad de dominio, TXT en
+el DNS de Vercel: no borrarlo) y sitemap enviado.
 
 **Lo que esos textos prometen, y el código o la operación tienen que
 cumplir:**

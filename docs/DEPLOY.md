@@ -141,7 +141,10 @@ con la cuenta que vaya a ser la dueña:
      `yppodpymouneydmuqxtx.supabase.co`. `supabase.co` a secas no lo acepta:
      es un dominio compartido. Si el segundo tampoco entra, basta el
      primero con los permisos básicos.
-   - Sin logo: con logo, Google exige verificar la marca y tarda días.
+   - Logo: `scripts/marca/logo-google-120.png`. Con logo, Google exige
+     verificar la marca, y para eso el dominio tiene que estar verificado en
+     Search Console con la misma cuenta. Hecho el 2026-10-05: la marca salió
+     verificada al momento, con los dos dominios autorizados.
 3. **Audience**: tipo **External**, y **Publish app** para pasarla a
    producción. Con solo nombre y correo (los permisos por defecto) no hace
    falta verificación. En modo prueba solo entran las cuentas de la lista de
