@@ -203,7 +203,7 @@ export function PostCard({
                 </a>
               )}
               <ShareButton
-                path={ruta}
+                path={`/negocios/${slugNegocio}/${post.id}`}
                 titulo={post.title}
                 texto={
                   business

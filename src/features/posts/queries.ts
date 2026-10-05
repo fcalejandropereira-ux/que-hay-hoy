@@ -146,6 +146,33 @@ export async function getLivePosts(options?: {
   return (data ?? []) as unknown as FeedPost[];
 }
 
+/**
+ * Una publicación sola, como la ve el público: la de su página propia, la
+ * que se comparte (`/negocios/[slug]/[id]`).
+ *
+ * Las mismas condiciones que el feed, y por lo mismo: el dueño o la
+ * administración no deben ver en una página pública un borrador o algo
+ * retirado. Null si no existe o ya no está vigente; quien la pinta decide
+ * qué decir entonces.
+ */
+export async function getPublicPost(postId: string): Promise<FeedPost | null> {
+  const supabase = await createClient();
+  const now = new Date().toISOString();
+
+  const { data } = await supabase
+    .from("posts")
+    .select(FEED_SELECT)
+    .eq("id", postId)
+    .eq("status", "published")
+    .eq("is_hidden", false)
+    .eq("business.status", "approved")
+    .lte("starts_at", now)
+    .or(`ends_at.is.null,ends_at.gt.${now}`)
+    .maybeSingle();
+
+  return data as unknown as FeedPost | null;
+}
+
 /** Una publicación de la agenda, con la vez concreta en que ocurre. */
 export type EnAgenda = FeedPost & { ocurrencia: Ocurrencia };
 

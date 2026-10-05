@@ -676,9 +676,8 @@ Carnaval de San Miguel.
   `NEXT_PUBLIC_GOOGLE_CLIENT_ID` y los orígenes de JavaScript en Google
   Cloud ([`DEPLOY.md`](DEPLOY.md), pasos 4, 8 y 9).
 
-Pendiente de la sección 3: Google ya está configurado en Google Cloud y
-Supabase (2026-10-03); faltan los orígenes de JavaScript y la variable del
-botón oficial, y probar a entrar con una cuenta nueva.
+Sección 3 sin pendientes de código. El botón oficial se probó en local el
+2026-10-04 con una cuenta de Google; la variable ya está en Vercel.
 
 **Lo que esos textos prometen, y el código o la operación tienen que
 cumplir:**
@@ -701,6 +700,30 @@ cumplir:**
 **Pendiente de esta sección:** revisión legal de los textos; pasar Vercel a
 Pro antes de cobrar (Hobby no admite uso comercial); separar desarrollo de
 producción, y borrar los datos ficticios justo antes del lanzamiento suave.
+
+**Sección 4, experiencia del visitante** (2026-10-04):
+
+- **«Soy un negocio» en vez de «Crear cuenta»** en la cabecera, hacia
+  `/para-negocios`: para ver lo que hay no hace falta cuenta. Los textos de
+  `/login` y `/registro` hablan ya al negocio.
+- **El destino sobrevive al registro.** «Registrar mi negocio» sin sesión
+  llevaba a entrar, de ahí a crear la cuenta, y acababa en el perfil. Ahora
+  `next` viaja por `/login` → `/registro` → correo de confirmación →
+  `/onboarding` → destino. El layout del panel sabe qué ruta se pidió por la
+  cabecera `x-qhh-ruta`, que pone el proxy (`RUTA_PEDIDA` en `lib/forms.ts`).
+- **Una página por publicación** (`/negocios/[slug]/[id]`), que es lo que se
+  comparte: la vista previa de WhatsApp lleva su título, cuándo es y su foto.
+  Si ya terminó, dice que se acabó y manda al negocio, no un 404. El perfil
+  del negocio también tiene ya su propia vista previa: antes todas decían
+  «¿Qué hay hoy? — San Miguel».
+- **Búsqueda sin resultados → «Recomiéndanos un lugar»**, por WhatsApp a la
+  plataforma con la búsqueda escrita, y «Es mi negocio».
+- **Instalable** (`app/manifest.ts`, iconos de `scripts/marca.mjs`, y
+  `appleWebApp` para el iPhone), con atajos a Solo hoy, Promociones y Buscar.
+- **Ficha para Google** (JSON-LD `LocalBusiness`) en cada negocio aprobado:
+  dirección, ubicación, teléfono, horario y redes
+  (`features/businesses/ficha-para-buscadores.ts`). Se puede validar en
+  [search.google.com/test/rich-results](https://search.google.com/test/rich-results).
 
 ---
 

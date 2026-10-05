@@ -24,6 +24,7 @@ export {
   getBusinessPosts,
   getLivePosts,
   getPublicBusinessPosts,
+  getPublicPost,
   requirePost,
   type EnAgenda,
 } from "./queries";

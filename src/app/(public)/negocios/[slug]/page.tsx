@@ -7,6 +7,8 @@ import { EyeIcon, MapPinIcon, StoreIcon } from "lucide-react";
 
 import { Chispas } from "@/components/brand/logo";
 import { SectionTitle } from "@/components/brand/section-title";
+import { siteConfig } from "@/config/site";
+import { env } from "@/lib/env";
 import { recordEvent } from "@/features/analytics";
 import { getCurrentUser } from "@/features/auth";
 import {
@@ -17,6 +19,7 @@ import {
   DirectionsLink,
   EstadoApertura,
   VerifiedBadge,
+  fichaParaBuscadores,
   getBusinessBySlug,
 } from "@/features/businesses";
 import { CategoryIcon } from "@/features/categories";
@@ -36,12 +39,27 @@ export async function generateMetadata(
 
   if (!business) return { title: "Negocio no encontrado" };
 
+  const descripcion = business.description ?? business.address;
+  const url = `/negocios/${business.slug}`;
+
+  // La vista previa al compartir lleva el nombre del negocio. Antes heredaba
+  // el título de la portada —«¿Qué hay hoy? — San Miguel»— en todos.
   return {
     title: business.name,
-    description: business.description ?? business.address,
-    openGraph: business.cover_url
-      ? { images: [{ url: business.cover_url }] }
-      : undefined,
+    description: descripcion,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website",
+      locale: "es_SV",
+      siteName: siteConfig.name,
+      url,
+      title: business.name,
+      description: descripcion ?? undefined,
+      // Con `openGraph` propio no llega la imagen de la marca: va a mano.
+      images: [
+        { url: business.cover_url ?? business.logo_url ?? siteConfig.ogImage },
+      ],
+    },
   };
 }
 
@@ -92,6 +110,19 @@ export default async function NegocioPage(
 
   return (
     <div>
+      {/* La ficha para Google, solo de un negocio público: la vista previa
+          que ve su equipo mientras se revisa no es para los buscadores. */}
+      {!enRevision && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(
+              fichaParaBuscadores(business, env.siteUrl),
+            ).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
+
       {/* --- Portada ------------------------------------------------------
           La sube el negocio. Mientras no lo haga, el hueco es de la marca y
           no un rectángulo gris: un perfil a medio llenar tiene que parecer

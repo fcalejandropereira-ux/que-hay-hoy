@@ -13,6 +13,7 @@ export {
 export { EstadoApertura } from "./components/apertura";
 export { ProfileChecklist } from "./components/profile-checklist";
 export { pasosDelPerfil, type PasoPerfil } from "./perfil-completo";
+export { fichaParaBuscadores } from "./ficha-para-buscadores";
 export { BusinessCard } from "./components/business-card";
 export {
   BusinessActions,

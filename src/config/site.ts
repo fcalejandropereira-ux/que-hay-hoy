@@ -13,6 +13,12 @@ export const siteConfig = {
     "Plataforma local de descubrimiento comercial: promociones, productos, novedades y eventos de los negocios de San Miguel, El Salvador.",
   locale: "es-SV",
   /**
+   * La imagen de la marca para las vistas previas (`app/opengraph-image.png`).
+   * Una página que declara su propio `openGraph` deja de heredarla y tiene
+   * que nombrarla.
+   */
+  ogImage: "/opengraph-image.png",
+  /**
    * Direcciones por las que se entró antes del dominio propio. El proxy las
    * manda con un 308 a `NEXT_PUBLIC_SITE_URL`, conservando ruta y consulta:
    * así siguen valiendo los enlaces ya compartidos y los de correos viejos.
