@@ -100,6 +100,12 @@ jobs:
                dentro && $0 == fin { print tabla, filas; dentro = 0; next }
                dentro { filas++ }' copia/base-de-datos/data.sql > esperado.txt
 
+          # Sin tablas que contar, «0 diferencias» no probaría nada.
+          if [ ! -s esperado.txt ]; then
+            echo "::error::No se encontró ninguna tabla en data.sql: no hay nada que comparar."
+            exit 1
+          fi
+
           {
             echo "### Base de datos restaurada"
             echo
