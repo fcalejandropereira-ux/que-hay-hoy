@@ -119,6 +119,35 @@ await escribir(
     .toBuffer(),
 );
 
+// 4b. Los iconos de la web instalada (`app/manifest.ts`). Android pide 192 y
+//     512. Con el papel detrás, como el de iOS: un icono transparente sale
+//     sobre el color que elija cada lanzador. El «maskable» deja el logo
+//     dentro del círculo central del 80 %, porque Android lo recorta con la
+//     forma que use el teléfono (círculo, gota, cuadrado).
+async function iconoSobrePapel(lado, proporcion) {
+  const logo = Math.round(lado * proporcion);
+  return sharp({
+    create: { width: lado, height: lado, channels: 4, background: PAPEL },
+  })
+    .composite([
+      {
+        input: await sharp(marca)
+          .resize({ width: logo, height: logo, fit: "inside" })
+          .toBuffer(),
+        gravity: "center",
+      },
+    ])
+    .png({ compressionLevel: 9, palette: true })
+    .toBuffer();
+}
+
+await escribir("public/marca/icono-192.png", await iconoSobrePapel(192, 0.84));
+await escribir("public/marca/icono-512.png", await iconoSobrePapel(512, 0.84));
+await escribir(
+  "public/marca/icono-maskable-512.png",
+  await iconoSobrePapel(512, 0.62),
+);
+
 // 5. La tarjeta que se ve al compartir un enlace. Sin texto añadido: el
 //    nombre ya está dentro del logo, y así no depende de qué tipografías
 //    tenga instaladas la máquina que ejecute este script.

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { SearchIcon } from "lucide-react";
+import { MessageCircleIcon, SearchIcon, StoreIcon } from "lucide-react";
 
 import { SectionTitle } from "@/components/brand/section-title";
 import { SeeAllLink } from "@/components/brand/see-all-link";
+import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { recordEvent } from "@/features/analytics";
 import { BusinessCard, searchBusinesses } from "@/features/businesses";
@@ -129,6 +130,8 @@ export default async function BuscarPage(props: PageProps<"/buscar">) {
           </SeeAllLink>
         </div>
       )}
+
+      {total === 0 && <Recomiendanos query={query} />}
     </Buscador>
   );
 }
@@ -156,6 +159,50 @@ function Buscador({
       />
 
       {children}
+    </div>
+  );
+}
+
+/**
+ * Una búsqueda sin resultados es un negocio que falta. Quien la hizo
+ * seguramente conoce uno: se le pide que lo diga, por WhatsApp a la
+ * plataforma y con el mensaje ya escrito. Y si el que falta es el suyo, a
+ * registrarlo.
+ */
+function Recomiendanos({ query }: { query: string }) {
+  const whatsapp = siteConfig.contact.whatsapp;
+  const recomendar = whatsapp
+    ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(
+        `Hola, busqué «${query}» en ${siteConfig.shortName} y no salió nada. Les recomiendo este lugar: `,
+      )}`
+    : null;
+
+  return (
+    <div className="mt-6 grid gap-4 rounded-3xl bg-secondary px-6 py-8 sm:grid-cols-[1fr_auto] sm:items-center">
+      <div>
+        <p className="font-display text-xl font-extrabold text-balance">
+          ¿Conoces un lugar que debería salir aquí?
+        </p>
+        <p className="mt-1 text-pretty text-muted-foreground">
+          Dinos cuál y lo invitamos. Es gratis para el negocio.
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {recomendar && (
+          <Button asChild>
+            <a href={recomendar} target="_blank" rel="noopener noreferrer">
+              <MessageCircleIcon aria-hidden />
+              Recomiéndanos un lugar
+            </a>
+          </Button>
+        )}
+        <Button asChild variant="outline">
+          <Link href="/para-negocios">
+            <StoreIcon aria-hidden />
+            Es mi negocio
+          </Link>
+        </Button>
+      </div>
     </div>
   );
 }

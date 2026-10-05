@@ -41,6 +41,13 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   applicationName: siteConfig.name,
+  // Al añadirla a la pantalla de inicio de un iPhone: su nombre corto y sin
+  // la barra de Safari, como en Android (`app/manifest.ts`).
+  appleWebApp: {
+    capable: true,
+    title: siteConfig.shortName,
+    statusBarStyle: "default",
+  },
   openGraph: {
     type: "website",
     locale: "es_SV",
