@@ -28,7 +28,7 @@ export default async function RegistroPage() {
 
       <CardContent className="grid gap-4">
         {conGoogle && (
-          <GoogleButton next="/onboarding">
+          <GoogleButton next="/onboarding" context="signup">
             <p className="text-center text-xs text-pretty text-muted-foreground">
               Al continuar aceptas los{" "}
               <Link

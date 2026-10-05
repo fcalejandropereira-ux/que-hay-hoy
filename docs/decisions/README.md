@@ -41,3 +41,4 @@ sustituya y se marca la anterior como superada.
 | 0031 | [La portada es un cartel: el logo en vectores, pegado y vivo](0031-portada-el-cartel-de-hoy.md)            | —    |
 | 0032 | [Los programas no cuentan como personas](0032-los-automatas-no-cuentan.md)                                 | 8    |
 | 0033 | [Los límites del plan Gratis, a la vista de quien no tiene cuenta](0033-limites-del-plan-en-publico.md)    | —    |
+| 0034 | [El botón oficial de Google, en la propia web](0034-boton-oficial-de-google.md)                            | —    |

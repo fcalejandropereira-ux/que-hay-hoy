@@ -247,3 +247,50 @@ export async function signInWithGoogleAction(formData: FormData) {
 
   redirect(data.url);
 }
+
+const googleIdTokenSchema = z.object({
+  credential: z.string().min(1).max(4096),
+  nonce: z.string().min(16).max(128),
+});
+
+/**
+ * Lo que recibe el botón oficial de Google (y One Tap): un token de
+ * identidad firmado por Google, que Supabase comprueba y convierte en sesión.
+ *
+ * No hay redirección a supabase.co: Google habla con la web y la web con
+ * Supabase por detrás (ADR 0034). El `nonce` es el original; Google firmó
+ * su SHA-256, y Supabase comprueba que casan, así que un token robado no
+ * sirve sin el nonce de la página que lo pidió.
+ *
+ * Igual que `signInWithGoogleAction`, la primera vez crea la cuenta y el
+ * trigger el perfil con el nombre de Google. Si todo va bien redirige; si
+ * no, devuelve el aviso para que el botón lo enseñe sin salir de la página.
+ */
+export async function signInWithGoogleIdTokenAction(input: {
+  credential: string;
+  nonce: string;
+  next: string;
+}): Promise<{ error: string }> {
+  const fallo = {
+    error:
+      "No se pudo entrar con Google. Prueba otra vez, o entra con tu correo.",
+  };
+
+  const parsed = googleIdTokenSchema.safeParse(input);
+  if (!parsed.success) return fallo;
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithIdToken({
+    provider: "google",
+    token: parsed.data.credential,
+    nonce: parsed.data.nonce,
+  });
+
+  if (error) {
+    console.error("[auth] signInWithIdToken", error.code, error.message);
+    return fallo;
+  }
+
+  revalidatePath("/", "layout");
+  redirect(safeRedirect(input.next, "/perfil"));
+}

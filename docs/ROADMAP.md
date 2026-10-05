@@ -671,8 +671,14 @@ Carnaval de San Miguel.
   cuando Supabase tiene Google activo; activarlo es de panel, en
   [`DEPLOY.md`](DEPLOY.md) (paso 2). El perfil toma el nombre de Google
   (`20261003194904_nombre_desde_google`).
+- **Botón oficial de Google y One Tap** (2026-10-04, ADR 0034): la pantalla
+  de Google nombra a quehayhoysv.com en vez de supabase.co. Se activa con
+  `NEXT_PUBLIC_GOOGLE_CLIENT_ID` y los orígenes de JavaScript en Google
+  Cloud ([`DEPLOY.md`](DEPLOY.md), pasos 4, 8 y 9).
 
-Pendiente de la sección 3: configurar Google en Google Cloud y Supabase.
+Pendiente de la sección 3: Google ya está configurado en Google Cloud y
+Supabase (2026-10-03); faltan los orígenes de JavaScript y la variable del
+botón oficial, y probar a entrar con una cuenta nueva.
 
 **Lo que esos textos prometen, y el código o la operación tienen que
 cumplir:**

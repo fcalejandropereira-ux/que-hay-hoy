@@ -1,31 +1,55 @@
 import { Button } from "@/components/ui/button";
+import { env } from "@/lib/env";
 
 import { signInWithGoogleAction } from "../actions";
+import { GoogleIdentity } from "./google-identity";
 
 /**
  * «Continuar con Google», con una raya de «o con tu correo» debajo.
  *
- * Componente de servidor: un formulario con un solo botón, que funciona sin
+ * Con `NEXT_PUBLIC_GOOGLE_CLIENT_ID` puesto, es el botón oficial de Google
+ * y One Tap (`GoogleIdentity`, ADR 0034), y la pantalla de Google nombra a
+ * quehayhoysv.com. Debajo, y en su lugar mientras carga o si no carga, queda
+ * el formulario de un solo botón que va por supabase.co y funciona sin
  * JavaScript. Quien lo use decide si pintarlo (`googleDisponible`).
  */
 export function GoogleButton({
   next,
+  context,
   children,
 }: {
   next: string;
+  context: "signin" | "signup";
   /** Lo que va debajo del botón, antes de la raya (el aviso de términos). */
   children?: React.ReactNode;
 }) {
+  const redireccion = (
+    <form action={signInWithGoogleAction}>
+      <input type="hidden" name="next" value={next} />
+      <Button type="submit" variant="outline" size="lg" className="w-full">
+        <GoogleG />
+        Continuar con Google
+      </Button>
+    </form>
+  );
+
   return (
     <div className="grid gap-4">
-      <form action={signInWithGoogleAction} className="grid gap-2">
-        <input type="hidden" name="next" value={next} />
-        <Button type="submit" variant="outline" size="lg" className="w-full">
-          <GoogleG />
-          Continuar con Google
-        </Button>
+      <div className="grid gap-2">
+        {env.googleClientId ? (
+          <GoogleIdentity
+            clientId={env.googleClientId}
+            next={next}
+            context={context}
+            oneTap
+          >
+            {redireccion}
+          </GoogleIdentity>
+        ) : (
+          redireccion
+        )}
         {children}
-      </form>
+      </div>
 
       <div className="flex items-center gap-3 text-sm text-muted-foreground">
         <span className="h-px flex-1 bg-border" />o con tu correo

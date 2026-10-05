@@ -58,4 +58,11 @@ export const env = {
   siteUrl: (
     process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
   ).replace(/\/$/, ""),
+  /**
+   * Client ID de Google (`….apps.googleusercontent.com`), el mismo que tiene
+   * Supabase en su proveedor de Google. No es un secreto: Google lo enseña en
+   * cada pantalla de acceso. Es opcional: sin él, «Continuar con Google» va
+   * por la redirección a Supabase de siempre (ADR 0034).
+   */
+  googleClientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() || undefined,
 } as const;

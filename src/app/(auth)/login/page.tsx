@@ -49,7 +49,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
         {googleFallido && (
           <FormAlert error="No se pudo entrar con Google. Prueba otra vez, o entra con tu correo." />
         )}
-        {conGoogle && <GoogleButton next={next} />}
+        {conGoogle && <GoogleButton next={next} context="signin" />}
         <LoginForm next={next} />
 
         {enlaceFallido && (

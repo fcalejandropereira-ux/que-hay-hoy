@@ -147,7 +147,10 @@ con la cuenta que vaya a ser la dueña:
    falta verificación. En modo prueba solo entran las cuentas de la lista de
    probadores.
 4. **Clients → Create client → Web application**:
-   - Authorized JavaScript origins: `https://quehayhoysv.com`.
+   - Authorized JavaScript origins: `https://quehayhoysv.com`,
+     `https://www.quehayhoysv.com`, `http://localhost:3000` y
+     `http://localhost` (Google pide los dos de localhost). Los usa el botón
+     oficial: sin el origen de la página, sale pero falla al pulsarlo.
    - Authorized redirect URIs:
      `https://yppodpymouneydmuqxtx.supabase.co/auth/v1/callback`. Es la de
      Supabase, no la de la web: Google vuelve a Supabase, y Supabase a
@@ -168,9 +171,21 @@ al onboarding con el nombre de Google ya puesto
 (`20261003194904_nombre_desde_google`). Con una que ya tenga cuenta por
 correo, entra en esa misma cuenta: Supabase las une por el correo.
 
-Google enseña «para continuar a yppodpymouneydmuqxtx.supabase.co» en su
-pantalla. Cambiarlo por el dominio propio exige el dominio personalizado de
-Supabase, que es de pago; no merece la pena hasta que haya volumen.
+**El botón oficial y One Tap** (2026-10-04, ADR 0034). Con lo anterior,
+Google enseña «para continuar a yppodpymouneydmuqxtx.supabase.co». Para que
+diga quehayhoysv.com:
+
+8. En Vercel, variable `NEXT_PUBLIC_GOOGLE_CLIENT_ID` = el mismo Client ID
+   del paso 5 (Production y Preview), y volver a desplegar. En local, en
+   `.env.local`.
+9. En Supabase, **Providers → Google**, ese Client ID tiene que estar en
+   «Client IDs» (es el mismo, ya está) y «Skip nonce checks» apagado.
+
+**Comprobar:** en `/login` sale el botón de Google (con la foto de la cuenta
+si ya hay una abierta en el navegador) y, en un navegador con sesión de
+Google, el aviso de One Tap. La ventana dice quehayhoysv.com. Sin la
+variable, o si el script de Google no carga, sale el botón de antes y todo
+funciona igual.
 
 ---
 
