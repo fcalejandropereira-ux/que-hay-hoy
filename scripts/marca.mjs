@@ -148,6 +148,15 @@ await escribir(
   await iconoSobrePapel(512, 0.62),
 );
 
+// 4c. El logo para la pantalla de acceso de Google (Google Auth Platform →
+//     Branding): cuadrado de 120 px, con el papel detrás. Google lo recorta
+//     en círculo, así que el logo deja margen. No lo sirve la web: se sube a
+//     mano al panel de Google.
+await escribir(
+  "scripts/marca/logo-google-120.png",
+  await iconoSobrePapel(120, 0.74),
+);
+
 // 5. La tarjeta que se ve al compartir un enlace. Sin texto añadido: el
 //    nombre ya está dentro del logo, y así no depende de qué tipografías
 //    tenga instaladas la máquina que ejecute este script.
