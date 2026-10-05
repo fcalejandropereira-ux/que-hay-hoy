@@ -9,12 +9,19 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { GoogleButton, SignUpForm, googleDisponible } from "@/features/auth";
+import { conNext, safeRedirect } from "@/lib/forms";
 
 export const metadata: Metadata = {
   title: "Crear cuenta",
 };
 
-export default async function RegistroPage() {
+export default async function RegistroPage(props: PageProps<"/registro">) {
+  const searchParams = await props.searchParams;
+  const nextParam = Array.isArray(searchParams.next)
+    ? searchParams.next[0]
+    : searchParams.next;
+  // A dónde iba quien llegó aquí: casi siempre, a registrar su negocio.
+  const next = safeRedirect(nextParam, "");
   const conGoogle = await googleDisponible();
 
   return (
@@ -22,13 +29,14 @@ export default async function RegistroPage() {
       <CardHeader>
         <CardTitle className="text-2xl font-black">Crea tu cuenta</CardTitle>
         <CardDescription className="text-base">
-          Descubre lo que pasa hoy en los negocios de San Miguel.
+          Con una cuenta registras tu negocio y publicas lo que tiene hoy. Para
+          ver lo que hay en la ciudad no hace falta.
         </CardDescription>
       </CardHeader>
 
       <CardContent className="grid gap-4">
         {conGoogle && (
-          <GoogleButton next="/onboarding" context="signup">
+          <GoogleButton next={next || "/onboarding"} context="signup">
             <p className="text-center text-xs text-pretty text-muted-foreground">
               Al continuar aceptas los{" "}
               <Link
@@ -48,12 +56,12 @@ export default async function RegistroPage() {
             </p>
           </GoogleButton>
         )}
-        <SignUpForm />
+        <SignUpForm next={next} />
 
         <p className="text-center text-sm text-muted-foreground">
           ¿Ya tienes cuenta?{" "}
           <Link
-            href="/login"
+            href={conNext("/login", next)}
             className="text-foreground underline underline-offset-4"
           >
             Iniciar sesión

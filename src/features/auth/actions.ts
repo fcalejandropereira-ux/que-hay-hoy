@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { env } from "@/lib/env";
-import { readField, safeRedirect, type FormState } from "@/lib/forms";
+import { conNext, readField, safeRedirect, type FormState } from "@/lib/forms";
 import { createClient } from "@/lib/supabase/server";
 
 import { authErrorMessage } from "./errors";
@@ -72,6 +72,9 @@ export async function signUpAction(
     return { fieldErrors: { password: [filtrada] } };
   }
 
+  // El perfil primero y, si se venía de algún sitio, después allí.
+  const onboarding = conNext("/onboarding", readField(formData, "next"));
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
@@ -79,7 +82,7 @@ export async function signUpAction(
     options: {
       // El trigger handle_new_user lee display_name de estos metadatos.
       data: { display_name: parsed.data.displayName },
-      emailRedirectTo: `${env.siteUrl}/auth/callback?next=/onboarding`,
+      emailRedirectTo: `${env.siteUrl}/auth/callback?next=${encodeURIComponent(onboarding)}`,
     },
   });
 
@@ -91,7 +94,7 @@ export async function signUpAction(
   // sesión y se puede continuar directamente.
   if (data.session) {
     revalidatePath("/", "layout");
-    redirect("/onboarding");
+    redirect(onboarding);
   }
 
   // Cuando el correo ya está registrado, Supabase responde con un usuario sin

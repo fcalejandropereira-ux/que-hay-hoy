@@ -9,12 +9,14 @@ import { Label } from "@/components/ui/label";
 
 import { signUpAction } from "../actions";
 
-export function SignUpForm() {
+/** `next`: a dónde seguir después del perfil, si se venía de algún sitio. */
+export function SignUpForm({ next }: { next?: string }) {
   const { state, formProps } = useFormAction(signUpAction);
 
   return (
     <form {...formProps} className="grid gap-4">
       <FormAlert error={state.error} />
+      {next && <input type="hidden" name="next" value={next} />}
 
       <div className="grid gap-2">
         <Label htmlFor="displayName">Nombre</Label>

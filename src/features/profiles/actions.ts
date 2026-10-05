@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 
-import { readField, type FormState } from "@/lib/forms";
+import { readField, safeRedirect, type FormState } from "@/lib/forms";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
@@ -90,7 +90,7 @@ async function saveProfile(
   revalidatePath("/", "layout");
 
   if (options.completeOnboarding) {
-    redirect("/perfil");
+    redirect(safeRedirect(readField(formData, "next"), "/perfil"));
   }
 
   return { success: "Perfil actualizado." };

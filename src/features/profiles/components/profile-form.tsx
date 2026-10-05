@@ -31,12 +31,15 @@ export function ProfileForm({
   submitLabel,
   pendingLabel,
   showBio = true,
+  next,
 }: {
   action: ProfileAction;
   profile: Pick<Profile, "display_name" | "bio" | "avatar_url">;
   submitLabel: string;
   pendingLabel: string;
   showBio?: boolean;
+  /** Solo en el onboarding: a dónde seguir al terminar. */
+  next?: string;
 }) {
   const { state, formProps } = useFormAction(action);
   const [preview, setPreview] = useState<string | null>(null);
@@ -46,6 +49,7 @@ export function ProfileForm({
 
   return (
     <form {...formProps} className="grid gap-5">
+      {next && <input type="hidden" name="next" value={next} />}
       <div className="flex items-center gap-4">
         <Avatar className="size-16">
           <AvatarImage src={avatarSrc} alt="" />

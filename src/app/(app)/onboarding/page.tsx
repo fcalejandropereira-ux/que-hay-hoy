@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { conNext, safeRedirect } from "@/lib/forms";
 import {
   completeOnboardingAction,
   ProfileForm,
@@ -18,11 +19,18 @@ export const metadata: Metadata = {
   title: "Completa tu perfil",
 };
 
-export default async function OnboardingPage() {
-  const profile = await requireProfile("/onboarding");
+export default async function OnboardingPage(props: PageProps<"/onboarding">) {
+  const searchParams = await props.searchParams;
+  const nextParam = Array.isArray(searchParams.next)
+    ? searchParams.next[0]
+    : searchParams.next;
+  // Quien se registró para dar de alta su negocio sigue hacia allí.
+  const next = safeRedirect(nextParam, "");
+
+  const profile = await requireProfile(conNext("/onboarding", next));
 
   if (profile.onboarding_completed_at) {
-    redirect("/perfil");
+    redirect(next || "/perfil");
   }
 
   return (
@@ -38,9 +46,10 @@ export default async function OnboardingPage() {
           <ProfileForm
             action={completeOnboardingAction}
             profile={profile}
-            submitLabel="Empezar a descubrir"
+            submitLabel={next ? "Continuar" : "Empezar a descubrir"}
             pendingLabel="Guardando..."
             showBio={false}
+            next={next}
           />
         </CardContent>
       </Card>

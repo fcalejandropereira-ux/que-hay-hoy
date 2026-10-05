@@ -10,7 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { GoogleButton, LoginForm, googleDisponible } from "@/features/auth";
-import { safeRedirect } from "@/lib/forms";
+import { conNext, safeRedirect } from "@/lib/forms";
 
 export const metadata: Metadata = {
   title: "Iniciar sesión",
@@ -38,7 +38,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
       <CardHeader>
         <CardTitle className="text-2xl font-black">Inicia sesión</CardTitle>
         <CardDescription className="text-base">
-          Entra para seguir lo que pasa hoy en los negocios de la ciudad.
+          Entra para publicar lo que tiene hoy tu negocio.
         </CardDescription>
       </CardHeader>
 
@@ -67,7 +67,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
         <p className="text-center text-sm text-muted-foreground">
           ¿Todavía no tienes cuenta?{" "}
           <Link
-            href="/registro"
+            href={conNext("/registro", nextParam)}
             className="text-foreground underline underline-offset-4"
           >
             Crear cuenta

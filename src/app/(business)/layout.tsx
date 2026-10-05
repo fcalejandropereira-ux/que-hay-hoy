@@ -1,5 +1,8 @@
+import { headers } from "next/headers";
+
 import { SiteShell } from "@/components/layout/site-shell";
 import { requireUser } from "@/features/auth";
+import { RUTA_PEDIDA } from "@/lib/forms";
 
 /**
  * Área de gestión de negocios.
@@ -12,7 +15,9 @@ export default async function BusinessLayout({
 }: {
   children: React.ReactNode;
 }) {
-  await requireUser();
+  // Con la ruta pedida: quien pulsa «Registrar mi negocio» sin cuenta entra
+  // o se registra y vuelve al formulario, no a su perfil.
+  await requireUser((await headers()).get(RUTA_PEDIDA) ?? "/mi-negocio");
 
   return <SiteShell>{children}</SiteShell>;
 }

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { siteConfig } from "@/config/site";
 import { env } from "@/lib/env";
+import { RUTA_PEDIDA } from "@/lib/forms";
 import { updateSession } from "@/lib/supabase/session";
 import { ensureVisitorId, setVisitorCookie } from "@/lib/visitor";
 
@@ -39,6 +40,14 @@ export async function proxy(request: NextRequest) {
 
   // `null` para un buscador o una vista previa: no cuentan como personas.
   const visitante = ensureVisitorId(request);
+
+  // Un layout no sabe qué ruta pinta. El del panel la necesita para que,
+  // tras entrar o crear la cuenta, se vuelva a donde se iba (se sobrescribe
+  // siempre: lo que mande el navegador con este nombre no cuenta).
+  request.headers.set(
+    RUTA_PEDIDA,
+    request.nextUrl.pathname + request.nextUrl.search,
+  );
 
   const response = await updateSession(request);
 

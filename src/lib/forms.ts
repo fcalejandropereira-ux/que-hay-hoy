@@ -32,6 +32,18 @@ export function readField(formData: FormData, name: string): string {
  * Sin esta comprobación, `?next=https://sitio-malicioso.com` convertiría el
  * login en un redirector abierto y utilizable para phishing.
  */
+/** Cabecera que pone el proxy con la ruta pedida (ver `src/proxy.ts`). */
+export const RUTA_PEDIDA = "x-qhh-ruta";
+
+/**
+ * `ruta?next=destino`, o la ruta a secas si no hay destino. Para llevar el
+ * destino de pantalla en pantalla: entrar → crear cuenta → perfil → destino.
+ */
+export function conNext(ruta: string, next: string | null | undefined): string {
+  const destino = safeRedirect(next, "");
+  return destino ? `${ruta}?next=${encodeURIComponent(destino)}` : ruta;
+}
+
 export function safeRedirect(
   next: string | null | undefined,
   fallback: string,

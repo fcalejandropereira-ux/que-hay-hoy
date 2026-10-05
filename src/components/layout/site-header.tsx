@@ -70,8 +70,10 @@ export function SiteHeader({
               <Button asChild variant="ghost" size="sm" className="h-9">
                 <Link href="/login">Entrar</Link>
               </Button>
+              {/* Para ver lo que hay no hace falta cuenta: la cuenta es para
+                  quien tiene un negocio, y este botón lo dice. */}
               <Button asChild size="sm" className="hidden h-9 sm:inline-flex">
-                <Link href="/registro">Crear cuenta</Link>
+                <Link href="/para-negocios">Soy un negocio</Link>
               </Button>
             </>
           )}
