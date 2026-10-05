@@ -37,7 +37,7 @@ jobs:
           fi
           echo "FECHA=$(date -u +%F)" >> "$GITHUB_ENV"
 
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
           version: latest
 
@@ -76,7 +76,7 @@ jobs:
         if: env.AWS_ACCESS_KEY_ID == ''
         run: echo "::warning::Sin claves S3 de Supabase, esta copia no incluye las imágenes. Ver docs/BACKUP.md."
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: copia-${{ env.FECHA }}
           path: copia/

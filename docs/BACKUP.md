@@ -49,6 +49,24 @@ Después, en la pestaña **Actions → Copia de seguridad → Run workflow**, pa
 hacer la primera sin esperar al lunes. Si falla, GitHub manda un correo a
 quien configuró el flujo.
 
+Puesto en marcha el 2026-10-05: la primera copia salió bien, con base de
+datos e imágenes.
+
+## La prueba de restauración
+
+[`.github/workflows/prueba-de-restauracion.yml`](../.github/workflows/prueba-de-restauracion.yml)
+se lanza sola después de cada copia que sale bien (y a mano, en **Actions →
+Prueba de restauración → Run workflow**, con la última copia). Monta un
+Supabase vacío dentro de GitHub, con la misma versión de Postgres que
+producción, restaura la copia con los comandos de «Restaurar», y comprueba:
+
+- que cada tabla tiene las mismas filas restauradas que en la copia;
+- que cada imagen registrada en `storage.objects` está en la copia.
+
+El resumen de la ejecución enseña la tabla de filas y el recuento de
+imágenes. Si falla, GitHub manda un correo, como con la copia. No usa
+ningún secreto: no se acerca a producción.
+
 ## Descargar una copia
 
 **Actions → Copia de seguridad →** la ejecución de la fecha que interese →
@@ -88,7 +106,7 @@ y repetir los pasos de panel de `DEPLOY.md`.
 
 ## Pendiente
 
-- **Probar una restauración de verdad** en un proyecto vacío antes del
-  lanzamiento. Una copia que nunca se ha restaurado es una suposición.
+- **Restaurar las imágenes** no se prueba: la prueba comprueba que están
+  todas en la copia, no que vuelvan a subirse. Es `aws s3 sync` al revés.
 - **Separar desarrollo de producción.** Hoy son el mismo proyecto
   (`README.md`), así que una prueba en local escribe en la base real.
