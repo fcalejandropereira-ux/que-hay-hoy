@@ -41,10 +41,11 @@ export function SiteHeader({
           className="flex shrink-0 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
           <Logo size="sm" decorative className="h-9 w-auto" />
-          {/* Entre tableta y ordenador no caben el nombre y la navegación:
-              el logo ya dice el nombre, y el texto sigue ahí para los
-              lectores de pantalla y los buscadores. */}
-          <Wordmark className="text-lg md:max-lg:sr-only" />
+          {/* Entre tableta y ordenador no caben el nombre y la navegación, ni
+              en un móvil muy estrecho el nombre y «Soy un negocio»: el logo
+              ya dice el nombre, y el texto sigue ahí para los lectores de
+              pantalla y los buscadores. */}
+          <Wordmark className="text-lg max-[359px]:sr-only md:max-lg:sr-only" />
         </Link>
 
         <div className="ml-4 hidden md:block">
@@ -67,12 +68,19 @@ export function SiteHeader({
             <UserMenu profile={profile} isAdmin={esAdmin} />
           ) : (
             <>
-              <Button asChild variant="ghost" size="sm" className="h-9">
+              {/* En el móvil, «Entrar» ya está en la barra de abajo. */}
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="hidden h-9 md:inline-flex"
+              >
                 <Link href="/login">Entrar</Link>
               </Button>
               {/* Para ver lo que hay no hace falta cuenta: la cuenta es para
-                  quien tiene un negocio, y este botón lo dice. */}
-              <Button asChild size="sm" className="hidden h-9 sm:inline-flex">
+                  quien tiene un negocio, y este botón lo dice. También en el
+                  móvil, que es donde está casi todo el mundo. */}
+              <Button asChild size="sm" className="h-9">
                 <Link href="/para-negocios">Soy un negocio</Link>
               </Button>
             </>
