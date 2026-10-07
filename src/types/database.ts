@@ -68,6 +68,39 @@ export type Database = {
           },
         ]
       }
+      app_errors: {
+        Row: {
+          avisado: boolean
+          created_at: string
+          detalle: string | null
+          firma: string
+          id: number
+          mensaje: string
+          origen: string
+          ruta: string | null
+        }
+        Insert: {
+          avisado?: boolean
+          created_at?: string
+          detalle?: string | null
+          firma: string
+          id?: never
+          mensaje: string
+          origen: string
+          ruta?: string | null
+        }
+        Update: {
+          avisado?: boolean
+          created_at?: string
+          detalle?: string | null
+          firma?: string
+          id?: never
+          mensaje?: string
+          origen?: string
+          ruta?: string | null
+        }
+        Relationships: []
+      }
       business_hours: {
         Row: {
           business_id: string
@@ -882,6 +915,15 @@ export type Database = {
           owner_name: string
           period_ends_at: string
         }[]
+      }
+      report_app_error: {
+        Args: {
+          p_detalle?: string
+          p_mensaje: string
+          p_origen: string
+          p_ruta?: string
+        }
+        Returns: boolean
       }
       search_businesses: {
         Args: { p_limit?: number; p_query: string }

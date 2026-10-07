@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Nunito } from "next/font/google";
 
+import { ReportarErrores } from "@/components/errores/reportar-errores";
 import { siteConfig } from "@/config/site";
 import { env } from "@/lib/env";
 
@@ -75,6 +76,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${nunito.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
+        <ReportarErrores />
         {children}
       </body>
     </html>

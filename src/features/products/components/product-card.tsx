@@ -46,7 +46,7 @@ export function ProductCard({
         {product.image_url ? (
           <Image
             src={product.image_url}
-            alt=""
+            alt={product.name}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 280px"
             className="object-cover transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none"

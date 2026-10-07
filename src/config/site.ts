@@ -46,6 +46,12 @@ export const siteConfig = {
     titular: "Alejandro Pereira",
     correo: "fcalejandropereira@gmail.com",
   },
+  /**
+   * A quién avisa la web cuando algo falla (ADR 0036). Un correo por error
+   * nuevo, no uno por cada vez que se repite. Vacío: no se avisa, pero el
+   * error se sigue apuntando y se ve en /admin.
+   */
+  avisoDeErrores: "fcalejandropereira@gmail.com",
   city: {
     slug: "san-miguel",
     name: "San Miguel",

@@ -86,7 +86,10 @@ export function PostCard({
         <div className="relative aspect-[4/3] overflow-hidden bg-muted">
           <Image
             src={post.image_url}
-            alt=""
+            // La foto es el anuncio: dice algo que el texto no dice. Su
+            // nombre es el título, para un lector de pantalla y para Google
+            // Imágenes. Los logos sí son decorativos: el nombre va al lado.
+            alt={post.title}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 420px"
             className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"

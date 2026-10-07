@@ -19,6 +19,7 @@ const SECCIONES = [
   { href: "/admin/negocios", label: "Negocios" },
   { href: "/admin/publicaciones", label: "Contenido" },
   { href: "/admin/denuncias", label: "Denuncias" },
+  { href: "/admin/errores", label: "Errores" },
 ];
 
 export default async function AdminLayout({

@@ -1,8 +1,11 @@
 "use client";
 
+import { useEffect } from "react";
+
 import Link from "next/link";
 
 import { Chispas, Logo } from "@/components/brand/logo";
+import { enviarError } from "@/components/errores/reportar-errores";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -18,8 +21,22 @@ import { Button } from "@/components/ui/button";
  * «Reintentar» usa `retry`, no `reset`: `reset` solo vuelve a pintar lo que
  * ya había en el navegador, y como casi todos los fallos vienen del servidor,
  * el botón no hacía nada. `retry` vuelve a pedirle la página al servidor.
+ *
+ * Un error con `digest` viene del servidor y ya se apuntó allí
+ * (`instrumentation.ts`); uno sin él nació en el navegador y se manda desde
+ * aquí (ADR 0036).
  */
-export default function Error({ retry }: { retry: () => void }) {
+export default function Error({
+  error,
+  retry,
+}: {
+  error: Error & { digest?: string };
+  retry: () => void;
+}) {
+  useEffect(() => {
+    if (!error.digest) enviarError(`${error.name}: ${error.message}`);
+  }, [error]);
+
   return (
     <div className="marca-sol marca-grano flex flex-1 flex-col items-center justify-center gap-7 overflow-hidden px-6 py-24 text-center">
       <div className="relative">

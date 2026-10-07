@@ -734,6 +734,12 @@ Studio, dado de alta ese día, es el primer negocio real.
   página, y la pestaña de la barra de abajo responde al toque
   ([ADR 0035](decisions/0035-pantallas-de-carga.md)). Un negocio que no
   existe pasa a responder 200 con `noindex` en vez de 404.
+- **Aviso de errores** ([ADR 0036](decisions/0036-aviso-de-errores.md)):
+  los del servidor y los del navegador se apuntan en `app_errors`, llega un
+  correo por cada error nuevo (como mucho uno por hora del mismo, diez en
+  total) y se ven todos en `/admin/errores`.
+- **Texto alternativo** en las fotos de publicaciones y productos: su título
+  o su nombre. Logos y portadas siguen decorativos (el nombre va al lado).
 
 ---
 
