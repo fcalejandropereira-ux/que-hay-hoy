@@ -701,7 +701,8 @@ cumplir:**
 
 **Pendiente de esta sección:** revisión legal de los textos; pasar Vercel a
 Pro antes de cobrar (Hobby no admite uso comercial); separar desarrollo de
-producción, y borrar los datos ficticios justo antes del lanzamiento suave.
+producción. Los datos ficticios se borraron el 2026-10-07; Culture Barber
+Studio, dado de alta ese día, es el primer negocio real.
 
 **Sección 4, experiencia del visitante** (2026-10-04):
 
@@ -726,6 +727,13 @@ producción, y borrar los datos ficticios justo antes del lanzamiento suave.
   dirección, ubicación, teléfono, horario y redes
   (`features/businesses/ficha-para-buscadores.ts`). Se puede validar en
   [search.google.com/test/rich-results](https://search.google.com/test/rich-results).
+
+**Sección 5, operación** (2026-10-07):
+
+- **Pantallas de carga** al pasar de una página a otra, con la forma de cada
+  página, y la pestaña de la barra de abajo responde al toque
+  ([ADR 0035](decisions/0035-pantallas-de-carga.md)). Un negocio que no
+  existe pasa a responder 200 con `noindex` en vez de 404.
 
 ---
 

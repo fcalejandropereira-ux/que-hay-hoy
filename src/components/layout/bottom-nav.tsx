@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 
 import { HomeIcon, SearchIcon, StoreIcon, UserIcon } from "lucide-react";
@@ -75,16 +75,7 @@ export function BottomNav({ conSesion }: { conSesion: boolean }) {
                 aria-current={esActiva ? "page" : undefined}
                 className="flex flex-col items-center gap-0.5 pt-2 pb-1 text-[0.68rem] font-semibold"
               >
-                <span
-                  className={cn(
-                    "flex h-8 w-14 items-center justify-center rounded-full transition-colors [&_svg]:size-5",
-                    esActiva
-                      ? "bg-primary text-primary-foreground"
-                      : "text-muted-foreground",
-                  )}
-                >
-                  {item.icono}
-                </span>
+                <Pastilla activa={esActiva}>{item.icono}</Pastilla>
                 <span
                   className={
                     esActiva ? "text-foreground" : "text-muted-foreground"
@@ -98,5 +89,33 @@ export function BottomNav({ conSesion }: { conSesion: boolean }) {
         })}
       </ul>
     </nav>
+  );
+}
+
+/**
+ * El icono de cada pestaña. Al tocarla, si la página todavía no ha llegado,
+ * su pastilla late hasta que llega: el toque se ha notado aunque la red sea
+ * lenta. Con la página ya precargada no llega a verse (ADR 0035).
+ */
+function Pastilla({
+  activa,
+  children,
+}: {
+  activa: boolean;
+  children: React.ReactNode;
+}) {
+  const { pending } = useLinkStatus();
+
+  return (
+    <span
+      className={cn(
+        "flex h-8 w-14 items-center justify-center rounded-full transition-colors [&_svg]:size-5",
+        activa ? "bg-primary text-primary-foreground" : "text-muted-foreground",
+        pending &&
+          "animate-pulse bg-accent text-foreground motion-reduce:animate-none",
+      )}
+    >
+      {children}
+    </span>
   );
 }
