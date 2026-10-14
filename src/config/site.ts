@@ -39,12 +39,16 @@ export const siteConfig = {
    * Quién responde de la web ante quien la usa: lo que firman la política de
    * privacidad y los términos. Es una persona natural (2026-10-03).
    *
+   * El correo es el del dominio (2026-10-14): ImprovMX lo reenvía al Gmail
+   * del titular, que responde como contacto@ por el SMTP de Resend. Ver
+   * docs/DEPLOY.md, paso 6.
+   *
    * Vacío: esas páginas lo marcan como pendiente, resaltado, en vez de
    * publicar un hueco que no se ve.
    */
   legal: {
     titular: "Alejandro Pereira",
-    correo: "fcalejandropereira@gmail.com",
+    correo: "contacto@quehayhoysv.com",
   },
   /**
    * A quién avisa la web cuando algo falla (ADR 0036). Un correo por error

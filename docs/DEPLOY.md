@@ -284,6 +284,14 @@ Cómo quedó:
   Las vistas previas no se tocan.
 - El DNS lo sirve Vercel. Los registros de Resend (`send`,
   `resend._domainkey`, `_dmarc`) conviven con los de la web sin tocarse.
+- **`contacto@quehayhoysv.com`** (2026-10-14), el correo de `/privacidad` y
+  `/terminos`. Recibe con ImprovMX (plan gratis), que lo reenvía al Gmail del
+  titular: MX `mx1.improvmx.com` (10) y `mx2.improvmx.com` (20) en la raíz, y
+  TXT `v=spf1 include:spf.improvmx.com ~all`. Se responde desde ese Gmail con
+  «Enviar como» por `smtp.resend.com:465` (usuario `resend`, una clave de
+  Resend propia, solo de envío), así que esas respuestas cuentan en el límite
+  diario de Resend junto con los correos de la web. Sin los MX, contacto@
+  deja de recibir sin avisar a nadie.
 - `NEXT_PUBLIC_SITE_URL` vale `https://quehayhoysv.com` en los tres
   entornos. En las vistas previas también, a propósito: el cartel QR y los
   enlaces de los correos tienen que llevar a producción.
