@@ -6,7 +6,10 @@ Plataforma local de descubrimiento comercial para San Miguel, El Salvador.
 
 Fase actual: **9 terminada** (monetización, ADR 0025 y 0029). La 8 tiene sus
 nueve comprobaciones hechas (ADR 0026) y la web vive en `quehayhoysv.com`. El 2026-09-25 hubo una revisión general y un
-rediseño completo (ADR 0027 y 0028, y su sección en el ROADMAP). Lo que queda
+rediseño completo (ADR 0027 y 0028, y su sección en el ROADMAP), y el
+2026-10-15 otro, «la hoja de hoy», que la convierte en una aplicación del
+teléfono (ADR 0037: `<Pantalla>`, cabeceras, transiciones y el modo muestra
+de desarrollo). Lo que queda
 de la 8 son ajustes de panel, en
 [`docs/DEPLOY.md`](docs/DEPLOY.md).
 Lee [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) antes de escribir código.

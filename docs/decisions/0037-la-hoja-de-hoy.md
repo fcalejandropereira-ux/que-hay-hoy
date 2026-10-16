@@ -1,6 +1,6 @@
 # 0037 — La hoja de hoy: la web como una aplicación del teléfono
 
-**Fecha:** 2026-10-15 · **Estado:** propuesta, en la rama `rediseno-app` hasta que el dueño la vea · **Fase:** prelanzamiento · **Amplía:** [0022](0022-identidad-visual.md), [0027](0027-rediseno-la-cartelera.md) y [0031](0031-portada-el-cartel-de-hoy.md)
+**Fecha:** 2026-10-15 · **Estado:** aceptada (el dueño la vio en su teléfono y se publicó el mismo día) · **Fase:** prelanzamiento · **Amplía:** [0022](0022-identidad-visual.md), [0027](0027-rediseno-la-cartelera.md) y [0031](0031-portada-el-cartel-de-hoy.md)
 
 ## Contexto
 
@@ -149,6 +149,8 @@ versionan.
   (`SiteShell`).
 - La pegatina de la portada (`pegatina*.tsx`) se borró; los trazos del logo
   siguen en `logo-trazos.ts` y ahora dibujan el botón «Hoy».
-- Pendiente antes de publicar: probarlo en un Android de gama baja (el
-  desenfoque de las barras y las transiciones son lo más caro) y que el dueño
-  lo vea en su teléfono.
+- Pendiente: probarlo en un Android de gama baja (el desenfoque de las barras
+  y las transiciones son lo más caro).
+- Para enseñarla a clientes con contenido hay una copia estática fuera del
+  repositorio, sacada del modo muestra a las 11:30 de la mañana; no lleva el
+  código de la aplicación, así que no se publica ni se versiona.
