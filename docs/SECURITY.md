@@ -787,3 +787,82 @@ La ruta `/api/cron/avisos-de-plan` exige además `Authorization: Bearer
 <CRON_SECRET>`, comparado en tiempo constante, y sin `CRON_SECRET` no atiende
 a nadie. Su respuesta no incluye correos ni nombres. Ver
 [ADR 0029](decisions/0029-aviso-de-caducidad.md).
+
+## 17. Revisión general del 2026-10-15
+
+Revisión completa tras publicar el rediseño «la hoja de hoy» (ADR 0037):
+dependencias, código, base de datos y la web en producción, mirada como la
+miraría alguien de fuera con la clave publicable del HTML.
+
+**Lo que se corrigió**
+
+- **Next.js 16.3.5 → 16.4.2.** La versión publicada tenía avisos de seguridad
+  abiertos: falsificación de peticiones del servidor (SSRF) en el optimizador
+  de imágenes, envenenamiento de caché y fugas de modo borrador. `sharp`,
+  `source-map-js` y `fast-uri` subieron con `npm audit fix`.
+- **Redirección abierta tras entrar.** `safeRedirect` miraba que `next`
+  empezara por `/` y no por `//`, pero el navegador quita tabuladores y lee
+  `\` como `/`: `/login?next=/%09/sitio.com` llevaba fuera después de entrar,
+  la jugada de manual para pedir la contraseña otra vez en una página falsa.
+  Ahora la ruta se resuelve como la resolvería el navegador y se acepta solo
+  si sigue en el sitio (y no empieza por `//` después de resolverse).
+- **Enlace web de un negocio.** `z.url()` de Zod 4 acepta `javascript:` y
+  `data:`. El esquema exige ahora `http(s)` y un dominio, y el perfil solo pinta
+  el enlace si empieza por `http(s)://`, porque la columna también se puede
+  escribir directamente contra la API. React 19 ya bloqueaba `javascript:` al
+  pintar; esto lo cierra antes.
+- Fuera `X-Powered-By: Next.js` (`poweredByHeader: false`).
+- `ReportarErrores` reconoce también por la pila los errores de extensiones del
+  navegador. Los seis avisos de `M_ID` del 2026-10-14 no salen de nuestro
+  código; lo más probable es que vinieran de una.
+
+**La migración `20261016060000_revision_de_seguridad`**
+
+Segundas cerraduras; RLS ya cerraba cada caso:
+
+- Fuera `TRUNCATE`, `TRIGGER` y `REFERENCES` de `anon` y `authenticated` en
+  todas las tablas, también para las tablas futuras. Los da Supabase por
+  defecto y TRUNCATE no pasa por RLS.
+- `anon` deja de tener INSERT, UPDATE y DELETE donde ninguna política se lo
+  permitía (`business_hours`, `business_members`, `categories`,
+  `product_categories`, `products`, `profiles`, y DELETE en `promotions`).
+- CHECK en lo que se pinta como enlace o imagen: `website` es una web, y los
+  logos, portadas, fotos y avatares vienen del Storage de Supabase.
+
+**Lo que se comprobó y está bien**
+
+- Desde fuera, con la clave publicable: `profiles`, `business_members`,
+  `subscriptions`, `content_reports`, `moderation_actions` y `app_errors`
+  devuelven vacío; `platform_admins`, `analytics_events` y
+  `plan_expiry_notices` responden 42501. Ningún negocio sin aprobar ni
+  publicación sin publicar se ve.
+- Las columnas que decide la plataforma (`status`, `is_verified`,
+  `is_hidden`, el plan) no se pueden escribir; los límites del plan los
+  aplican triggers.
+- Storage: cinco cubos de solo imágenes (JPEG, PNG, WebP) con tamaño máximo, y
+  escritura solo en la carpeta del propio negocio o usuario.
+- Producción: HSTS, `nosniff`, `frame-ancestors 'none'`, `Referrer-Policy` y
+  `Permissions-Policy`; `.env`, `.git`, los mapas de código y `/admin` no se
+  sirven; la tarea diaria responde 401 sin su secreto. El modo muestra no se
+  enciende en producción.
+- Ninguna parte de la aplicación usa la clave secreta de Supabase.
+- Vercel: ningún error de servidor en los últimos siete días.
+
+**Lo que queda, a sabiendas**
+
+- Los avisos del linter de Supabase sobre funciones `SECURITY DEFINER` que
+  `anon` y `authenticated` pueden llamar son los esperados (secciones 13 y
+  16): todas empiezan por `private.trusted_writer()` o
+  `private.require_platform_admin()`, y `free_plan_limits()` solo devuelve
+  los límites públicos del plan Gratis.
+- «Leaked password protection» sigue apagada porque es de plan Pro; lo hace la
+  aplicación (sección 15). Quien llame a la API de Auth directamente con la
+  clave publicable se la salta, pero solo puede ponerse una contraseña débil a
+  sí mismo.
+- `businesses.status_note` y `created_by` se leen en público. Para un negocio
+  aprobado la nota es la de la aprobación y `created_by` es un identificador
+  sin nada detrás que se pueda leer; quitarlos del público obliga a separar la
+  consulta del perfil de la del panel.
+- Los avisos de `npm audit` que quedan (`braces` por `fast-glob`) son de
+  herramientas de desarrollo (ESLint, la CLI de shadcn) y no llegan a la web.
+- Sin CSP de scripts (ver `next.config.ts`): necesita un nonce por petición.

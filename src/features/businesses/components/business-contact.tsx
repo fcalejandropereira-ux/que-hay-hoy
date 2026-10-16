@@ -201,7 +201,10 @@ export function BusinessLinks({
 }) {
   const enlaces: Omit<Accion, "corta">[] = [];
 
-  if (business.website) {
+  // El formulario ya exige `https://`, pero la columna la puede escribir el
+  // negocio directamente contra la API: aquí solo sale un enlace web de
+  // verdad, nunca un `javascript:` ni un `data:`.
+  if (business.website && /^https?:\/\//i.test(business.website)) {
     enlaces.push({
       key: "website",
       href: business.website,

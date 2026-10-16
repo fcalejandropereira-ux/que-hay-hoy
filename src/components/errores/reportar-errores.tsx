@@ -22,14 +22,16 @@ let enviados = 0;
  * pestaña o se toca otro enlace antes de que acabe, y lo dice con una
  * promesa rechazada. La pantalla cambia igual; solo se pierde la animación.
  */
-function esRuido(mensaje: string, archivo?: string): boolean {
+function esRuido(mensaje: string, origen?: string): boolean {
   return (
     mensaje === "Script error." ||
     mensaje.startsWith("ResizeObserver loop") ||
     /^(InvalidStateError|AbortError|TimeoutError): .*transition/i.test(
       mensaje,
     ) ||
-    /^(chrome|moz|safari)(-web)?-extension:/.test(archivo ?? "")
+    // El archivo o la pila: una promesa rechazada dentro de una extensión
+    // solo lo dice en la pila.
+    /(chrome|moz|safari)(-web)?-extension:\/\//.test(origen ?? "")
   );
 }
 
@@ -61,7 +63,9 @@ export function ReportarErrores() {
         evento.error instanceof Error
           ? `${evento.error.name}: ${evento.error.message}`
           : evento.message;
-      if (esRuido(mensaje, evento.filename)) return;
+      const pila =
+        evento.error instanceof Error ? (evento.error.stack ?? "") : "";
+      if (esRuido(mensaje, `${evento.filename} ${pila}`)) return;
       enviarError(mensaje);
     }
 
@@ -71,7 +75,8 @@ export function ReportarErrores() {
         motivo instanceof Error
           ? `${motivo.name}: ${motivo.message}`
           : `Promesa rechazada: ${String(motivo)}`;
-      if (esRuido(mensaje)) return;
+      if (esRuido(mensaje, motivo instanceof Error ? motivo.stack : undefined))
+        return;
       enviarError(mensaje);
     }
 

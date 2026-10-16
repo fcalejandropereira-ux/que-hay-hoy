@@ -37,8 +37,14 @@ const phone = z
   .optional()
   .or(z.literal(""));
 
+// `z.url()` a secas da por buena cualquier URL que entienda el navegador,
+// también `javascript:alert(1)` o `data:text/html,…`: solo web y con dominio.
 const url = z
-  .url({ message: "Escribe una dirección web completa, con https://" })
+  .url({
+    protocol: /^https?$/,
+    hostname: z.regexes.domain,
+    message: "Escribe una dirección web completa, con https://",
+  })
   .max(200)
   .optional()
   .or(z.literal(""));

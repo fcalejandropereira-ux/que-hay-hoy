@@ -26,12 +26,6 @@ export function readField(formData: FormData, name: string): string {
   return typeof value === "string" ? value : "";
 }
 
-/**
- * Valida que una URL de redirección sea interna.
- *
- * Sin esta comprobación, `?next=https://sitio-malicioso.com` convertiría el
- * login en un redirector abierto y utilizable para phishing.
- */
 /** Cabecera que pone el proxy con la ruta pedida (ver `src/proxy.ts`). */
 export const RUTA_PEDIDA = "x-qhh-ruta";
 
@@ -44,14 +38,35 @@ export function conNext(ruta: string, next: string | null | undefined): string {
   return destino ? `${ruta}?next=${encodeURIComponent(destino)}` : ruta;
 }
 
+/**
+ * Valida que una URL de redirección sea interna.
+ *
+ * Sin esta comprobación, `?next=https://sitio-malicioso.com` convertiría el
+ * login en un redirector abierto y utilizable para phishing.
+ *
+ * No basta con mirar que empiece por `/` y no por `//`: el navegador lee
+ * `/\sitio.com` como `//sitio.com` y quita tabuladores y saltos de línea, así
+ * que `/%09/sitio.com` también salía fuera (2026-10-15). Se resuelve la ruta
+ * igual que la resolvería el navegador y se acepta solo si sigue en casa.
+ */
 export function safeRedirect(
   next: string | null | undefined,
   fallback: string,
 ): string {
-  if (!next) return fallback;
-  if (!next.startsWith("/")) return fallback;
-  if (next.startsWith("//")) return fallback;
-  return next;
+  if (!next || !next.startsWith("/")) return fallback;
+
+  const casa = "https://casa.invalid";
+  let url: URL;
+  try {
+    url = new URL(next, casa);
+  } catch {
+    return fallback;
+  }
+  // `/..//sitio.com` se queda en casa al resolverse, pero devuelve
+  // `//sitio.com`, que fuera de aquí vuelve a salir.
+  if (url.origin !== casa || url.pathname.startsWith("//")) return fallback;
+
+  return url.pathname + url.search + url.hash;
 }
 
 /**

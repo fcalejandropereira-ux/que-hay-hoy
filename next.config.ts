@@ -53,6 +53,10 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Sin `X-Powered-By: Next.js`: no hace falta anunciar con qué está hecha la
+  // web a quien busca versiones con fallos conocidos.
+  poweredByHeader: false,
+
   experimental: {
     serverActions: {
       // Por defecto son 1 MB, y los formularios del panel suben fotos: un logo
