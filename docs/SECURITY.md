@@ -866,3 +866,43 @@ Segundas cerraduras; RLS ya cerraba cada caso:
 - Los avisos de `npm audit` que quedan (`braces` por `fast-glob`) son de
   herramientas de desarrollo (ESLint, la CLI de shadcn) y no llegan a la web.
 - Sin CSP de scripts (ver `next.config.ts`): necesita un nonce por petición.
+
+## 18. Repaso del 2026-10-16
+
+Tras quitar «Entrar» y «Promociones» de la navegación (ADR 0038) y publicar
+la mecha del día (ADR 0039). Nada que corregir.
+
+**Lo que traían los cambios**
+
+- La redirección `/promociones` → `/hoy` es fija: no sale del sitio ni con
+  `?next=//otro.com`, mayúsculas, barras dobles o rutas codificadas.
+- La mecha no pinta nada que venga de fuera: las horas de lo que pasa hoy
+  (públicas) se convierten en números antes de llegar al estilo, y una hora
+  que no se entiende se descarta. La cookie `qhh_hoja` solo se compara con la
+  fecha de hoy; no se pinta ni se reenvía.
+- `?arrancar=1` y `?franja=` se ignoran en producción, como `?muestra=1`.
+
+**Lo que se volvió a comprobar y sigue bien**
+
+- Desde fuera, con la clave publicable: las tablas privadas devuelven vacío o
+  42501; insertar, cambiar o borrar en `businesses`, `posts`, `products`,
+  `profiles`, `business_members`, `categories`, `platform_admins`,
+  `app_errors`, `analytics_events` y `content_reports` da 42501, y las
+  funciones de administración y de avisos de plan responden «No autorizado».
+- Producción: las mismas cabeceras de la sección 17 y sin `X-Powered-By`;
+  `.env`, `.git`, `package.json` y los mapas de código no se sirven (404 y
+  403); `/admin` da 404 sin sesión y el panel pide entrar; la tarea diaria
+  responde 401 con un secreto falso.
+- `/api/errores` descarta en silencio lo que mandan los programas, limita
+  cada campo y la base no apunta más de 500 errores por hora.
+- La migración `20261016060000_revision_de_seguridad` ya está en el historial.
+- Recorrido de las 34 páginas públicas en móvil y ordenador: sin errores de
+  consola ni enlaces internos rotos (los avisos de Google One Tap sin sesión
+  en `/login` y `/registro` son normales). El cambio de día se probó en
+  producción con la página abierta a medianoche.
+- Vercel, sin errores de servidor en las últimas 24 horas; `app_errors`, sin
+  errores nuevos desde el 2026-10-14.
+
+**Sigue igual, a sabiendas:** lo de la sección 17. `braces` no tiene todavía
+una versión corregida (el aviso GHSA-vfj7-8cjw-p6xm alcanza la última, 3.0.3)
+y sigue sin llegar a la web.
