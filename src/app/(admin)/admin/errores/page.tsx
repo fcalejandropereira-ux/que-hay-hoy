@@ -40,11 +40,11 @@ export default async function AdminErroresPage() {
       </div>
 
       {error ? (
-        <p className="rounded-3xl border border-dashed border-border px-6 py-10 text-center text-muted-foreground">
+        <p className="rounded-[1.75rem] border-2 border-dashed border-border px-6 py-10 text-center text-muted-foreground">
           No se pudieron leer los errores.
         </p>
       ) : !errores || errores.length === 0 ? (
-        <p className="rounded-3xl border border-dashed border-border px-6 py-10 text-center text-muted-foreground">
+        <p className="rounded-[1.75rem] border-2 border-dashed border-border px-6 py-10 text-center text-muted-foreground">
           Ningún error apuntado. Así debería estar.
         </p>
       ) : (

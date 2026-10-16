@@ -6,19 +6,20 @@ import { Chispas, Logo } from "@/components/brand/logo";
 import { siteConfig } from "@/config/site";
 
 /**
- * Pie del sitio: una sección de noche (`dark`), para cerrar cada pantalla con
- * la tinta del logo.
+ * Pie del sitio: una sección de noche (`dark`) que cierra cada pantalla con
+ * la tinta del logo, con las esquinas de arriba redondas, como una hoja que
+ * asoma desde abajo.
  *
- * Tres columnas con los caminos que quedan —mirar la ciudad, publicar un
- * negocio y hablar con la plataforma— porque un pie que solo repite el nombre
- * desaprovecha el único sitio donde la gente mira cuando ya no encontró lo
- * que buscaba.
+ * Tres caminos —mirar la ciudad, publicar un negocio y hablar con la
+ * plataforma— porque un pie que solo repite el nombre desaprovecha el único
+ * sitio donde la gente mira cuando ya no encontró lo que buscaba. En el
+ * móvil va más corto: la navegación ya está en la barra de abajo.
  */
 const DESCUBRE = [
-  { href: "/", label: "Inicio" },
   { href: "/hoy", label: "Solo hoy" },
   { href: "/negocios", label: "Negocios" },
   { href: "/categorias", label: "Categorías" },
+  { href: "/promociones", label: "Promociones" },
   { href: "/buscar", label: "Buscar" },
 ];
 
@@ -34,24 +35,26 @@ export function SiteFooter() {
   return (
     <footer
       data-no-imprimir
-      className="dark marca-grano mt-20 overflow-hidden bg-background text-foreground"
+      className="dark marca-grano mt-16 overflow-hidden rounded-t-[2rem] bg-background text-foreground sm:mt-24 md:rounded-none"
     >
-      <div className="mx-auto w-full max-w-6xl px-4 pt-14 pb-10 sm:px-6">
-        <div className="grid gap-10 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+      <div className="mx-auto w-full max-w-6xl px-5 pt-10 pb-8 sm:px-6 md:pt-14">
+        <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr_1.1fr]">
           <div className="max-w-sm">
-            <Logo size="md" />
-            <p className="mt-5 font-display text-2xl leading-tight font-black text-balance">
+            <Logo size="sm" className="h-12 w-auto" />
+            <p className="mt-5 font-display text-[1.65rem] leading-[1.05] font-black text-balance">
               Lo que hay hoy en {siteConfig.city.name},{" "}
               <span className="text-marca-ambar">antes de que se acabe.</span>
             </p>
           </div>
 
-          <FooterNav titulo="Descubre" enlaces={DESCUBRE} />
-          <FooterNav titulo="Para negocios" enlaces={NEGOCIOS} />
+          <div className="grid grid-cols-2 gap-8 md:contents">
+            <FooterNav titulo="Descubre" enlaces={DESCUBRE} />
+            <FooterNav titulo="Para negocios" enlaces={NEGOCIOS} />
+          </div>
 
           <div>
             <h2 className="sello text-muted-foreground">Hablemos</h2>
-            <p className="mt-4 text-sm text-pretty text-muted-foreground">
+            <p className="mt-3 text-sm text-muted-foreground">
               ¿Dudas, ideas o quieres el plan Pro para tu negocio?
             </p>
             {whatsapp && (
@@ -59,7 +62,7 @@ export function SiteFooter() {
                 href={`https://wa.me/${whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/85"
+                className="pulsable mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-extrabold text-primary-foreground"
               >
                 <MessageCircleIcon className="size-4" aria-hidden />
                 Escríbenos por WhatsApp
@@ -68,12 +71,13 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6 text-xs text-muted-foreground">
-          <p>
-            © {new Date().getFullYear()} {siteConfig.name} ·{" "}
-            {siteConfig.city.name}, {siteConfig.city.country}
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border pt-6 text-xs text-muted-foreground">
+          <p className="flex items-center gap-1.5">
+            <Chispas className="size-3.5" />© {new Date().getFullYear()}{" "}
+            {siteConfig.name} · Hecho en {siteConfig.city.name},{" "}
+            {siteConfig.city.country}
           </p>
-          <nav aria-label="Textos legales" className="flex gap-4">
+          <nav aria-label="Textos legales" className="flex gap-5">
             <Link
               href="/privacidad"
               className="transition-colors hover:text-marca-ambar"
@@ -87,10 +91,6 @@ export function SiteFooter() {
               Términos
             </Link>
           </nav>
-          <p className="flex items-center gap-1.5">
-            <Chispas className="size-3.5" />
-            Hecho en {siteConfig.city.name}.
-          </p>
         </div>
       </div>
     </footer>
@@ -107,7 +107,7 @@ function FooterNav({
   return (
     <nav aria-label={titulo}>
       <h2 className="sello text-muted-foreground">{titulo}</h2>
-      <ul className="mt-4 grid gap-2.5 text-sm">
+      <ul className="mt-3 grid gap-2.5 text-[0.95rem] font-semibold">
         {enlaces.map((enlace) => (
           <li key={enlace.href}>
             <Link

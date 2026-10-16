@@ -3,6 +3,7 @@ export {
   deleteProductAction,
   updateProductAction,
 } from "./actions";
+export { ListaDePrecios } from "./components/lista-de-precios";
 export { ProductCard } from "./components/product-card";
 export { ProductForm } from "./components/product-form";
 export {

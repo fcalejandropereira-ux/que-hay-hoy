@@ -44,45 +44,46 @@ export function BusinessCard({
     return (
       <Link
         href={`/negocios/${business.slug}`}
+        transitionTypes={["avanza"]}
         className={cn(
-          "tarjeta-marca group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-border bg-card",
+          "tarjeta-marca pulsable group flex min-w-0 flex-col overflow-hidden rounded-[1.6rem] bg-card text-card-foreground shadow-tarjeta ring-1 ring-border/60 ring-inset",
           className,
         )}
       >
-        <div className="relative aspect-[16/9] overflow-hidden bg-secondary">
+        <div className="relative m-1.5 mb-0 aspect-[16/10] overflow-hidden rounded-[1.25rem] bg-secondary">
           {business.cover_url ? (
             <Image
               src={business.cover_url}
               alt=""
               fill
-              sizes="(max-width: 768px) 85vw, 400px"
-              className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+              sizes="(max-width: 768px) 80vw, 400px"
+              className="object-cover transition-transform duration-700 ease-salida group-hover:scale-[1.04] motion-reduce:transition-none"
             />
           ) : (
-            <div className="marca-sol marca-grano size-full">
-              <Chispas className="absolute top-4 right-5 size-7 opacity-70" />
+            <div className="marca-grano size-full bg-accent">
+              <Chispas className="absolute top-4 right-5 size-9 opacity-80" />
             </div>
           )}
           {business.category && (
-            <span className="absolute top-3 left-3 rounded-full bg-background/90 px-2.5 py-1 text-xs font-semibold backdrop-blur">
+            <span className="absolute top-2.5 left-2.5 rounded-full bg-marca-papel/90 px-2.5 py-1 text-xs font-extrabold text-marca-tinta backdrop-blur">
               {business.category.name}
             </span>
           )}
         </div>
 
-        <div className="flex flex-1 flex-col gap-1.5 px-4 pb-4">
+        <div className="flex flex-1 flex-col gap-1 px-4 pb-4">
           <Logo
             business={business}
-            className="-mt-8 size-16 ring-4 ring-card"
+            className="-mt-7 size-14 rounded-full shadow-tarjeta ring-[3px] ring-card"
           />
-          <div className="mt-1 flex min-w-0 items-center gap-1.5">
-            <span className="truncate text-lg leading-tight font-extrabold">
+          <div className="mt-1.5 flex min-w-0 items-center gap-1.5">
+            <span className="truncate font-display text-[1.15rem] leading-tight font-black">
               {business.name}
             </span>
             {business.is_verified && <VerifiedBadge compacto />}
           </div>
-          <EstadoApertura tramos={business.hours} />
-          <p className="truncate text-sm text-muted-foreground">
+          <EstadoApertura tramos={business.hours} className="text-[0.85rem]" />
+          <p className="truncate text-[0.85rem] text-muted-foreground">
             {distancia ? `${distancia} · ` : ""}
             {business.address}
           </p>
@@ -94,20 +95,23 @@ export function BusinessCard({
   return (
     <Link
       href={`/negocios/${business.slug}`}
+      transitionTypes={["avanza"]}
       className={cn(
-        "tarjeta-marca group flex min-w-0 items-center gap-3.5 rounded-2xl border border-border bg-card p-3 pr-2",
+        "pulsable group flex min-w-0 items-center gap-3.5 rounded-[1.35rem] bg-card p-2.5 pr-3 text-card-foreground shadow-tarjeta ring-1 ring-border/60 transition-colors ring-inset hover:ring-foreground/20",
         className,
       )}
     >
-      <Logo business={business} className="size-16" />
+      <Logo business={business} className="size-[3.75rem] rounded-2xl" />
 
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate font-extrabold">{business.name}</span>
+          <span className="truncate font-display text-[1.05rem] font-black">
+            {business.name}
+          </span>
           {business.is_verified && <VerifiedBadge compacto />}
         </div>
 
-        <p className="truncate text-sm text-muted-foreground">
+        <p className="truncate text-[0.85rem] text-muted-foreground">
           {[business.category?.name, distancia].filter(Boolean).join(" · ") ||
             business.address}
         </p>

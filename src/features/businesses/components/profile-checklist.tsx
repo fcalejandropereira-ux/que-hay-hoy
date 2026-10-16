@@ -19,7 +19,7 @@ export function ProfileChecklist({ pasos }: { pasos: PasoPerfil[] }) {
 
   if (hechos === total) {
     return (
-      <div className="flex items-center gap-4 rounded-3xl border border-border bg-card p-5">
+      <div className="flex items-center gap-4 rounded-[1.6rem] bg-card p-5 text-card-foreground shadow-tarjeta ring-1 ring-border/60 ring-inset">
         <span className="marca-mancha flex size-12 shrink-0 items-center justify-center">
           <PartyPopperIcon className="size-5 text-marca-tinta" aria-hidden />
         </span>
@@ -41,7 +41,7 @@ export function ProfileChecklist({ pasos }: { pasos: PasoPerfil[] }) {
   ];
 
   return (
-    <section className="rounded-3xl border border-border bg-card p-5 sm:p-6">
+    <section className="rounded-[1.6rem] bg-card p-5 text-card-foreground shadow-tarjeta ring-1 ring-border/60 ring-inset sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-xl font-black">Completa tu perfil</h2>

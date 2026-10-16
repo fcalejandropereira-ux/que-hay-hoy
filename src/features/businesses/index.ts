@@ -15,6 +15,7 @@ export { ProfileChecklist } from "./components/profile-checklist";
 export { pasosDelPerfil, type PasoPerfil } from "./perfil-completo";
 export { fichaParaBuscadores } from "./ficha-para-buscadores";
 export { BusinessCard } from "./components/business-card";
+export { PestanasPerfil } from "./components/pestanas-perfil";
 export {
   BusinessActions,
   BusinessContactBar,

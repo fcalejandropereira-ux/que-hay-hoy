@@ -3,6 +3,11 @@ import "server-only";
 import { notFound } from "next/navigation";
 
 import { addDays, cityDate, weekdayOf } from "@/lib/datetime";
+import {
+  publicacionDeMuestra,
+  publicacionesDeMuestra,
+  publicacionesDeNegocioDeMuestra,
+} from "@/lib/muestra/consultas";
 import { createClient } from "@/lib/supabase/server";
 
 import { ocurrenciaDeHoy, ocurrenciaDelDia, type Ocurrencia } from "./agenda";
@@ -54,6 +59,9 @@ export async function getBusinessPosts(
 export async function getPublicBusinessPosts(
   businessId: string,
 ): Promise<PostWithPromotion[]> {
+  const muestra = await publicacionesDeNegocioDeMuestra(businessId);
+  if (muestra.length > 0) return muestra;
+
   const supabase = await createClient();
   const now = new Date().toISOString();
 
@@ -141,9 +149,18 @@ export async function getLivePosts(options?: {
     query = query.eq("type", options.type);
   }
 
-  const { data } = await query;
+  const [{ data }, muestra] = await Promise.all([
+    query,
+    publicacionesDeMuestra(options),
+  ]);
+  const posts = (data ?? []) as unknown as FeedPost[];
 
-  return (data ?? []) as unknown as FeedPost[];
+  // Modo muestra (solo en desarrollo): mezclado y en el mismo orden.
+  return muestra.length === 0
+    ? posts
+    : [...muestra, ...posts]
+        .sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at))
+        .slice(0, options?.limit ?? 12);
 }
 
 /**
@@ -156,6 +173,9 @@ export async function getLivePosts(options?: {
  * qué decir entonces.
  */
 export async function getPublicPost(postId: string): Promise<FeedPost | null> {
+  const muestra = await publicacionDeMuestra(postId);
+  if (muestra) return muestra;
+
   const supabase = await createClient();
   const now = new Date().toISOString();
 
@@ -224,6 +244,7 @@ export async function getAgenda(now: Date = new Date()): Promise<{
   const posts = [
     ...(deUnDia.data ?? []),
     ...(semanales.data ?? []),
+    ...(await publicacionesDeMuestra()),
   ] as unknown as FeedPost[];
 
   const deHoy: EnAgenda[] = [];

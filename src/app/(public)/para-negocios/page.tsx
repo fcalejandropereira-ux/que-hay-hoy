@@ -6,16 +6,17 @@ import {
   CalendarClockIcon,
   ChartColumnIcon,
   CheckIcon,
-  ChevronDownIcon,
   MessageCircleIcon,
+  PlusIcon,
   QrCodeIcon,
   SearchIcon,
   StoreIcon,
 } from "lucide-react";
 import { cn } from "cn";
 
+import { Chispas } from "@/components/brand/logo";
 import { SectionTitle } from "@/components/brand/section-title";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Pantalla } from "@/components/layout/pantalla";
 import { siteConfig } from "@/config/site";
 import {
   PRO_BENEFITS,
@@ -24,6 +25,7 @@ import {
   getFreePlanLimits,
   type FreePlanLimits,
 } from "@/features/plans";
+import { Boleto, TarjetaMomento } from "@/features/posts";
 
 export const metadata: Metadata = {
   title: "Para negocios: planes y precios",
@@ -58,49 +60,60 @@ export default async function ParaNegociosPage() {
     : null;
 
   return (
-    <div className="flex flex-col">
+    <Pantalla>
       {/* --- Portada ------------------------------------------------------ */}
-      <section className="marca-grano relative overflow-hidden">
-        <div className="mx-auto w-full max-w-6xl px-4 pt-10 pb-14 sm:px-6 sm:pt-16 sm:pb-20">
-          <p className="sello flex items-center gap-2 text-muted-foreground">
-            <StoreIcon className="size-4 text-marca-ambar" aria-hidden />
-            Para negocios de {siteConfig.city.name}
-          </p>
-          <h1 className="mt-4 max-w-3xl text-[clamp(2.4rem,9vw,4.5rem)] leading-[0.95] font-black text-balance">
-            Que la ciudad sepa lo que tienes hoy.
-          </h1>
-          <p className="mt-5 max-w-xl text-lg text-pretty text-muted-foreground sm:text-xl">
-            Publica tus promociones, tus productos y lo que pasa hoy en tu
-            negocio. La gente de {siteConfig.city.name} lo ve y te escribe por
-            WhatsApp. Empezar es gratis.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <Link href="/mi-negocio/nuevo">
+      <section className="marca-grano relative overflow-x-clip">
+        <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 pt-6 pb-12 sm:px-6 sm:pt-14 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:items-center md:pb-20">
+          <div>
+            <p className="sello flex items-center gap-2 text-muted-foreground">
+              <StoreIcon className="size-4 text-marca-brasa" aria-hidden />
+              Para negocios de {siteConfig.city.name}
+            </p>
+            <h1
+              data-titulo="Para negocios"
+              className="mt-3 text-[clamp(2.6rem,10vw,4.75rem)] leading-[0.9] font-black tracking-[-0.04em]"
+            >
+              Que la ciudad sepa lo que tienes hoy.
+            </h1>
+            <p className="mt-5 max-w-xl text-lg text-pretty text-muted-foreground">
+              Publica tus promociones, tus productos y lo que pasa hoy en tu
+              negocio. La gente de {siteConfig.city.name} lo ve y te escribe por
+              WhatsApp. Empezar es gratis.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-2.5">
+              <Link
+                href="/mi-negocio/nuevo"
+                className="pulsable inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-extrabold text-primary-foreground"
+              >
                 Registrar mi negocio gratis
-                <ArrowRightIcon aria-hidden />
+                <ArrowRightIcon className="size-4" aria-hidden />
               </Link>
-            </Button>
-            {hablar && (
-              <Button asChild size="lg" variant="outline">
-                <a href={hablar} target="_blank" rel="noopener noreferrer">
-                  <MessageCircleIcon aria-hidden />
+              {hablar && (
+                <a
+                  href={hablar}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pulsable inline-flex h-12 items-center gap-2 rounded-full bg-card px-5 font-extrabold ring-1 ring-border ring-inset"
+                >
+                  <MessageCircleIcon className="size-4" aria-hidden />
                   Hablar por WhatsApp
                 </a>
-              </Button>
-            )}
+              )}
+            </div>
           </div>
+
+          <Muestras />
         </div>
       </section>
 
-      <div className="mx-auto grid w-full max-w-6xl gap-20 px-4 sm:px-6">
+      <div className="mx-auto grid w-full max-w-6xl gap-16 px-4 sm:px-6 md:gap-24">
         {/* --- Lo que consigues ------------------------------------------- */}
-        <section className="grid gap-8">
+        <section className="grid gap-7">
           <SectionTitle
             titulo="Lo que consigues"
             lead="Todo esto viene con el plan Gratis."
           />
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4">
             <Ventaja icono={CalendarClockIcon} titulo="Salir en «Solo hoy»">
               El menú del día, un evento o una oferta de un día salen en la
               agenda de la ciudad con su hora y su cuenta atrás. Lo que se
@@ -130,21 +143,24 @@ export default async function ParaNegociosPage() {
         </section>
 
         {/* --- Planes ------------------------------------------------------ */}
-        <section id="planes" className="grid scroll-mt-24 gap-8">
+        <section id="planes" className="grid scroll-mt-24 gap-7">
           <SectionTitle
             titulo="Planes y precios"
             lead="Empieza gratis. Pasa a Pro cuando lo necesites, y vuelve cuando quieras."
           />
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             <Plan
               nombre="Gratis"
               precio="$0"
               detalle="Para siempre"
               incluye={incluyeGratis(limites)}
             >
-              <Button asChild variant="outline" className="w-full">
-                <Link href="/mi-negocio/nuevo">Registrar mi negocio</Link>
-              </Button>
+              <Link
+                href="/mi-negocio/nuevo"
+                className="pulsable inline-flex h-12 w-full items-center justify-center rounded-full bg-card font-extrabold ring-1 ring-border ring-inset"
+              >
+                Registrar mi negocio
+              </Link>
             </Plan>
             <Plan
               nombre="Pro"
@@ -157,12 +173,15 @@ export default async function ParaNegociosPage() {
               destacado
             >
               {pedirPro && (
-                <Button asChild className="w-full">
-                  <a href={pedirPro} target="_blank" rel="noopener noreferrer">
-                    <MessageCircleIcon aria-hidden />
-                    Pedir Pro por WhatsApp
-                  </a>
-                </Button>
+                <a
+                  href={pedirPro}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="pulsable inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary font-extrabold text-primary-foreground"
+                >
+                  <MessageCircleIcon className="size-4" aria-hidden />
+                  Pedir Pro por WhatsApp
+                </a>
               )}
               <p className="text-center text-sm text-pretty text-muted-foreground">
                 Por transferencia o en efectivo. No se renueva solo. La primera
@@ -173,17 +192,18 @@ export default async function ParaNegociosPage() {
         </section>
 
         {/* --- Cómo empezar ------------------------------------------------ */}
-        <section className="grid gap-8">
+        <section className="grid gap-7">
           <SectionTitle titulo="Cómo empezar" />
-          <ol className="grid gap-4 md:grid-cols-3">
+          <ol className="relative grid gap-6 md:grid-cols-3 md:gap-5">
             <Paso n={1} titulo="Crea tu cuenta">
-              Con tu nombre y tu correo. Te llega un correo para confirmarla.
+              Con tu nombre y tu correo, o con Google. Te llega un correo para
+              confirmarla.
             </Paso>
             <Paso n={2} titulo="Registra tu negocio">
               Nombre, categoría y dirección. Lo revisamos antes de publicarlo y,
               mientras tanto, puedes completar fotos, horarios y catálogo.
             </Paso>
-            <Paso n={3} titulo="Publica lo de hoy">
+            <Paso n={3} titulo="Publica lo de hoy" ultimo>
               Una promoción, el menú del día o un evento. Desde el teléfono, en
               un par de minutos.
             </Paso>
@@ -191,9 +211,9 @@ export default async function ParaNegociosPage() {
         </section>
 
         {/* --- Preguntas --------------------------------------------------- */}
-        <section className="grid gap-8">
+        <section className="grid gap-7">
           <SectionTitle titulo="Preguntas frecuentes" />
-          <div className="grid gap-3">
+          <div className="grid gap-2.5">
             <Pregunta titulo="¿Cuánto cuesta?">
               Crear el perfil y publicar es gratis. El plan Pro cuesta {precio}{" "}
               al mes, con el IVA incluido.
@@ -228,7 +248,7 @@ export default async function ParaNegociosPage() {
             Todos los detalles están en las{" "}
             <Link
               href="/terminos#negocios"
-              className="font-semibold text-foreground underline underline-offset-2"
+              className="font-bold text-foreground underline underline-offset-2"
             >
               condiciones para negocios
             </Link>
@@ -237,26 +257,114 @@ export default async function ParaNegociosPage() {
         </section>
 
         {/* --- Cierre ------------------------------------------------------ */}
-        <section className="dark marca-grano overflow-hidden rounded-[2rem] bg-background p-8 text-center text-foreground sm:p-12">
-          <h2 className="text-3xl leading-tight font-black text-balance sm:text-4xl">
-            Tu negocio, en la cartelera de {siteConfig.city.name}.
+        <section className="dark marca-grano overflow-hidden rounded-[2rem] bg-background p-8 text-center text-foreground sm:p-14">
+          <Chispas className="mx-auto size-10" />
+          <h2 className="mt-4 text-[2rem] leading-[0.95] font-black sm:text-5xl">
+            Tu negocio, en la hoja de hoy de {siteConfig.city.name}.
           </h2>
           <p className="mx-auto mt-3 max-w-md text-pretty text-muted-foreground">
             Crear el perfil es gratis y se hace en dos minutos.
           </p>
           <Link
             href="/mi-negocio/nuevo"
-            className={cn(buttonVariants({ size: "lg" }), "mt-7")}
+            className="pulsable mt-7 inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-extrabold text-primary-foreground"
           >
             Registrar mi negocio
-            <ArrowRightIcon aria-hidden />
+            <ArrowRightIcon className="size-4" aria-hidden />
           </Link>
         </section>
+      </div>
+    </Pantalla>
+  );
+}
+
+/**
+ * Cómo sale lo tuyo: dos piezas de ejemplo con los componentes de verdad —un
+ * boleto de «Solo hoy» y el cartel de una oferta—, para que el dueño vea su
+ * negocio en la web antes de registrarse. Son ejemplos y lo dicen.
+ */
+function Muestras() {
+  const ahora = new Date();
+  const inicio = new Date(ahora.getTime() + 45 * 60_000);
+  const ocurrencia = {
+    dia: inicio.toISOString().slice(0, 10),
+    inicio: inicio.toISOString(),
+    fin: new Date(inicio.getTime() + 2 * 60 * 60_000).toISOString(),
+    todoElDia: false,
+  };
+  const ejemplo = {
+    id: "00000000-0000-4000-8000-000000000000",
+    business_id: "00000000-0000-4000-8000-000000000000",
+    type: "promotion" as const,
+    title: "Pupusas de loroco al 2x1",
+    body: null,
+    image_url: null,
+    product_id: null,
+    starts_at: ahora.toISOString(),
+    ends_at: null,
+    schedule: "day" as const,
+    occurs_on: ocurrencia.dia,
+    weekdays: null,
+    time_start: null,
+    duration_minutes: null,
+    status: "published" as const,
+    is_hidden: false,
+    hidden_note: null,
+    created_at: ahora.toISOString(),
+    updated_at: ahora.toISOString(),
+    created_by: null,
+    product: null,
+    promotion: {
+      post_id: "00000000-0000-4000-8000-000000000000",
+      post_type: "promotion" as const,
+      discount_type: "freebie" as const,
+      discount_value: null,
+      promo_price: null,
+      conditions: null,
+      code: null,
+      stock: null,
+      created_at: ahora.toISOString(),
+      updated_at: ahora.toISOString(),
+    },
+    business: {
+      id: "00000000-0000-4000-8000-000000000000",
+      slug: "tu-negocio",
+      name: "Tu negocio",
+      logo_url: null,
+      is_verified: true,
+      whatsapp: null,
+    },
+  };
+
+  return (
+    <div
+      inert
+      className="relative mx-auto w-full max-w-sm select-none md:max-w-md"
+    >
+      <p className="mb-3 text-center text-sm font-bold text-muted-foreground md:text-left">
+        Así sale lo tuyo
+      </p>
+      <div className="grid gap-5">
+        <TarjetaMomento
+          post={ejemplo}
+          ahora={ahora}
+          className="mx-auto w-[72%] -rotate-3"
+        />
+        <Boleto
+          post={{
+            ...ejemplo,
+            title: "Música en vivo esta noche",
+            type: "event",
+            promotion: null,
+          }}
+          ocurrencia={ocurrencia}
+          ahora={ahora}
+          className="rotate-1 shadow-tarjeta"
+        />
       </div>
     </div>
   );
 }
-
 /** Lo que incluye Gratis, con sus cifras si la base de datos las dio. */
 function incluyeGratis(limites: FreePlanLimits | null): string[] {
   if (!limites) {
@@ -288,12 +396,18 @@ function Ventaja({
   children: React.ReactNode;
 }) {
   return (
-    <li className="rounded-3xl border border-border bg-card p-5 sm:p-6">
-      <Icono className="size-7 text-marca-brasa" aria-hidden />
-      <h3 className="mt-4 text-xl font-extrabold">{titulo}</h3>
-      <p className="mt-2 text-sm text-pretty text-muted-foreground">
-        {children}
-      </p>
+    <li className="flex gap-4 rounded-[1.6rem] bg-card p-5 text-card-foreground shadow-tarjeta ring-1 ring-border/60 ring-inset sm:flex-col sm:gap-0 sm:p-6">
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-foreground">
+        <Icono className="size-6" strokeWidth={2.2} aria-hidden />
+      </span>
+      <div>
+        <h3 className="text-lg leading-tight font-black sm:mt-4 sm:text-xl">
+          {titulo}
+        </h3>
+        <p className="mt-1.5 text-[0.95rem] text-pretty text-muted-foreground">
+          {children}
+        </p>
+      </div>
     </li>
   );
 }
@@ -316,24 +430,32 @@ function Plan({
   return (
     <div
       className={cn(
-        "flex flex-col gap-6 rounded-3xl border bg-card p-6 sm:p-8",
-        destacado ? "border-2 border-marca-ambar" : "border-border",
+        "relative flex flex-col gap-6 rounded-[1.75rem] bg-card p-6 text-card-foreground shadow-tarjeta sm:p-8",
+        destacado
+          ? "ring-[3px] ring-marca-ambar ring-inset"
+          : "ring-1 ring-border/60 ring-inset",
       )}
     >
       <div>
-        <h3 className="text-2xl font-black">{nombre}</h3>
+        <h3 className="flex items-center gap-2 text-2xl font-black">
+          {nombre}
+          {destacado && <Chispas className="size-5" />}
+        </h3>
         <p className="mt-3 flex items-baseline gap-2">
-          <span className="font-display text-5xl font-black">{precio}</span>
-          <span className="text-sm text-muted-foreground">{detalle}</span>
+          <span className="font-display text-[3.25rem] leading-none font-black tracking-tight">
+            {precio}
+          </span>
+          <span className="text-sm font-semibold text-muted-foreground">
+            {detalle}
+          </span>
         </p>
       </div>
-      <ul className="grid gap-2.5 text-sm">
+      <ul className="grid gap-2.5 text-[0.95rem]">
         {incluye.map((linea) => (
-          <li key={linea} className="flex items-start gap-2">
-            <CheckIcon
-              className="mt-0.5 size-4 shrink-0 text-marca-brasa"
-              aria-hidden
-            />
+          <li key={linea} className="flex items-start gap-2.5">
+            <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-accent">
+              <CheckIcon className="size-3.5" strokeWidth={3} aria-hidden />
+            </span>
             {linea}
           </li>
         ))}
@@ -346,20 +468,30 @@ function Plan({
 function Paso({
   n,
   titulo,
+  ultimo = false,
   children,
 }: {
   n: number;
   titulo: string;
+  ultimo?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <li className="flex items-start gap-4 rounded-3xl border border-border bg-card p-5">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-foreground font-display text-lg font-black text-background">
+    <li className="relative flex gap-4 md:flex-col md:gap-0">
+      {/* El hilo que une los pasos: vertical en el móvil, horizontal en el
+          ordenador. */}
+      {!ultimo && (
+        <span
+          aria-hidden
+          className="absolute top-12 bottom-[-1.5rem] left-[1.4rem] w-[3px] rounded-full bg-border md:top-[1.4rem] md:right-[-1.25rem] md:bottom-auto md:left-14 md:h-[3px] md:w-auto"
+        />
+      )}
+      <span className="relative flex size-12 shrink-0 items-center justify-center rounded-full bg-foreground font-display text-xl font-black text-background">
         {n}
       </span>
-      <div>
-        <h3 className="text-lg font-extrabold">{titulo}</h3>
-        <p className="mt-1 text-sm text-pretty text-muted-foreground">
+      <div className="pt-1 md:pt-4">
+        <h3 className="text-xl leading-tight font-black">{titulo}</h3>
+        <p className="mt-1 text-[0.95rem] text-pretty text-muted-foreground">
           {children}
         </p>
       </div>
@@ -369,7 +501,9 @@ function Paso({
 
 /**
  * Una pregunta que se abre al tocarla. `<details>` nativo, como el aviso de
- * un problema (Fase 7): teclado y lector de pantalla sin librería.
+ * un problema (Fase 7): teclado y lector de pantalla sin librería. Donde el
+ * navegador lo sabe hacer, la respuesta se despliega en vez de aparecer de
+ * golpe (`.desplegable`, en `globals.css`).
  */
 function Pregunta({
   titulo,
@@ -379,15 +513,14 @@ function Pregunta({
   children: React.ReactNode;
 }) {
   return (
-    <details className="group rounded-2xl border border-border bg-card px-5 py-4 open:pb-5">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display font-extrabold [&::-webkit-details-marker]:hidden">
+    <details className="desplegable group rounded-[1.4rem] bg-card px-5 text-card-foreground shadow-tarjeta ring-1 ring-border/60 ring-inset">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-display text-[1.05rem] font-black [&::-webkit-details-marker]:hidden">
         {titulo}
-        <ChevronDownIcon
-          className="size-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
-          aria-hidden
-        />
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary transition-[rotate,background-color] duration-300 ease-muelle group-open:rotate-45 group-open:bg-primary">
+          <PlusIcon className="size-4" strokeWidth={2.6} aria-hidden />
+        </span>
       </summary>
-      <p className="mt-3 text-pretty text-muted-foreground">{children}</p>
+      <p className="pb-5 text-pretty text-muted-foreground">{children}</p>
     </details>
   );
 }

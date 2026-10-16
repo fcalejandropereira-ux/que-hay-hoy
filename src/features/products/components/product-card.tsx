@@ -38,18 +38,18 @@ export function ProductCard({
   return (
     <article
       className={cn(
-        "tarjeta-marca group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-border bg-card",
+        "tarjeta-marca group flex min-w-0 flex-col overflow-hidden rounded-[1.4rem] bg-card text-card-foreground shadow-tarjeta ring-1 ring-border/60 ring-inset",
         className,
       )}
     >
-      <div className="relative aspect-square overflow-hidden bg-secondary">
+      <div className="relative m-1.5 mb-0 aspect-square overflow-hidden rounded-[1.05rem] bg-secondary">
         {product.image_url ? (
           <Image
             src={product.image_url}
             alt={product.name}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 280px"
-            className="object-cover transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none"
+            className="object-cover transition-transform duration-700 ease-salida group-hover:scale-[1.05] motion-reduce:transition-none"
           />
         ) : (
           <div className="flex size-full items-center justify-center text-muted-foreground">
@@ -58,7 +58,7 @@ export function ProductCard({
         )}
 
         {product.is_featured && (
-          <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-background/90 px-2 py-1 text-[0.7rem] font-semibold backdrop-blur">
+          <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-marca-papel/90 px-2 py-1 text-[0.7rem] font-extrabold text-marca-tinta backdrop-blur">
             <StarIcon
               className="size-3 fill-marca-ambar text-marca-ambar"
               aria-hidden
@@ -68,7 +68,7 @@ export function ProductCard({
         )}
 
         {discount !== null && product.is_available && (
-          <span className="etiqueta absolute right-2.5 bottom-2.5">
+          <span className="etiqueta absolute right-2 bottom-2">
             -{discount}%
           </span>
         )}
@@ -82,17 +82,18 @@ export function ProductCard({
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
+      <div className="flex flex-1 flex-col gap-0.5 p-3 sm:p-3.5">
         {business && (
           <Link
             href={`/negocios/${business.slug}`}
-            className="truncate text-xs font-medium text-muted-foreground hover:text-foreground"
+            transitionTypes={["avanza"]}
+            className="truncate text-xs font-bold text-muted-foreground hover:text-foreground"
           >
             {business.name}
           </Link>
         )}
 
-        <h3 className="line-clamp-2 text-sm leading-snug font-bold sm:text-base">
+        <h3 className="line-clamp-2 text-[0.95rem] leading-snug font-extrabold sm:text-base">
           {product.name}
         </h3>
 
@@ -104,7 +105,7 @@ export function ProductCard({
 
         <div className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1.5">
           {price ? (
-            <span className="font-display text-lg font-black tracking-tight">
+            <span className="font-display text-xl font-black tracking-tight tabular-nums">
               {price}
             </span>
           ) : (

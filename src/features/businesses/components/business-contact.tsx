@@ -106,8 +106,8 @@ export function BusinessActions({
   const acciones = accionesPrincipales(business);
 
   return (
-    <div className={cn("flex flex-wrap gap-2.5", className)}>
-      {acciones.map((accion) => {
+    <div className={cn("flex flex-wrap gap-2", className)}>
+      {acciones.map((accion, i) => {
         const Icon = accion.icon;
         return (
           <ContactLink
@@ -116,17 +116,14 @@ export function BusinessActions({
             method={accion.key}
             href={accion.href}
             {...(accion.external ? externo : {})}
-            // Siempre a través de `cn`: `buttonVariants` a secas deja clases
-            // que se contradicen (dos bordes, dos tamaños de letra) y gana la
-            // que no toca. Pasó: «Cómo llegar» salía sin borde.
             className={cn(
-              buttonVariants({
-                variant: accion.key === "whatsapp" ? "default" : "outline",
-                size: "lg",
-              }),
+              "pulsable inline-flex h-12 items-center gap-2 rounded-full px-5 font-extrabold transition-colors",
+              i === 0
+                ? "bg-primary text-primary-foreground hover:bg-primary/85"
+                : "bg-card text-card-foreground ring-1 ring-border ring-inset hover:ring-foreground/30",
             )}
           >
-            <Icon aria-hidden />
+            <Icon className="size-5" aria-hidden />
             {accion.label}
           </ContactLink>
         );
@@ -136,28 +133,47 @@ export function BusinessActions({
         titulo={business.name}
         texto={textoCompartir(business)}
         size="lg"
+        className="rounded-full"
       />
     </div>
   );
 }
 
+/**
+ * La barra de abajo del perfil en el móvil: la misma pieza de tinta que
+ * flota en las demás pantallas, pero con lo que se viene a hacer aquí. La
+ * primera acción —WhatsApp si lo tiene— es la pastilla ámbar y ocupa lo que
+ * sobra; las otras son botones redondos. Compartir está arriba, en la
+ * cabecera del perfil.
+ */
 export function BusinessContactBar({
   business,
 }: {
   business: BusinessWithCategory;
 }) {
-  const acciones = accionesPrincipales(business);
+  const [principal, ...resto] = accionesPrincipales(business);
 
   return (
     <div
       data-barra-acciones
       data-no-imprimir
-      className="pb-seguro fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/92 px-3 pt-2.5 backdrop-blur-xl sm:hidden"
+      className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 md:hidden"
     >
-      <div className="flex items-stretch gap-2">
-        {acciones.map((accion) => {
+      <div className="dark mx-auto flex max-w-md items-center gap-2 rounded-[1.75rem] bg-background p-2 text-foreground shadow-flotante">
+        {principal && (
+          <ContactLink
+            businessId={business.id}
+            method={principal.key}
+            href={principal.href}
+            {...(principal.external ? externo : {})}
+            className="pulsable flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-[1.35rem] bg-primary px-4 font-extrabold text-primary-foreground"
+          >
+            <principal.icon className="size-5 shrink-0" aria-hidden />
+            <span className="truncate">{principal.label}</span>
+          </ContactLink>
+        )}
+        {resto.map((accion) => {
           const Icon = accion.icon;
-          const principal = accion.key === "whatsapp";
           return (
             <ContactLink
               key={accion.key}
@@ -166,28 +182,13 @@ export function BusinessContactBar({
               href={accion.href}
               {...(accion.external ? externo : {})}
               aria-label={accion.label}
-              className={cn(
-                "flex h-12 items-center justify-center gap-2 rounded-2xl text-sm font-bold transition-colors",
-                principal
-                  ? "flex-[2] bg-primary px-4 text-primary-foreground"
-                  : "flex-1 border border-border bg-card px-2",
-              )}
+              title={accion.label}
+              className="pulsable flex size-12 shrink-0 flex-col items-center justify-center rounded-[1.35rem] bg-card text-card-foreground"
             >
               <Icon className="size-5" aria-hidden />
-              <span className={principal ? undefined : "text-xs"}>
-                {accion.corta}
-              </span>
             </ContactLink>
           );
         })}
-        <ShareButton
-          path={`/negocios/${business.slug}`}
-          titulo={business.name}
-          texto={textoCompartir(business)}
-          soloIcono
-          size="icon-lg"
-          className="h-12 w-12 shrink-0 rounded-2xl"
-        />
       </div>
     </div>
   );

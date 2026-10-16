@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SearchIcon } from "lucide-react";
 
 import { Logo, Wordmark } from "@/components/brand/logo";
+import { CabeceraViva } from "@/components/layout/cabecera-viva";
 import { HeaderNav } from "@/components/layout/header-nav";
 import { UserMenu } from "@/components/layout/user-menu";
 import { Button } from "@/components/ui/button";
@@ -13,9 +14,17 @@ import type { Profile } from "@/features/profiles/types";
  * `SiteShell`), así que el estado de autenticación llega en el HTML: no hay
  * parpadeo entre «Entrar» y el menú de usuario.
  *
- * En el móvil se queda en lo mínimo —la marca y la cuenta— porque la
- * navegación está en la barra de abajo, donde llega el pulgar. En el
- * ordenador lleva las secciones y el buscador.
+ * **En el móvil** es la barra de una aplicación: el logo en las pantallas de
+ * primer nivel y una flecha para volver en las de detalle, el título que se
+ * pliega al bajar (`CabeceraViva`) y, a la derecha, la cuenta o «Soy un
+ * negocio». La navegación está en la barra de abajo, donde llega el pulgar.
+ *
+ * **En el ordenador** lleva las secciones y el buscador a la vista.
+ *
+ * Al bajar, el papel se vuelve translúcido y aparece el filo de abajo; lo
+ * hace el navegador con una animación ligada al scroll (`cabecera-sube`, ver
+ * `globals.css`), sin escuchar nada en JavaScript. No se mueve al cambiar de
+ * pantalla (`view-transition-name: cabecera`).
  */
 export function SiteHeader({
   profile,
@@ -24,63 +33,68 @@ export function SiteHeader({
   profile: Pick<Profile, "display_name" | "avatar_url"> | null;
   esAdmin: boolean;
 }) {
+  const marca = (
+    <Link
+      href="/"
+      className="pulsable flex min-w-0 shrink-0 items-center gap-2 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      <Logo size="sm" decorative priority className="h-9 w-auto" />
+      <Wordmark className="text-[1.05rem] max-[340px]:sr-only" />
+    </Link>
+  );
+
   return (
     <header
       data-no-imprimir
-      className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-xl"
+      data-cabecera
+      style={{ viewTransitionName: "cabecera" }}
+      className="cabecera sticky top-0 z-40"
     >
-      {/* El filo de la marca. Tres píxeles que firman cada pantalla. */}
-      <div
-        aria-hidden
-        className="h-[3px] bg-gradient-to-r from-marca-chispa via-marca-ambar to-marca-brasa"
-      />
+      {/* --- Móvil --------------------------------------------------------- */}
+      <div className="flex h-14 items-center gap-2 px-4 md:hidden">
+        <CabeceraViva logo={marca} />
 
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-4 sm:px-6">
-        <Link
-          href="/"
-          className="flex shrink-0 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          <Logo size="sm" decorative className="h-9 w-auto" />
-          {/* Entre tableta y ordenador no caben el nombre y la navegación, ni
-              en un móvil muy estrecho el nombre y «Soy un negocio»: el logo
-              ya dice el nombre, y el texto sigue ahí para los lectores de
-              pantalla y los buscadores. */}
-          <Wordmark className="text-lg max-[359px]:sr-only md:max-lg:sr-only" />
-        </Link>
-
-        <div className="ml-4 hidden md:block">
-          <HeaderNav />
-        </div>
-
-        <div className="ml-auto flex shrink-0 items-center gap-1.5">
-          <Button
-            asChild
-            variant="ghost"
-            size="icon"
-            className="hidden rounded-full md:inline-flex"
-          >
-            <Link href="/buscar" aria-label="Buscar">
-              <SearchIcon aria-hidden />
+        <div className="flex shrink-0 items-center gap-1">
+          {profile ? (
+            <UserMenu profile={profile} isAdmin={esAdmin} />
+          ) : (
+            // Para ver lo que hay no hace falta cuenta: la cuenta es para
+            // quien tiene un negocio, y este botón lo dice. «Entrar» está en
+            // la barra de abajo.
+            <Link
+              href="/para-negocios"
+              className="pulsable inline-flex h-9 items-center rounded-full border border-foreground/15 bg-card px-3.5 text-[0.8rem] font-extrabold whitespace-nowrap"
+            >
+              Soy un negocio
             </Link>
-          </Button>
+          )}
+        </div>
+      </div>
+
+      {/* --- Ordenador ----------------------------------------------------- */}
+      <div className="mx-auto hidden h-16 w-full max-w-6xl items-center gap-6 px-6 md:flex">
+        {marca}
+
+        <HeaderNav />
+
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <Link
+            href="/buscar"
+            className="group flex h-10 w-48 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm text-muted-foreground transition-[width,border-color] duration-300 ease-salida hover:border-foreground/30 lg:w-60"
+          >
+            <SearchIcon className="size-4" aria-hidden />
+            Buscar en San Miguel
+            <span className="sr-only"> (ir al buscador)</span>
+          </Link>
 
           {profile ? (
             <UserMenu profile={profile} isAdmin={esAdmin} />
           ) : (
             <>
-              {/* En el móvil, «Entrar» ya está en la barra de abajo. */}
-              <Button
-                asChild
-                variant="ghost"
-                size="sm"
-                className="hidden h-9 md:inline-flex"
-              >
+              <Button asChild variant="ghost" className="rounded-full">
                 <Link href="/login">Entrar</Link>
               </Button>
-              {/* Para ver lo que hay no hace falta cuenta: la cuenta es para
-                  quien tiene un negocio, y este botón lo dice. También en el
-                  móvil, que es donde está casi todo el mundo. */}
-              <Button asChild size="sm" className="h-9">
+              <Button asChild className="rounded-full">
                 <Link href="/para-negocios">Soy un negocio</Link>
               </Button>
             </>

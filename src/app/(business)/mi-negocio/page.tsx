@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { ChevronRightIcon, PlusIcon, StoreIcon } from "lucide-react";
 
+import { Pantalla } from "@/components/layout/pantalla";
 import { Button } from "@/components/ui/button";
 import {
   BusinessStatusBadge,
@@ -19,10 +20,13 @@ export default async function MisNegociosPage() {
   const businesses = await getMyBusinesses();
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+    <Pantalla className="mx-auto w-full max-w-3xl px-4 pt-6 sm:px-6 sm:pt-12">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
+          <h1
+            data-titulo="Mis negocios"
+            className="text-[2.6rem] leading-[0.95] font-black tracking-[-0.03em] sm:text-[3.6rem]"
+          >
             Mis negocios
           </h1>
           <p className="mt-1.5 text-muted-foreground">
@@ -40,7 +44,7 @@ export default async function MisNegociosPage() {
 
       <div className="mt-8 grid gap-3">
         {businesses.length === 0 ? (
-          <div className="flex flex-col items-center gap-4 rounded-3xl border border-dashed border-border px-6 py-16 text-center">
+          <div className="flex flex-col items-center gap-4 rounded-[1.75rem] border-2 border-dashed border-border px-6 py-14 text-center">
             <span className="marca-mancha flex size-16 items-center justify-center">
               <StoreIcon className="size-7 text-marca-tinta" aria-hidden />
             </span>
@@ -61,9 +65,9 @@ export default async function MisNegociosPage() {
             <Link
               key={business.id}
               href={`/mi-negocio/${business.id}`}
-              className="tarjeta-marca group flex items-center gap-4 rounded-3xl border border-border bg-card p-3 pr-2"
+              className="tarjeta-marca pulsable group flex items-center gap-4 rounded-[1.6rem] bg-card p-3 pr-2 text-card-foreground shadow-tarjeta ring-1 ring-border/60 ring-inset"
             >
-              <span className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-accent">
+              <span className="relative size-16 shrink-0 overflow-hidden rounded-[1.1rem] bg-accent">
                 {business.logo_url ? (
                   <Image
                     src={business.logo_url}
@@ -80,7 +84,7 @@ export default async function MisNegociosPage() {
               </span>
 
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-lg font-extrabold">
+                <span className="block truncate font-display text-lg font-black">
                   {business.name}
                 </span>
                 <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -104,6 +108,6 @@ export default async function MisNegociosPage() {
           ))
         )}
       </div>
-    </div>
+    </Pantalla>
   );
 }

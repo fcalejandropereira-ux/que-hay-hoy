@@ -103,7 +103,7 @@ export default async function PublicacionesPage(
 
       <div className="mt-8 grid gap-3">
         {posts.length === 0 ? (
-          <div className="grid justify-items-center gap-3 rounded-3xl border border-dashed border-border px-6 py-16 text-center">
+          <div className="grid justify-items-center gap-3 rounded-[1.75rem] border-2 border-dashed border-border px-6 py-16 text-center">
             <MegaphoneIcon
               className="size-6 text-muted-foreground"
               aria-hidden
@@ -120,7 +120,7 @@ export default async function PublicacionesPage(
               <Link
                 key={post.id}
                 href={`/mi-negocio/${business.id}/publicaciones/${post.id}`}
-                className="tarjeta-marca group flex items-start gap-4 rounded-3xl border border-border bg-card p-3 pr-2"
+                className="tarjeta-marca group flex items-start gap-4 rounded-[1.6rem] bg-card p-3 pr-2 text-card-foreground shadow-tarjeta ring-1 ring-border/60 ring-inset"
               >
                 <div className="relative size-20 shrink-0 overflow-hidden rounded-2xl bg-secondary">
                   {post.image_url ? (

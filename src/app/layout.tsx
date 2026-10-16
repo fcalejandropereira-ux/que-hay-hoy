@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Nunito } from "next/font/google";
+import { Nunito, Nunito_Sans } from "next/font/google";
 
 import { ReportarErrores } from "@/components/errores/reportar-errores";
 import { siteConfig } from "@/config/site";
@@ -7,31 +7,28 @@ import { env } from "@/lib/env";
 
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 /**
- * La tipografía de los titulares.
+ * Las dos tipografías, de una misma familia (rediseño de octubre de 2026).
  *
- * El logo está escrito en una geométrica redonda de trazo muy grueso, y Nunito
- * es lo más parecido que hay en un catálogo gratuito: misma redondez en los
- * remates, misma caja ancha. Con ella, un titular y el logo parecen de la
- * misma familia sin tener que poner el logo en todas partes.
+ * **Nunito** para lo que se lee de lejos —titulares, el día del almanaque,
+ * horas y precios—: es la geométrica redonda más cercana a las letras del
+ * logo. **Nunito Sans** para todo lo demás: la misma caja y las mismas
+ * proporciones sin el remate redondo, que en párrafo y en una pantalla barata
+ * se lee mejor. Al ser hermanas, un titular y su texto parecen escritos por
+ * la misma mano sin tener que pensarlo.
  *
- * Es variable, así que los pesos 700–900 viajan en un solo archivo. Solo se
- * usa en titulares; el cuerpo se queda en Geist.
+ * Las dos son variables: todos los pesos viajan en un archivo por familia, y
+ * el día del almanaque puede ir a 1000 sin descargar nada más. Sustituyen a
+ * Geist, que era la letra por defecto de Next.js y la de media internet.
  */
 const nunito = Nunito({
   variable: "--font-nunito",
   subsets: ["latin"],
-  weight: ["700", "800", "900"],
+});
+
+const nunitoSans = Nunito_Sans({
+  variable: "--font-nunito-sans",
+  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
@@ -63,8 +60,12 @@ export const viewport: Viewport = {
   // El color con el que Android pinta la barra del navegador. Es el papel de
   // la marca, no un blanco cualquiera: en un móvil, la barra y la página se
   // funden en una sola superficie.
+  // La barra de abajo flota sobre la zona del gesto de inicio del iPhone, y
+  // eso solo se puede medir (`env(safe-area-inset-bottom)`) si la página
+  // ocupa la pantalla entera.
+  viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fdfaf3" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f2e8" },
     { media: "(prefers-color-scheme: dark)", color: "#14110d" },
   ],
 };
@@ -73,7 +74,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
-      className={`${geistSans.variable} ${geistMono.variable} ${nunito.variable} h-full antialiased`}
+      className={`${nunito.variable} ${nunitoSans.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <ReportarErrores />

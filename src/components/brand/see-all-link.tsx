@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ArrowRightIcon } from "lucide-react";
+import { ChevronRightIcon } from "lucide-react";
 import { cn } from "cn";
 
 /** «Ver todo», el enlace que acompaña a un título de sección. */
@@ -17,13 +17,14 @@ export function SeeAllLink({
     <Link
       href={href}
       className={cn(
-        "group inline-flex items-center gap-1 rounded-full px-3 py-2 text-sm font-semibold transition-colors hover:bg-muted",
+        "pulsable group -mr-2 inline-flex h-9 items-center gap-0.5 rounded-full pr-2 pl-3 text-sm font-extrabold transition-colors hover:bg-muted",
         className,
       )}
     >
       {children}
-      <ArrowRightIcon
+      <ChevronRightIcon
         className="size-4 transition-transform group-hover:translate-x-0.5"
+        strokeWidth={2.6}
         aria-hidden
       />
     </Link>

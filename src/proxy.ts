@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { siteConfig } from "@/config/site";
 import { env } from "@/lib/env";
 import { RUTA_PEDIDA } from "@/lib/forms";
+import { COOKIE_MUESTRA } from "@/lib/muestra/cookie";
 import { updateSession } from "@/lib/supabase/session";
 import { ensureVisitorId, setVisitorCookie } from "@/lib/visitor";
 
@@ -36,6 +37,24 @@ export async function proxy(request: NextRequest) {
     // 308 y no 301: conserva el método, y un buscador entiende que es para
     // siempre y pasa el posicionamiento a la dirección nueva.
     return NextResponse.redirect(new URL(pathname + search, env.siteUrl), 308);
+  }
+
+  // El modo muestra (`lib/muestra`), solo en desarrollo: `?muestra=1` lo
+  // enciende y `?muestra=0` lo apaga, y la dirección vuelve sin el parámetro.
+  const muestra = request.nextUrl.searchParams.get("muestra");
+  if (process.env.NODE_ENV === "development" && muestra !== null) {
+    const limpia = request.nextUrl.clone();
+    limpia.searchParams.delete("muestra");
+    const respuesta = NextResponse.redirect(limpia);
+    if (muestra === "1") {
+      respuesta.cookies.set(COOKIE_MUESTRA, "1", {
+        path: "/",
+        sameSite: "lax",
+      });
+    } else {
+      respuesta.cookies.delete(COOKIE_MUESTRA);
+    }
+    return respuesta;
   }
 
   // `null` para un buscador o una vista previa: no cuentan como personas.

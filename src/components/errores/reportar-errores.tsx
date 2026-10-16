@@ -16,11 +16,19 @@ let enviados = 0;
  * Ruido que no es nuestro: los errores de scripts de otro dominio llegan sin
  * detalle («Script error.»), los de extensiones del navegador vienen de
  * `chrome-extension://`, y el de ResizeObserver es un aviso inofensivo.
+ *
+ * Tampoco lo son los de las transiciones entre pantallas (ADR 0037): el
+ * navegador cancela una a medias si se gira el teléfono, se cambia de
+ * pestaña o se toca otro enlace antes de que acabe, y lo dice con una
+ * promesa rechazada. La pantalla cambia igual; solo se pierde la animación.
  */
 function esRuido(mensaje: string, archivo?: string): boolean {
   return (
     mensaje === "Script error." ||
     mensaje.startsWith("ResizeObserver loop") ||
+    /^(InvalidStateError|AbortError|TimeoutError): .*transition/i.test(
+      mensaje,
+    ) ||
     /^(chrome|moz|safari)(-web)?-extension:/.test(archivo ?? "")
   );
 }

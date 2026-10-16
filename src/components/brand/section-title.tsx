@@ -1,17 +1,16 @@
 import { cn } from "cn";
 
 /**
- * Encabezado de sección: el título con una barra ámbar delante y, si hace
- * falta, una acción a la derecha («Ver todo»).
+ * Encabezado de sección: el título, una entradilla corta si hace falta y, a
+ * la derecha, una acción («Ver todo»).
  *
- * Es el mismo gesto en todas las pantallas, y ese es su trabajo: que dos
- * secciones de dos páginas distintas se reconozcan como de la misma casa sin
- * tener que repetir el logo.
+ * Es el mismo en todas las pantallas, y ese es su trabajo: que dos
+ * secciones de dos páginas distintas se reconozcan como de la misma casa.
  *
  * `as` existe porque el nivel del encabezado depende de la página, no del
  * dibujo: en una sección de la portada es un `h2`, y en una pantalla que abre
- * con él es el `h1`. Confundir jerarquía con estilo rompe la navegación por
- * encabezados de un lector de pantalla.
+ * con él es el `h1`. Un `h1` lleva además `data-titulo`: es el titular que,
+ * al bajar, se pliega en la cabecera del móvil (`CabeceraViva`).
  */
 export function SectionTitle({
   titulo,
@@ -22,9 +21,9 @@ export function SectionTitle({
   className,
 }: {
   titulo: string;
-  lead?: string;
+  lead?: React.ReactNode;
   as?: "h1" | "h2" | "h3";
-  /** Un icono delante del título, en lugar de la barra. */
+  /** Un icono o un punto en vivo delante del título. */
   icono?: React.ReactNode;
   /** Un enlace o botón alineado a la derecha. */
   accion?: React.ReactNode;
@@ -33,28 +32,18 @@ export function SectionTitle({
   const grande = Tag === "h1";
 
   return (
-    <div
-      className={cn(
-        "flex flex-wrap items-end justify-between gap-3",
-        className,
-      )}
-    >
-      <div className="min-w-0">
+    <div className={cn("flex items-start justify-between gap-3", className)}>
+      <div className="min-w-0 flex-1">
         <Tag
+          data-titulo={grande ? titulo : undefined}
           className={cn(
-            "flex items-center gap-2.5 font-black tracking-tight text-balance",
-            grande ? "text-3xl sm:text-5xl" : "text-2xl sm:text-3xl",
+            "flex items-center gap-2.5 leading-[0.95] font-black tracking-[-0.03em] text-balance",
+            grande
+              ? "text-[2.6rem] sm:text-[3.6rem]"
+              : "text-[1.6rem] sm:text-[2.1rem]",
           )}
         >
-          {icono ?? (
-            <span
-              aria-hidden
-              className={cn(
-                "shrink-0 rounded-full bg-marca-ambar",
-                grande ? "h-9 w-2 sm:h-12" : "h-6 w-1.5 sm:h-7",
-              )}
-            />
-          )}
+          {icono}
           {titulo}
         </Tag>
 
@@ -62,7 +51,7 @@ export function SectionTitle({
           <p
             className={cn(
               "text-pretty text-muted-foreground",
-              grande ? "mt-3 text-lg" : "mt-1.5",
+              grande ? "mt-3 text-lg" : "mt-1.5 text-[0.95rem]",
             )}
           >
             {lead}
@@ -70,7 +59,11 @@ export function SectionTitle({
         )}
       </div>
 
-      {accion && <div className="shrink-0">{accion}</div>}
+      {accion && (
+        <div className={cn("shrink-0", grande ? "mt-2" : "mt-0.5")}>
+          {accion}
+        </div>
+      )}
     </div>
   );
 }

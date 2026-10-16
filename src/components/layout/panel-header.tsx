@@ -22,17 +22,22 @@ export function PanelHeader({
 }) {
   return (
     <div>
+      {/* En el móvil, volver está en la cabecera del sitio. */}
       <Link
         href={volverHref}
-        className="-ml-3 inline-flex max-w-full items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        transitionTypes={["vuelve"]}
+        className="-ml-3 hidden max-w-full items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:inline-flex"
       >
         <ArrowLeftIcon className="size-4 shrink-0" aria-hidden />
         <span className="truncate">{volverTexto}</span>
       </Link>
 
-      <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 md:mt-4">
         <div className="min-w-0">
-          <h1 className="text-3xl font-black tracking-tight text-balance sm:text-4xl">
+          <h1
+            data-titulo={titulo}
+            className="text-[2.2rem] leading-[0.95] font-black tracking-[-0.03em] sm:text-5xl"
+          >
             {titulo}
           </h1>
           {descripcion && (

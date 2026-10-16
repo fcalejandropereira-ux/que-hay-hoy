@@ -1,7 +1,8 @@
 import { cn } from "cn";
 
 /**
- * Un hueco gris con el tamaño de lo que va a llegar.
+ * Un hueco con el tamaño de lo que va a llegar, con un brillo cálido que
+ * pasa (`.hueco`, en `globals.css`).
  *
  * Es decorativo: quien anuncia «Cargando» es el contenedor (`Cargando`, en
  * `components/loading`), una sola vez, y no cada bloque.
@@ -11,10 +12,7 @@ export function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
     <div
       aria-hidden
       data-slot="skeleton"
-      className={cn(
-        "animate-pulse rounded-md bg-muted motion-reduce:animate-none",
-        className,
-      )}
+      className={cn("hueco rounded-lg", className)}
       {...props}
     />
   );

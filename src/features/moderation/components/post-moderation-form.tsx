@@ -41,7 +41,7 @@ export function PostModerationForm({
             name="note"
             maxLength={500}
             placeholder="Motivo de la retirada"
-            className="h-11 w-full rounded-xl border border-input bg-card px-3.5 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
+            className="h-12 w-full rounded-2xl border border-input bg-card px-3.5 text-base outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
           />
           <FieldError
             id={`note-${postId}-error`}

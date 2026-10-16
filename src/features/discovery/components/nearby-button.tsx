@@ -6,6 +6,7 @@ import { useState } from "react";
 import { LoaderCircleIcon, NavigationIcon } from "lucide-react";
 import { cn } from "cn";
 
+import { claseAtajo } from "@/components/brand/atajo";
 import { Button } from "@/components/ui/button";
 import { roundCoordinate } from "@/lib/geo";
 
@@ -79,7 +80,7 @@ export function NearbyButton({
           type="button"
           onClick={pedirUbicacion}
           disabled={estado === "pidiendo"}
-          className="inline-flex h-10 items-center gap-2 rounded-full border border-foreground/15 bg-card px-4 text-sm font-semibold transition-[border-color,box-shadow,translate] duration-150 hover:-translate-x-px hover:-translate-y-px hover:border-foreground hover:shadow-[2px_3px_0_var(--foreground)] disabled:opacity-60 motion-reduce:transition-none"
+          className={claseAtajo}
         >
           {icono}
           {texto}

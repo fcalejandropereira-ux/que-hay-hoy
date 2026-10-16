@@ -1,28 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { ArrowRightIcon, ClockIcon, StoreIcon } from "lucide-react";
+import { ArrowRightIcon } from "lucide-react";
+import { cn } from "cn";
 
+import { HojaDelDia } from "@/components/brand/hoja-del-dia";
 import { Chispas } from "@/components/brand/logo";
-import { SectionTitle } from "@/components/brand/section-title";
-import { Button } from "@/components/ui/button";
+import { Reloj } from "@/components/brand/reloj";
+import { Pantalla } from "@/components/layout/pantalla";
 import { siteConfig } from "@/config/site";
 import { recordEvent } from "@/features/analytics";
 import {
-  PostCard,
+  Boleto,
   RefrescarAlVolver,
   compararMomentos,
   getAgenda,
   limitPerBusiness,
   momentoDe,
+  type EnAgenda,
 } from "@/features/posts";
-import {
-  addDays,
-  cityDate,
-  formatLongDay,
-  formatTime,
-  formatWeekdayDay,
-} from "@/lib/datetime";
+import { addDays, cityDate, formatWeekdayDay } from "@/lib/datetime";
 
 export const metadata: Metadata = {
   title: "Solo hoy",
@@ -30,18 +27,20 @@ export const metadata: Metadata = {
 };
 
 /**
- * SOLO HOY, el alma del producto.
+ * SOLO HOY, el alma del producto: la agenda del día.
  *
  * Es **lo que ocurre hoy** (ADR 0030): el evento de esta noche, la oferta de
  * un solo día, la promoción de cada martes cuando es martes. No lo que
  * termina hoy —una promoción de un mes no es de hoy aunque sea su último
  * día— ni todo lo vigente, que eso es la portada.
  *
- * Se lee como la agenda del día, en el orden en que importa a quien la mira
- * con el teléfono en la calle: lo que **empieza pronto** (y todavía da tiempo
- * a llegar), lo que está pasando **ahora mismo**, y lo que viene **más
- * tarde**. Cada tarjeta lleva su aviso en vivo, así que lo que a las cinco
- * dice «Hoy a las 6:00» a las cinco en punto dice «Empieza en 1 hora».
+ * Desde el rediseño (ADR 0037) se lee como la agenda de un teléfono: arriba,
+ * lo que **ya está en marcha**; después, **la línea de ahora**, con la hora
+ * de San Miguel; y debajo, lo que viene, de lo más próximo a lo más tarde.
+ * Lo que empieza en menos de una hora queda justo debajo de la línea, con
+ * el talón del boleto encendido: todavía da tiempo a llegar. Cada boleto
+ * lleva su aviso en vivo, así que lo que a las cinco dice «Hoy a las 6:00» a
+ * las cinco en punto dice «Empieza en 1 hora».
  *
  * Debajo, lo que ya está anunciado para **mañana**: es la razón para volver.
  *
@@ -59,12 +58,20 @@ export default async function HoyPage() {
   // El tope por negocio, sobre la lista ya ordenada: si un negocio tiene más
   // de tres cosas hoy, se queda con las más urgentes y deja sitio al resto.
   const agenda = limitPerBusiness(ordenados, 3).slice(0, 30);
-  const pronto = agenda.filter((post) => post.momento.estado === "pronto");
-  const enMarcha = agenda.filter(
-    (post) =>
-      post.momento.estado === "ahora" || post.momento.estado === "todo-el-dia",
-  );
-  const masTarde = agenda.filter((post) => post.momento.estado === "mas-tarde");
+  const enMarcha = agenda
+    .filter(
+      (post) =>
+        post.momento.estado === "ahora" ||
+        post.momento.estado === "todo-el-dia",
+    )
+    .sort(porInicio);
+  const proximo = agenda
+    .filter(
+      (post) =>
+        post.momento.estado === "pronto" || post.momento.estado === "mas-tarde",
+    )
+    .sort(porInicio);
+  const pronto = proximo.filter((post) => post.momento.estado === "pronto");
 
   const deManana = limitPerBusiness(manana, 2).slice(0, 9);
   const diaDeManana = formatWeekdayDay(addDays(cityDate(ahora), 1));
@@ -74,155 +81,240 @@ export default async function HoyPage() {
   await recordEvent({ type: "today_view" });
 
   return (
-    <div>
+    <Pantalla>
       <RefrescarAlVolver />
 
-      <section className="dark marca-grano bg-background text-foreground">
-        <div className="mx-auto w-full max-w-6xl px-4 pt-12 pb-14 sm:px-6 sm:pt-16 sm:pb-20">
-          <p className="sello flex flex-wrap items-center gap-2 text-muted-foreground">
-            <Chispas className="marca-latido size-4" />
-            {formatLongDay()}
-            <span aria-hidden className="text-marca-ambar">
-              ·
-            </span>
-            {formatTime(ahora.toISOString())}
-          </p>
+      {/* --- Cabecera de noche ------------------------------------------- */}
+      <section
+        data-noche-arriba
+        className="dark marca-grano bg-background text-foreground"
+      >
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-x-5 gap-y-5 px-4 pt-5 pb-8 sm:grid-cols-[10rem_minmax(0,1fr)] sm:px-6 sm:pt-10 sm:pb-12 md:gap-x-10">
+          <HojaDelDia ahora={ahora} mini className="-rotate-3" />
 
-          <h1 className="mt-4 text-[clamp(2.9rem,11vw,6rem)] leading-[0.9] font-black tracking-tight text-balance">
-            Solo hoy en{" "}
-            <span className="text-marca-ambar">{siteConfig.city.name}</span>
-          </h1>
-          <p className="mt-5 max-w-xl text-lg text-pretty text-muted-foreground">
-            Lo que pasa hoy en la ciudad: eventos, ofertas de un día y las
-            promociones que tocan hoy. Mañana, otra cosa.
-          </p>
+          <div className="min-w-0">
+            <h1
+              data-titulo="Solo hoy"
+              className="text-[2.9rem] leading-[0.85] font-black tracking-[-0.045em] sm:text-7xl"
+            >
+              Solo hoy{" "}
+              <Chispas className="marca-latido inline-block size-8 -translate-y-4 align-baseline sm:size-12 sm:-translate-y-6" />
+            </h1>
+            <p className="mt-2 text-[0.95rem] leading-snug text-muted-foreground sm:mt-4 sm:text-lg">
+              Lo que pasa hoy en {siteConfig.city.name}.{" "}
+              <span className="text-foreground">Mañana, otra cosa.</span>
+            </p>
+          </div>
 
-          {agenda.length > 0 ? (
-            <div className="mt-12 grid gap-14">
-              {pronto.length > 0 && (
-                <Bloque
-                  titulo="Empieza pronto"
-                  lead="En menos de una hora. Todavía llegas."
-                  icono={<Chispas className="marca-latido size-7 sm:size-8" />}
-                >
-                  {pronto.map((post) => (
-                    <PostCard
-                      key={post.id}
-                      post={post}
-                      business={post.business}
-                    />
-                  ))}
-                </Bloque>
-              )}
-
+          {agenda.length > 0 && (
+            <ul className="col-span-2 flex flex-wrap gap-2 text-sm font-extrabold">
               {enMarcha.length > 0 && (
-                <Bloque
-                  titulo="Ahora mismo"
-                  lead="Está pasando o vale todo el día: puedes ir ya."
-                  icono={
-                    <span
-                      aria-hidden
-                      className="mx-1 size-3.5 shrink-0 rounded-full bg-abierto"
-                    />
-                  }
-                >
-                  {enMarcha.map((post) => (
-                    <PostCard
-                      key={post.id}
-                      post={post}
-                      business={post.business}
-                    />
-                  ))}
-                </Bloque>
+                <Contador color="text-abierto" n={enMarcha.length}>
+                  en marcha
+                </Contador>
               )}
-
-              {masTarde.length > 0 && (
-                <Bloque
-                  titulo="Más tarde"
-                  lead="Lo que viene hoy, por orden de hora."
-                  icono={
-                    <ClockIcon
-                      aria-hidden
-                      className="size-7 shrink-0 text-muted-foreground sm:size-8"
-                    />
-                  }
-                >
-                  {masTarde.map((post) => (
-                    <PostCard
-                      key={post.id}
-                      post={post}
-                      business={post.business}
-                    />
-                  ))}
-                </Bloque>
+              {pronto.length > 0 && (
+                <Contador color="text-marca-brasa" n={pronto.length}>
+                  {pronto.length === 1 ? "empieza pronto" : "empiezan pronto"}
+                </Contador>
               )}
-            </div>
-          ) : (
-            <div className="mt-10 max-w-xl rounded-3xl border border-dashed border-border p-8">
-              <p className="text-lg font-semibold">
-                Hoy todavía no hay nada anunciado.
-              </p>
-              <p className="mt-2 text-muted-foreground">
-                {deManana.length > 0
-                  ? "Pero mañana sí: míralo justo aquí abajo."
-                  : "Mira lo que está vigente en la portada o explora los negocios."}
-              </p>
-              {deManana.length === 0 && (
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <Button asChild>
-                    <Link href="/">Ir a la portada</Link>
-                  </Button>
-                  <Button asChild variant="outline">
-                    <Link href="/negocios">Ver negocios</Link>
-                  </Button>
-                </div>
+              {proximo.length - pronto.length > 0 && (
+                <Contador n={proximo.length - pronto.length}>
+                  más tarde
+                </Contador>
               )}
-            </div>
+            </ul>
           )}
         </div>
       </section>
 
-      {deManana.length > 0 && (
-        <section
-          id="manana"
-          className="mx-auto w-full max-w-6xl scroll-mt-24 px-4 pt-14 sm:px-6"
-        >
-          <SectionTitle
-            titulo="Mañana"
-            lead={`${diaDeManana.charAt(0).toUpperCase()}${diaDeManana.slice(1)}. Ya está anunciado; mañana saldrá arriba, con su aviso.`}
-          />
-          <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {deManana.map((post) => (
-              <PostCard key={post.id} post={post} business={post.business} />
-            ))}
-          </div>
-        </section>
-      )}
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 pt-7 sm:px-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14 lg:pt-12">
+        {/* --- La agenda --------------------------------------------------- */}
+        <div className="min-w-0">
+          {agenda.length > 0 ? (
+            <div className="grid gap-3">
+              {enMarcha.length > 0 && (
+                <section className="grid gap-3">
+                  <Grupo titulo="En marcha" punto="text-abierto" vivo />
+                  <ol className="grid gap-3">
+                    {enMarcha.map((post, i) => (
+                      <Fila key={post.id} post={post} ahora={ahora} i={i} />
+                    ))}
+                  </ol>
+                </section>
+              )}
 
-      <ParaNegocios />
+              <LineaDeAhora ahora={ahora} />
+
+              <section className="grid gap-3">
+                <h2 className="sr-only">Lo que viene hoy</h2>
+                {proximo.length > 0 ? (
+                  <ol className="grid gap-3">
+                    {proximo.map((post, i) => (
+                      <Fila
+                        key={post.id}
+                        post={post}
+                        ahora={ahora}
+                        i={enMarcha.length + i}
+                      />
+                    ))}
+                  </ol>
+                ) : (
+                  <p className="rounded-[1.35rem] border-2 border-dashed border-border px-5 py-6 text-center text-muted-foreground">
+                    No hay nada más anunciado para hoy.
+                    {deManana.length > 0 && " Mira lo de mañana."}
+                  </p>
+                )}
+              </section>
+            </div>
+          ) : (
+            <Vacio hayManana={deManana.length > 0} />
+          )}
+        </div>
+
+        {/* --- Mañana ------------------------------------------------------ */}
+        <aside className="grid content-start gap-6 lg:sticky lg:top-24">
+          {deManana.length > 0 && (
+            <section id="manana" className="scroll-mt-24">
+              <h2 className="text-[1.6rem] leading-none font-black">Mañana</h2>
+              <p className="mt-1.5 text-[0.95rem] text-muted-foreground">
+                {diaDeManana.charAt(0).toUpperCase()}
+                {diaDeManana.slice(1)}. Ya está anunciado; mañana sale arriba,
+                con su aviso.
+              </p>
+              <ul className="mt-4 grid gap-3">
+                {deManana.map((post) => (
+                  <li key={post.id}>
+                    <Boleto
+                      post={post}
+                      ocurrencia={post.ocurrencia}
+                      ahora={ahora}
+                      manana
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <ParaNegocios />
+        </aside>
+      </div>
+    </Pantalla>
+  );
+}
+
+/** Lo que empieza antes, primero; lo de todo el día, al principio. */
+function porInicio(a: EnAgenda, b: EnAgenda): number {
+  if (a.ocurrencia.todoElDia !== b.ocurrencia.todoElDia) {
+    return a.ocurrencia.todoElDia ? -1 : 1;
+  }
+  return Date.parse(a.ocurrencia.inicio) - Date.parse(b.ocurrencia.inicio);
+}
+
+function Fila({ post, ahora, i }: { post: EnAgenda; ahora: Date; i: number }) {
+  return (
+    <li className="llega" style={{ "--i": i } as React.CSSProperties}>
+      <Boleto post={post} ocurrencia={post.ocurrencia} ahora={ahora} />
+    </li>
+  );
+}
+
+function Grupo({
+  titulo,
+  punto,
+  vivo = false,
+}: {
+  titulo: string;
+  punto: string;
+  vivo?: boolean;
+}) {
+  return (
+    <h2 className="flex items-center gap-2 pt-1 text-[1.15rem] font-black">
+      <span
+        aria-hidden
+        className={cn(
+          vivo ? "en-vivo" : "size-2 rounded-full bg-current",
+          punto,
+        )}
+      />
+      {titulo}
+    </h2>
+  );
+}
+
+/**
+ * La línea de ahora: la del calendario del teléfono, que dice en qué punto
+ * del día estamos. Lo de arriba ya empezó; lo de abajo, todavía no.
+ */
+function LineaDeAhora({ ahora }: { ahora: Date }) {
+  return (
+    <div className="relative my-2 flex items-center gap-3">
+      <p className="flex shrink-0 items-center gap-2 rounded-full bg-marca-chispa px-3 py-1.5 text-sm font-black text-marca-papel shadow-tarjeta">
+        <span aria-hidden className="en-vivo text-marca-papel" />
+        Ahora · <Reloj inicial={ahora.toISOString()} />
+      </p>
+      <span
+        aria-hidden
+        className="h-[2px] flex-1 rounded-full bg-marca-chispa"
+      />
     </div>
   );
 }
 
-/** Un momento del día: su encabezado y sus tarjetas. */
-function Bloque({
-  titulo,
-  lead,
-  icono,
+function Contador({
+  n,
+  color,
   children,
 }: {
-  titulo: string;
-  lead: string;
-  icono: React.ReactNode;
+  n: number;
+  color?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section>
-      <SectionTitle titulo={titulo} lead={lead} icono={icono} />
-      <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {children}
-      </div>
-    </section>
+    <li className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-[0.85rem] text-card-foreground ring-1 ring-border ring-inset">
+      <span
+        className={cn(
+          "font-display text-base leading-none font-black tabular-nums",
+          color,
+        )}
+      >
+        {n}
+      </span>
+      <span className="font-bold text-muted-foreground">{children}</span>
+    </li>
+  );
+}
+
+function Vacio({ hayManana }: { hayManana: boolean }) {
+  return (
+    <div className="rounded-[1.75rem] border-2 border-dashed border-border px-6 py-10 text-center">
+      <Chispas className="mx-auto size-9" />
+      <p className="mt-4 font-display text-2xl leading-tight font-black">
+        Hoy todavía no hay nada anunciado.
+      </p>
+      <p className="mx-auto mt-2 max-w-sm text-muted-foreground">
+        {hayManana
+          ? "Pero mañana sí: míralo aquí al lado."
+          : "Mira lo que está vigente en Inicio o explora los negocios."}
+      </p>
+      {!hayManana && (
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <Link
+            href="/"
+            className="pulsable inline-flex h-11 items-center rounded-full bg-foreground px-5 font-extrabold text-background"
+          >
+            Ir a Inicio
+          </Link>
+          <Link
+            href="/negocios"
+            className="pulsable inline-flex h-11 items-center rounded-full bg-card px-5 font-extrabold ring-1 ring-border ring-inset"
+          >
+            Ver negocios
+          </Link>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -232,29 +324,21 @@ function Bloque({
  */
 function ParaNegocios() {
   return (
-    <section className="mx-auto mt-16 w-full max-w-6xl px-4 sm:px-6">
-      <div className="flex flex-col gap-5 rounded-3xl border border-border bg-card p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
-        <div className="flex items-start gap-4">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-marca-brasa">
-            <StoreIcon className="size-5" aria-hidden />
-          </span>
-          <div>
-            <p className="font-display text-xl font-extrabold">
-              ¿Tienes un negocio en {siteConfig.city.name}?
-            </p>
-            <p className="mt-1 max-w-xl text-pretty text-muted-foreground">
-              Sal aquí: publica un evento con su hora, una oferta de un día o tu
-              promoción de cada semana, que sale sola el día que toca.
-            </p>
-          </div>
-        </div>
-        <Button asChild size="lg" className="shrink-0">
-          <Link href="/mi-negocio">
-            Publicar en Solo hoy
-            <ArrowRightIcon aria-hidden />
-          </Link>
-        </Button>
-      </div>
+    <section className="rounded-[1.6rem] bg-primary p-5 text-primary-foreground">
+      <p className="font-display text-xl leading-tight font-black">
+        ¿Tienes un negocio en {siteConfig.city.name}?
+      </p>
+      <p className="mt-1.5 text-[0.95rem] text-pretty opacity-80">
+        Sal aquí: un evento con su hora, una oferta de un día o tu promoción de
+        cada semana, que sale sola el día que toca.
+      </p>
+      <Link
+        href="/mi-negocio"
+        className="pulsable mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-marca-tinta px-5 text-sm font-extrabold text-marca-papel"
+      >
+        Publicar en Solo hoy
+        <ArrowRightIcon className="size-4" aria-hidden />
+      </Link>
     </section>
   );
 }

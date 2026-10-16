@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { cn } from "cn";
+import { LayoutGridIcon } from "lucide-react";
 
+import { Atajo, Cuenta } from "@/components/brand/atajo";
 import { SectionTitle } from "@/components/brand/section-title";
 import { SeeAllLink } from "@/components/brand/see-all-link";
+import { Pantalla } from "@/components/layout/pantalla";
 import { siteConfig } from "@/config/site";
 import {
   BusinessCard,
@@ -38,6 +39,9 @@ const RADIO_M = 3000;
  * «Abiertos ahora» se filtra aquí con los horarios que ya viajan con cada
  * negocio: no hace falta una consulta nueva ni una columna en la base de
  * datos, y la respuesta es la de la hora a la que se pide la página.
+ *
+ * En el móvil es una lista de filas —se ven muchas de un vistazo y se sabe
+ * cuáles están abiertas—; en cuanto hay sitio, tarjetas con su portada.
  */
 export default async function NegociosPage(props: PageProps<"/negocios">) {
   const searchParams = await props.searchParams;
@@ -70,35 +74,35 @@ export default async function NegociosPage(props: PageProps<"/negocios">) {
   const businesses = soloAbiertos ? abiertos : todos;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <Pantalla className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6 sm:pt-12">
       <SectionTitle
         as="h1"
         titulo="Negocios"
         lead={
           origin
-            ? `Lo que tienes a menos de ${RADIO_M / 1000} km, del más cercano al más lejano.`
+            ? `A menos de ${RADIO_M / 1000} km, del más cercano al más lejano.`
             : soloAbiertos
               ? "Los que puedes visitar en este momento."
               : `Todo lo que hay en ${siteConfig.city.name}.`
         }
       />
 
-      <div className="mt-7 grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
+      <div className="mt-6 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-5">
         <SearchForm />
         <div className="flex flex-wrap items-center gap-2">
-          <Filtro href="/negocios" activo={!origin && !soloAbiertos}>
+          <Atajo href="/negocios" activo={!origin && !soloAbiertos}>
             Todos
             <Cuenta n={origin ? null : todos.length} />
-          </Filtro>
-          <Filtro href="/negocios?abierto=1" activo={soloAbiertos}>
-            <span className="size-2 rounded-full bg-abierto" aria-hidden />
-            Abiertos ahora
+          </Atajo>
+          <Atajo href="/negocios?abierto=1" activo={soloAbiertos}>
+            <span aria-hidden className="en-vivo text-abierto" />
+            Abiertos
             <Cuenta n={origin ? null : abiertos.length} />
-          </Filtro>
+          </Atajo>
           {origin ? (
-            <Filtro href="/negocios" activo>
+            <Atajo href="/negocios" activo>
               Cerca de mí · quitar
-            </Filtro>
+            </Atajo>
           ) : (
             <NearbyButton variante="chip" />
           )}
@@ -106,7 +110,7 @@ export default async function NegociosPage(props: PageProps<"/negocios">) {
       </div>
 
       {businesses.length === 0 ? (
-        <div className="mt-10 rounded-3xl border border-dashed border-border px-6 py-12 text-center">
+        <div className="mt-8 rounded-[1.75rem] border-2 border-dashed border-border px-6 py-12 text-center">
           <p className="text-pretty text-muted-foreground">
             {origin
               ? "No encontramos negocios cerca de ti. Puede que todavía no hayan puesto su ubicación en el mapa."
@@ -122,67 +126,45 @@ export default async function NegociosPage(props: PageProps<"/negocios">) {
         </div>
       ) : (
         <>
-          {/* Filas en el móvil —se ven muchas de un vistazo—, tarjetas con
-              portada en cuanto hay sitio. */}
-          <div className="mt-8 grid gap-3 sm:hidden">
-            {businesses.map((business) => (
-              <BusinessCard
+          <ul className="mt-6 grid gap-2.5 sm:hidden">
+            {businesses.map((business, i) => (
+              <li
                 key={business.id}
-                business={business}
-                distanceM={business.distanceM}
-              />
+                className="llega min-w-0"
+                style={{ "--i": Math.min(i, 12) } as React.CSSProperties}
+              >
+                <BusinessCard
+                  business={business}
+                  distanceM={business.distanceM}
+                />
+              </li>
             ))}
-          </div>
-          <div className="mt-10 hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-3">
-            {businesses.map((business) => (
-              <BusinessCard
+          </ul>
+          <ul className="mt-8 hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-3">
+            {businesses.map((business, i) => (
+              <li
                 key={business.id}
-                business={business}
-                distanceM={business.distanceM}
-                variante="tarjeta"
-              />
+                className="llega min-w-0"
+                style={{ "--i": Math.min(i, 12) } as React.CSSProperties}
+              >
+                <BusinessCard
+                  business={business}
+                  distanceM={business.distanceM}
+                  variante="tarjeta"
+                  className="h-full"
+                />
+              </li>
             ))}
-          </div>
+          </ul>
         </>
       )}
 
-      <div className="mt-12 flex justify-center">
-        <SeeAllLink href="/categorias">Explorar por categoría</SeeAllLink>
+      <div className="mt-10 flex justify-center">
+        <SeeAllLink href="/categorias" className="mr-0">
+          <LayoutGridIcon className="mr-1.5 size-4" aria-hidden />
+          Explorar por categoría
+        </SeeAllLink>
       </div>
-    </div>
-  );
-}
-
-function Filtro({
-  href,
-  activo,
-  children,
-}: {
-  href: string;
-  activo: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      aria-current={activo ? "page" : undefined}
-      className={cn(
-        "inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors",
-        activo
-          ? "border-foreground bg-foreground text-background"
-          : "border-border bg-card hover:border-marca-ambar hover:bg-accent",
-      )}
-    >
-      {children}
-    </Link>
-  );
-}
-
-function Cuenta({ n }: { n: number | null }) {
-  if (n === null) return null;
-  return (
-    <span className="rounded-full bg-secondary px-1.5 py-0.5 text-xs text-foreground tabular-nums">
-      {n}
-    </span>
+    </Pantalla>
   );
 }

@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 
+import { negociosDeMuestra } from "@/lib/muestra/consultas";
 import { createClient } from "@/lib/supabase/server";
 
 import type { Category } from "./types";
@@ -42,7 +43,10 @@ export const getCategoryCounts = cache(
       .eq("status", "approved");
 
     const cuentas = new Map<string, number>();
-    for (const fila of data ?? []) {
+    const muestra = (await negociosDeMuestra()).map((negocio) => ({
+      category_id: negocio.category_id,
+    }));
+    for (const fila of [...(data ?? []), ...muestra]) {
       if (!fila.category_id) continue;
       cuentas.set(fila.category_id, (cuentas.get(fila.category_id) ?? 0) + 1);
     }

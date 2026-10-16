@@ -16,7 +16,8 @@
    la administración, porque todos los componentes de shadcn/ui leen estas
    mismas variables.
 
-   Ver `docs/decisions/0022-identidad-visual.md`.
+   Ver `docs/decisions/0022-identidad-visual.md` y, para el rediseño de
+   octubre de 2026 («la hoja de hoy»), el ADR 0037.
    ========================================================================== */
 
 @theme inline {
@@ -27,25 +28,41 @@
   --color-marca-tinta: var(--marca-tinta);
   --color-marca-chispa: var(--marca-chispa);
   --color-marca-brasa: var(--marca-brasa);
+  --color-marca-papel: var(--marca-papel);
 
   /* El verde de «abierto ahora». No es de la marca y no pretende serlo: es el
      color que cualquiera lee como «se puede ir» sin tener que pensarlo. Solo
      se usa para eso, igual que la chispa solo se usa para «termina hoy». */
   --color-abierto: var(--abierto);
 
+  /* La brasa tal cual da 3,4:1 sobre papel: vale para un icono, no para leer.
+     Esta es la brasa oscurecida hasta 5,2:1, para texto. */
+  --color-brasa-texto: var(--brasa-texto);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  /* Geist se descargaba y no se aplicaba: `--font-sans: var(--font-sans)` se
-     refería a sí misma y acababa ganando la pila del sistema. Ahora apunta a
-     la variable que declara el layout raíz. */
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  /* Nunito para los titulares: es la tipografía redonda y geométrica más
-     cercana a las letras del logo. El cuerpo se queda en Geist, más neutra y
-     mejor de leer en párrafo largo. */
+  /* Nunito Sans para leer, Nunito para lo que se ve de lejos. Las dos las
+     declara el layout raíz (`next/font`). El código de una promoción va en
+     la monoespaciada del sistema: no merece una descarga. */
+  --font-sans: var(--font-nunito-sans);
   --font-display: var(--font-nunito);
   --font-heading: var(--font-nunito);
+  --font-mono:
+    ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
+
+  /* Tres sombras y ni una más: la de una tarjeta apoyada en el papel, la de
+     lo que flota (la barra de abajo, una hoja que sube) y la dura de la
+     etiqueta, que es la del cartel impreso. */
+  --shadow-tarjeta: var(--sombra-tarjeta);
+  --shadow-flotante: var(--sombra-flotante);
+  --shadow-dura: var(--sombra-dura);
+
+  /* Las curvas del movimiento. `salida` frena al llegar, como algo que se
+     posa; `muelle` se pasa un poco y vuelve, para lo que se pulsa. */
+  --ease-salida: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-muelle: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --ease-entra-sale: cubic-bezier(0.65, 0, 0.35, 1);
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -91,36 +108,44 @@
   --marca-tinta: #0d0c0a; /* 22 % del logo */
   --marca-chispa: #f82940; /* dos de las tres chispas */
   --marca-brasa: #ed5d01; /* la chispa del medio */
+  /* La hoja del almanaque y el troquel de la pegatina: el blanco del papel
+     impreso, que no cambia de noche. */
+  --marca-papel: #fffdf8;
 
-  /* --- Superficies: familia papel ---------------------------------------- */
-  --background: #fdfaf3;
-  --foreground: #1a1713;
-  --card: #ffffff;
-  --card-foreground: #1a1713;
-  --popover: #ffffff;
-  --popover-foreground: #1a1713;
+  /* --- Superficies: familia papel ----------------------------------------
+     El fondo es papel de estraza claro y las tarjetas, papel blanco encima:
+     un escalón de luz que hace de sombra sin tener que dibujar sombras. Es
+     lo que separa una aplicación de una página plana. */
+  --background: #f7f2e8;
+  --foreground: #17140f;
+  --card: #fffdf8;
+  --card-foreground: #17140f;
+  --popover: #fffdf8;
+  --popover-foreground: #17140f;
 
   /* --- Acción ------------------------------------------------------------
      `--primary-foreground` es **tinta, no blanco**, y no es una preferencia:
      blanco sobre este ámbar da 1,9:1 de contraste y no se lee. Con tinta sube
-     a 11:1. Como todos los botones leen este par, arreglarlo aquí lo arregla
+     a 9,8:1. Como todos los botones leen este par, arreglarlo aquí lo arregla
      en toda la aplicación. */
   --primary: #fbae01;
-  --primary-foreground: #1a1713;
+  --primary-foreground: #17140f;
 
-  --secondary: #f3ebda;
-  --secondary-foreground: #1a1713;
-  --muted: #f3ebda;
-  --muted-foreground: #6f6553;
-  --accent: #ffedc2;
-  --accent-foreground: #1a1713;
+  --secondary: #efe7d6;
+  --secondary-foreground: #17140f;
+  --muted: #efe7d6;
+  /* 5,5:1 sobre el fondo y 5:1 sobre `muted`. */
+  --muted-foreground: #6a604f;
+  --accent: #ffeab3;
+  --accent-foreground: #17140f;
 
   /* La chispa roja tal cual da 3,9:1 sobre papel: sirve para una mancha de
-     color, no para leer. Esta es la misma chispa oscurecida hasta 5,6:1. */
+     color, no para leer. Esta es la misma chispa oscurecida hasta 5,8:1. */
   --destructive: #c81232;
+  --brasa-texto: #b84800;
 
-  --border: #e8dcc4;
-  --input: #ddd0b4;
+  --border: #e4d9c4;
+  --input: #d9ccb2;
   --ring: #fbae01;
 
   /* Las gráficas de audiencia recorren la marca, del ámbar a la tinta. */
@@ -130,53 +155,66 @@
   --chart-4: #8a6a35;
   --chart-5: #4a4034;
 
-  /* 5,3:1 sobre el papel: se lee como texto, no solo como punto de color. */
+  /* 4,9:1 sobre el papel: se lee como texto, no solo como punto de color. */
   --abierto: #16794a;
+  /* El mismo verde para lo que es papel también de noche (la hoja del
+     almanaque): no se redefine en `.dark`. */
+  --abierto-papel: #16794a;
+
+  --sombra-tarjeta:
+    0 1px 2px rgb(23 20 15 / 0.06), 0 12px 28px -20px rgb(23 20 15 / 0.45);
+  --sombra-flotante:
+    0 2px 6px rgb(13 12 10 / 0.14), 0 22px 44px -18px rgb(13 12 10 / 0.55);
+  --sombra-dura: 3px 3px 0 var(--marca-tinta);
 
   /* El logo es todo curvas orgánicas; los ángulos rectos lo contradicen. */
   --radius: 0.875rem;
 
-  --sidebar: #f7f1e4;
-  --sidebar-foreground: #1a1713;
+  --sidebar: #f3ecdf;
+  --sidebar-foreground: #17140f;
   --sidebar-primary: #fbae01;
-  --sidebar-primary-foreground: #1a1713;
-  --sidebar-accent: #ffedc2;
-  --sidebar-accent-foreground: #1a1713;
-  --sidebar-border: #e8dcc4;
+  --sidebar-primary-foreground: #17140f;
+  --sidebar-accent: #ffeab3;
+  --sidebar-accent-foreground: #17140f;
+  --sidebar-border: #e4d9c4;
   --sidebar-ring: #fbae01;
 }
 
 /* No hay interruptor de tema, y el sitio no lo necesita: se usa de día, en la
-   calle. Pero este bloque trabaja igual desde el rediseño del 2026-09-25:
-   **una sección con la clase `dark` es una sección de noche**. La banda de
-   «Termina hoy», el pie y la llamada a los negocios lo usan, y todo lo que
-   llevan dentro —tarjetas, bordes, texto apagado, botones— cambia solo,
-   porque lee los mismos tokens. Así hay ritmo de papel y tinta sin un solo
-   color literal en los componentes. El ámbar no cambia: es la marca. */
-.dark {
+   calle. Pero **una sección con la clase `dark` es una sección de noche**: la
+   cabecera de Inicio cuando anochece en San Miguel, «Solo hoy», el pie y la
+   barra de abajo. Todo lo que llevan dentro —tarjetas, bordes, texto
+   apagado, botones— cambia solo, porque lee los mismos tokens. El ámbar no
+   cambia: es la marca. */
+.dark,
+/* La cabecera del sitio se hace de noche cuando la pantalla empieza con una
+   sección de noche (la portada después de las seis): sin esto, una franja
+   de papel cortaba la pared oscura de la hoja. */
+body:has([data-noche-arriba]) .cabecera {
   --marca-chispa: #ff4257;
   --marca-brasa: #ff7a1f;
   --abierto: #4ade80;
+  --brasa-texto: #ff9a52;
 
-  --background: #14110d;
-  --foreground: #f7f1e4;
-  --card: #1d1913;
-  --card-foreground: #f7f1e4;
-  --popover: #1d1913;
-  --popover-foreground: #f7f1e4;
+  --background: #13110d;
+  --foreground: #f6efe2;
+  --card: #1e1a14;
+  --card-foreground: #f6efe2;
+  --popover: #1e1a14;
+  --popover-foreground: #f6efe2;
 
   --primary: #fbae01;
-  --primary-foreground: #14110d;
-  --secondary: #272117;
-  --secondary-foreground: #f7f1e4;
-  --muted: #272117;
-  --muted-foreground: #b6a992;
-  --accent: #33291b;
+  --primary-foreground: #13110d;
+  --secondary: #29241b;
+  --secondary-foreground: #f6efe2;
+  --muted: #29241b;
+  --muted-foreground: #b3a68e;
+  --accent: #352b1b;
   --accent-foreground: #ffd98a;
 
   --destructive: #ff6b7d;
 
-  --border: oklch(1 0 0 / 12%);
+  --border: oklch(1 0 0 / 11%);
   --input: oklch(1 0 0 / 16%);
   --ring: #fbae01;
 
@@ -186,13 +224,16 @@
   --chart-4: #c9a86a;
   --chart-5: #8a8070;
 
-  --sidebar: #1d1913;
-  --sidebar-foreground: #f7f1e4;
+  --sombra-tarjeta: 0 1px 0 oklch(1 0 0 / 6%) inset, 0 16px 32px -22px #000;
+  --sombra-dura: 3px 3px 0 var(--marca-ambar);
+
+  --sidebar: #1e1a14;
+  --sidebar-foreground: #f6efe2;
   --sidebar-primary: #fbae01;
-  --sidebar-primary-foreground: #14110d;
-  --sidebar-accent: #33291b;
+  --sidebar-primary-foreground: #13110d;
+  --sidebar-accent: #352b1b;
   --sidebar-accent-foreground: #ffd98a;
-  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-border: oklch(1 0 0 / 11%);
   --sidebar-ring: #fbae01;
 }
 
@@ -210,6 +251,9 @@
     /* Las anclas de las publicaciones (`#p-…`) no se esconden debajo de la
        cabecera pegajosa al llegar desde un enlace compartido. */
     scroll-padding-top: 5rem;
+    /* El texto no crece solo al girar el móvil. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   /* Los titulares llevan la tipografía del logo en toda la aplicación, sin
@@ -219,30 +263,44 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 800;
-    letter-spacing: -0.015em;
+    font-weight: 850;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   /* El toque que selecciona en un móvil se pinta de ámbar suave y no de azul
      de sistema: detalle pequeño que se nota en cada pulsación. */
   a,
-  button {
-    -webkit-tap-highlight-color: color-mix(
-      in oklab,
-      var(--marca-ambar) 22%,
-      transparent
-    );
+  button,
+  summary,
+  label {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--marca-ambar) 55%, transparent);
+    color: var(--marca-tinta);
+  }
+
+  /* Los números que cambian (la hora, una cuenta atrás, un precio) no bailan
+     de ancho al cambiar. */
+  time,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 }
 
 /* ==========================================================================
    Gestos de marca
    --------------------------------------------------------------------------
-   Cinco, y ni uno más, desde el rediseño del 2026-09-25 (ADR 0027): el sol,
-   el grano del papel, la etiqueta, la tarjeta que se levanta y el latido de
-   la chispa. La etiqueta sustituye a la marquesina que desfilaba: un adorno
-   que se movía solo no ayudaba a nadie a elegir, y en un móvil había que
-   perseguir la categoría con el dedo.
+   Desde el rediseño de octubre de 2026 (ADR 0037) son seis: **la hoja del
+   almanaque**, el grano del papel, la etiqueta de precio, el boleto, el
+   latido de la chispa y la pulsación que se hunde. Cada uno significa una
+   sola cosa y se usa solo para eso.
 
    Son CSS: no añaden ni una dependencia, y ninguno hace falta para entender
    la página. Si el navegador los ignorara todos, el sitio seguiría
@@ -250,14 +308,10 @@
    ========================================================================== */
 
 @layer components {
-  /* El sol. El resplandor ámbar detrás de las pantallas de puerta. Son tres
-     degradados radiales, no una imagen: pesan cero bytes y se adaptan a
-     cualquier pantalla.
-
-     Lo que se topa es el **alto del elemento**, no el radio del degradado:
-     `min()` dentro del tamaño de un `radial-gradient` invalida la declaración
-     entera sin avisar (comprobado midiendo el píxel), y sin tope una pantalla
-     alta se convertía en un lavado ámbar de arriba abajo. */
+  /* El sol. El resplandor ámbar detrás de las pantallas de puerta (acceso,
+     404). Son tres degradados radiales, no una imagen: pesan cero bytes. Lo
+     que se topa es el alto del elemento: `min()` dentro del tamaño de un
+     `radial-gradient` invalida la declaración entera sin avisar. */
   .marca-sol {
     position: relative;
     isolation: isolate;
@@ -273,23 +327,18 @@
     background:
       radial-gradient(
         60% 78% at 50% 14%,
-        color-mix(in oklab, var(--marca-ambar) 50%, transparent),
+        color-mix(in oklab, var(--marca-ambar) 42%, transparent),
         transparent 72%
       ),
       radial-gradient(
         40% 54% at 82% 4%,
-        color-mix(in oklab, var(--marca-brasa) 24%, transparent),
-        transparent 74%
-      ),
-      radial-gradient(
-        36% 48% at 16% 8%,
-        color-mix(in oklab, var(--marca-chispa) 13%, transparent),
+        color-mix(in oklab, var(--marca-brasa) 20%, transparent),
         transparent 74%
       );
   }
 
   /* La mancha. La misma silueta orgánica del logo, en ámbar, para sentar
-     encima el logo o una cifra. Es parte del sol, no un gesto aparte. */
+     encima un icono o una cifra. */
   .marca-mancha {
     border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%;
     background: var(--marca-ambar);
@@ -307,7 +356,7 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    opacity: 0.4;
+    opacity: 0.35;
     mix-blend-mode: multiply;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23g)' opacity='0.2'/></svg>");
   }
@@ -316,7 +365,7 @@
   .dark .marca-grano::after,
   .marca-grano.dark::after {
     mix-blend-mode: screen;
-    opacity: 0.22;
+    opacity: 0.18;
   }
 
   /* La etiqueta. La pegatina de precio del comercio de toda la vida: ámbar,
@@ -334,7 +383,7 @@
     color: var(--marca-tinta);
     font-family: var(--font-display);
     font-size: 0.95rem;
-    font-weight: 900;
+    font-weight: 950;
     line-height: 1;
     letter-spacing: -0.01em;
     white-space: nowrap;
@@ -343,33 +392,86 @@
   }
 
   .etiqueta-grande {
-    padding: 0.45rem 0.85rem 0.5rem;
-    font-size: 1.35rem;
+    padding: 0.45rem 0.8rem 0.5rem;
+    font-size: 1.3rem;
     border-radius: 0.8rem;
     box-shadow: 3px 4px 0 var(--marca-tinta);
   }
 
-  /* La tarjeta que responde. Se levanta dos píxeles y enciende un halo ámbar.
-     Solo donde hay puntero de verdad: en un móvil, `:hover` se queda pegado
-     después de tocar y la tarjeta se quedaría encendida sin motivo. */
-  .tarjeta-marca {
-    transition:
-      transform 0.18s ease,
-      box-shadow 0.18s ease,
-      border-color 0.18s ease;
+  /* El boleto. Lo que pasa a una hora —un evento, lo de hoy— se recorta como
+     la entrada de un baile: dos muescas a la altura del talón, donde va la
+     hora. Las muescas son una máscara, así que el boleto se recorta de
+     verdad sobre cualquier fondo, también sobre una foto o de noche. La
+     posición del corte la da `--talon` (desde la izquierda). */
+  .boleto {
+    --muesca: 0.6rem;
+    --talon: 5.75rem;
+    -webkit-mask:
+      radial-gradient(circle var(--muesca) at var(--talon) 0, #0000 98%, #000)
+        top / 100% 51% no-repeat,
+      radial-gradient(
+          circle var(--muesca) at var(--talon) 100%,
+          #0000 98%,
+          #000
+        )
+        bottom / 100% 51% no-repeat;
+    mask:
+      radial-gradient(circle var(--muesca) at var(--talon) 0, #0000 98%, #000)
+        top / 100% 51% no-repeat,
+      radial-gradient(
+          circle var(--muesca) at var(--talon) 100%,
+          #0000 98%,
+          #000
+        )
+        bottom / 100% 51% no-repeat;
   }
 
-  @media (hover: hover) {
+  /* La línea de puntos del talón, entre las dos muescas. */
+  .boleto-corte {
+    background-image: linear-gradient(
+      to bottom,
+      color-mix(in oklab, currentColor 30%, transparent) 55%,
+      transparent 0
+    );
+    background-size: 2px 9px;
+    background-repeat: repeat-y;
+    background-position: center;
+    width: 2px;
+  }
+
+  /* La tarjeta que responde. Con ratón se levanta dos píxeles y enciende un
+     halo ámbar; con el dedo, se hunde un poco al tocarla (`pulsable`). En
+     un móvil, `:hover` se queda pegado después de tocar, por eso el halo
+     solo existe donde hay puntero de verdad. */
+  .tarjeta-marca {
+    transition:
+      transform 0.25s var(--ease-salida),
+      box-shadow 0.25s var(--ease-salida),
+      border-color 0.25s var(--ease-salida);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
     .tarjeta-marca:hover {
-      transform: translateY(-2px);
-      border-color: color-mix(in oklab, var(--marca-ambar) 60%, transparent);
-      box-shadow: 0 14px 30px -16px
-        color-mix(in oklab, var(--marca-ambar) 90%, transparent);
+      transform: translateY(-3px);
+      box-shadow: 0 18px 34px -20px
+        color-mix(in oklab, var(--marca-tinta) 55%, transparent);
     }
   }
 
+  /* La pulsación. Todo lo que se toca se hunde un poco y vuelve con un
+     rebote corto: es lo que hace que un botón se sienta botón en una
+     pantalla de cristal. */
+  .pulsable {
+    transition: scale 0.18s var(--ease-muelle);
+  }
+
+  .pulsable:active {
+    scale: 0.965;
+    transition-duration: 0.08s;
+  }
+
   /* La chispa. El latido de lo que se acaba hoy: el único movimiento de toda
-     la web que significa algo. */
+     la web que se repite, y por eso significa algo. */
   .marca-latido {
     animation: marca-latir 2.6s ease-in-out infinite;
   }
@@ -386,10 +488,42 @@
     }
   }
 
+  /* «En directo». Un punto con su onda, para lo que está pasando ahora: el
+     verde de «abierto» o la brasa de «empieza pronto», según el color que
+     herede (`text-…`). */
+  .en-vivo {
+    position: relative;
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  .en-vivo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    animation: en-vivo 1.8s var(--ease-salida) infinite;
+  }
+
+  @keyframes en-vivo {
+    from {
+      opacity: 0.7;
+      scale: 1;
+    }
+    to {
+      opacity: 0;
+      scale: 3;
+    }
+  }
+
   /* El riel. Una fila que se desliza con el dedo en el móvil y se convierte
-     en rejilla en cuanto hay sitio (`riel-rejilla`). No es un gesto de marca:
-     es cómo se enseñan diez cosas en una pantalla de 360 px sin una columna
-     infinita. Sin JavaScript y sin librería de carrusel. */
+     en rejilla en cuanto hay sitio (`riel-rejilla`). Sin JavaScript y sin
+     librería de carrusel. */
   .riel {
     /* Dentro de una rejilla o un flex, sin esto la fila se ensancha hasta
        caber entera y arrastra la página de lado. */
@@ -397,7 +531,7 @@
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: var(--riel-ancho, min(82%, 19rem));
-    gap: 0.875rem;
+    gap: 0.75rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
@@ -405,7 +539,7 @@
     padding-inline: var(--riel-margen, 1rem);
     scroll-padding-inline: var(--riel-margen, 1rem);
     margin-inline: calc(var(--riel-margen, 1rem) * -1);
-    padding-bottom: 0.5rem;
+    padding-block: 0.25rem 0.75rem;
   }
 
   .riel::-webkit-scrollbar {
@@ -427,13 +561,14 @@
     }
   }
 
-  /* El sello. La fecha y la hora de la ciudad en versalitas de máquina de
-     escribir: la prueba, en cada pantalla que habla de «hoy», de que lo de
-     debajo caduca de verdad. */
+  /* El antetítulo. Una línea corta encima de un titular —el día, la
+     sección—, en versalitas de la letra de leer. Antes era una máquina de
+     escribir; se quitó porque es el adorno de todas las plantillas. */
   .sello {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.18em;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
   }
 
@@ -452,6 +587,129 @@
   .pb-seguro {
     padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
   }
+
+  /* La llegada. Lo que aparece al cargar —una lista, el contenido que
+     sustituye a la pantalla de carga— sube un poco y se enfoca, uno detrás
+     de otro (`--i`). Una sola vez: no es un adorno de scroll. */
+  .llega {
+    animation: llega 0.55s var(--ease-salida) calc(var(--i, 0) * 45ms) backwards;
+  }
+
+  @keyframes llega {
+    from {
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+  }
+
+  /* El hueco de lo que va a llegar: un brillo cálido que pasa, en vez del
+     parpadeo gris de fábrica. */
+  .hueco {
+    background:
+      linear-gradient(
+          100deg,
+          transparent 30%,
+          color-mix(in oklab, var(--card) 70%, transparent) 50%,
+          transparent 70%
+        )
+        0 0 / 200% 100% no-repeat,
+      var(--muted);
+    animation: hueco 1.4s ease-in-out infinite;
+  }
+
+  @keyframes hueco {
+    from {
+      background-position: 150% 0;
+    }
+    to {
+      background-position: -50% 0;
+    }
+  }
+}
+
+/* ==========================================================================
+   Las barras: la cabecera y las pestañas
+   ========================================================================== */
+
+/* La cabecera es papel opaco arriba del todo y, al bajar, papel translúcido
+   con su filo: lo que pasa por debajo se intuye sin distraer. El cambio va
+   ligado al scroll (sin JavaScript) donde el navegador lo sabe hacer; donde
+   no, la cabecera ya nace translúcida. */
+.cabecera {
+  color: var(--foreground);
+  background-color: color-mix(in oklab, var(--background) 84%, transparent);
+  border-bottom: 1px solid var(--border);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+}
+
+@supports (animation-timeline: scroll()) {
+  .cabecera {
+    animation: cabecera-sube linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 48px;
+  }
+
+  @keyframes cabecera-sube {
+    from {
+      background-color: var(--background);
+      border-bottom-color: transparent;
+    }
+  }
+}
+
+/* Una pantalla con cabecera propia en el móvil (el perfil de un negocio,
+   con la portada a toda pantalla) esconde la del sitio. */
+@media (max-width: 47.99rem) {
+  body:has([data-cabecera-propia]) [data-cabecera] {
+    display: none;
+  }
+}
+
+/* La portada de un perfil se queda un poco atrás al bajar: la hoja del
+   perfil sube por encima, como una hoja sobre una foto. Ligado al scroll y
+   solo donde el navegador lo sabe hacer. */
+@supports (animation-timeline: scroll()) {
+  .parallax-portada {
+    animation: portada-atras linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 22rem;
+  }
+
+  @keyframes portada-atras {
+    to {
+      translate: 0 28%;
+      scale: 1.06;
+    }
+  }
+}
+
+/* La barra de abajo se aparta al bajar leyendo y vuelve al subir. */
+.pestanas {
+  transition: translate 0.45s var(--ease-salida);
+}
+
+.pestanas[data-oculta] {
+  translate: 0 calc(100% + 2rem);
+}
+
+/* Un `<details>` que se despliega en vez de aparecer de golpe: el navegador
+   anima la altura hasta `auto` donde sabe (`interpolate-size`); donde no, se
+   abre como siempre. */
+.desplegable {
+  interpolate-size: allow-keywords;
+}
+
+.desplegable::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  transition:
+    block-size 0.35s var(--ease-salida),
+    content-visibility 0.35s allow-discrete;
+}
+
+.desplegable[open]::details-content {
+  block-size: auto;
 }
 
 /* La barra de navegación de abajo desaparece en las pantallas que ponen su
@@ -476,9 +734,153 @@ body:has([data-barra-acciones]) [data-barra-navegacion] {
   opacity: 0.55;
 }
 
+/* En un boleto el contorno no se vería (la máscara de las muescas lo
+   recorta): lo que se enciende es el talón, donde está la hora. */
+.boleto:has([data-momento="pronto"]) .boleto-talon {
+  background: var(--marca-brasa);
+  color: var(--marca-tinta);
+}
+
+.boleto:has([data-momento="pronto"]) .boleto-talon > :last-child {
+  color: color-mix(in oklab, var(--marca-tinta) 75%, transparent);
+}
+
+.boleto:has([data-momento="ahora"]) .boleto-talon,
+.boleto:has([data-momento="todo-el-dia"]) .boleto-talon {
+  background: color-mix(in oklab, var(--abierto) 13%, transparent);
+}
+
+/* ==========================================================================
+   Transiciones entre pantallas
+   --------------------------------------------------------------------------
+   Las hace el navegador (View Transitions) y las pide React con
+   `<ViewTransition>` (ver `components/layout/pantalla.tsx`). Una pantalla
+   nueva entra subiendo un poco y la vieja se va deprisa; al entrar en algo
+   —un negocio, una publicación— la nueva llega desde la derecha y al volver,
+   desde la izquierda. La cabecera y la barra de abajo no se mueven: son el
+   suelo que no cambia mientras cambia lo demás.
+
+   Un navegador que no las sepa hacer cambia de pantalla de golpe, como
+   siempre. No hay nada que dependa de ellas.
+   ========================================================================== */
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-timing-function: var(--ease-salida);
+}
+
+::view-transition-old(.sale) {
+  animation: 120ms ease-in both vt-desvanece;
+}
+
+::view-transition-new(.entra) {
+  animation:
+    260ms var(--ease-salida) 60ms both vt-aparece,
+    420ms var(--ease-salida) both vt-sube;
+}
+
+::view-transition-old(.avanza) {
+  animation:
+    160ms ease-in both vt-desvanece,
+    360ms var(--ease-entra-sale) both vt-a-la-izquierda;
+}
+
+::view-transition-new(.avanza) {
+  animation:
+    240ms var(--ease-salida) 90ms both vt-aparece,
+    420ms var(--ease-salida) both vt-desde-la-derecha;
+}
+
+::view-transition-old(.vuelve) {
+  animation:
+    160ms ease-in both vt-desvanece,
+    360ms var(--ease-entra-sale) both vt-a-la-derecha;
+}
+
+::view-transition-new(.vuelve) {
+  animation:
+    240ms var(--ease-salida) 90ms both vt-aparece,
+    420ms var(--ease-salida) both vt-desde-la-izquierda;
+}
+
+/* Lo que sustituye a una pantalla de carga: la plantilla se va hacia abajo
+   y el contenido sube en su sitio. */
+::view-transition-old(.hueco-sale) {
+  animation: 140ms ease-in both vt-desvanece;
+}
+
+::view-transition-new(.contenido-llega) {
+  animation:
+    240ms var(--ease-salida) 80ms both vt-aparece,
+    380ms var(--ease-salida) both vt-sube;
+}
+
+/* La cabecera, la barra de abajo y el pie no se animan. */
+::view-transition-group(cabecera),
+::view-transition-group(pestanas) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(cabecera),
+::view-transition-old(pestanas) {
+  display: none;
+}
+
+::view-transition-new(cabecera),
+::view-transition-new(pestanas) {
+  animation: none;
+}
+
+@keyframes vt-desvanece {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-sube {
+  from {
+    translate: 0 14px;
+  }
+}
+
+@keyframes vt-a-la-izquierda {
+  to {
+    translate: -48px 0;
+  }
+}
+
+@keyframes vt-a-la-derecha {
+  to {
+    translate: 48px 0;
+  }
+}
+
+@keyframes vt-desde-la-derecha {
+  from {
+    translate: 64px 0;
+  }
+}
+
+@keyframes vt-desde-la-izquierda {
+  from {
+    translate: -64px 0;
+  }
+}
+
 /* Windows entrega esta preferencia activada de fábrica en muchos equipos, así
    que no es un caso raro: es el estado normal de bastante gente. Todo lo que
-   se mueve se para. */
+   se mueve se para; los cambios de pantalla quedan en un fundido corto. */
 @media (prefers-reduced-motion: reduce) {
   .tarjeta-marca,
   .tarjeta-marca:hover {
@@ -487,12 +889,28 @@ body:has([data-barra-acciones]) [data-barra-navegacion] {
     box-shadow: none;
   }
 
-  .marca-latido {
+  .pulsable,
+  .pulsable:active {
+    scale: none;
+    transition: none;
+  }
+
+  .marca-latido,
+  .en-vivo::after,
+  .llega,
+  .hueco {
     animation: none;
   }
 
   .riel {
     scroll-snap-type: none;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.12s !important;
+    animation-delay: 0s !important;
+    translate: none !important;
   }
 }
 

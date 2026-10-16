@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { MessageCircleIcon, SearchIcon, StoreIcon } from "lucide-react";
+import { cn } from "cn";
 
 import { SectionTitle } from "@/components/brand/section-title";
 import { SeeAllLink } from "@/components/brand/see-all-link";
-import { Button } from "@/components/ui/button";
+import { claseAtajo } from "@/components/brand/atajo";
+import { Pantalla } from "@/components/layout/pantalla";
 import { siteConfig } from "@/config/site";
 import { recordEvent } from "@/features/analytics";
 import { BusinessCard, searchBusinesses } from "@/features/businesses";
@@ -59,7 +61,7 @@ export default async function BuscarPage(props: PageProps<"/buscar">) {
 
   return (
     <Buscador query={query}>
-      <p className="mt-6 text-muted-foreground" role="status">
+      <p className="mt-5 text-muted-foreground" role="status">
         {total === 0 ? (
           <>Sin resultados para «{query}».</>
         ) : (
@@ -73,18 +75,15 @@ export default async function BuscarPage(props: PageProps<"/buscar">) {
       {matchedCategories.length > 0 && (
         <section className="mt-8">
           <SectionTitle titulo="Categorías" />
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             {matchedCategories.map((category) => (
               <Link
                 key={category.id}
                 href={`/categorias/${category.slug}`}
-                className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card py-1.5 pr-4 pl-1.5 text-sm font-semibold transition-colors hover:border-marca-ambar hover:bg-accent"
+                className={cn(claseAtajo, "h-11 pl-1.5")}
               >
                 <span className="flex size-8 items-center justify-center rounded-full bg-accent">
-                  <CategoryIcon
-                    name={category.icon}
-                    className="size-4 text-marca-brasa"
-                  />
+                  <CategoryIcon name={category.icon} className="size-4" />
                 </span>
                 {category.name}
               </Link>
@@ -96,7 +95,7 @@ export default async function BuscarPage(props: PageProps<"/buscar">) {
       {businesses.length > 0 && (
         <section className="mt-12">
           <SectionTitle titulo="Negocios" />
-          <div className="mt-5 grid gap-3 md:grid-cols-2">
+          <div className="mt-4 grid gap-2.5 md:grid-cols-2">
             {businesses.map((business) => (
               <BusinessCard key={business.id} business={business} />
             ))}
@@ -107,7 +106,7 @@ export default async function BuscarPage(props: PageProps<"/buscar">) {
       {products.length > 0 && (
         <section className="mt-12">
           <SectionTitle titulo="Productos" />
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {products.map((product) => (
               <ProductCard
                 key={product.id}
@@ -120,7 +119,7 @@ export default async function BuscarPage(props: PageProps<"/buscar">) {
       )}
 
       {total === 0 && (
-        <div className="mt-8 rounded-3xl border border-dashed border-border px-6 py-10">
+        <div className="mt-8 rounded-[1.75rem] border-2 border-dashed border-border px-5 py-8 sm:px-8">
           <p className="font-semibold">
             Prueba con menos palabras o con el nombre del negocio.
           </p>
@@ -144,7 +143,7 @@ function Buscador({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <Pantalla className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6 sm:pt-12">
       <SectionTitle
         as="h1"
         titulo="Buscar"
@@ -155,11 +154,11 @@ function Buscador({
         grande
         defaultValue={query}
         autoFocus={query.length === 0}
-        className="mt-7 max-w-2xl"
+        className="mt-6 max-w-2xl"
       />
 
       {children}
-    </div>
+    </Pantalla>
   );
 }
 
@@ -178,30 +177,34 @@ function Recomiendanos({ query }: { query: string }) {
     : null;
 
   return (
-    <div className="mt-6 grid gap-4 rounded-3xl bg-secondary px-6 py-8 sm:grid-cols-[1fr_auto] sm:items-center">
+    <div className="mt-5 grid gap-4 rounded-[1.75rem] bg-primary px-5 py-7 text-primary-foreground sm:grid-cols-[1fr_auto] sm:items-center sm:px-8">
       <div>
         <p className="font-display text-xl font-extrabold text-balance">
           ¿Conoces un lugar que debería salir aquí?
         </p>
-        <p className="mt-1 text-pretty text-muted-foreground">
+        <p className="mt-1 text-pretty opacity-80">
           Dinos cuál y lo invitamos. Es gratis para el negocio.
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
         {recomendar && (
-          <Button asChild>
-            <a href={recomendar} target="_blank" rel="noopener noreferrer">
-              <MessageCircleIcon aria-hidden />
-              Recomiéndanos un lugar
-            </a>
-          </Button>
+          <a
+            href={recomendar}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pulsable inline-flex h-11 items-center gap-2 rounded-full bg-marca-tinta px-5 text-sm font-extrabold text-marca-papel"
+          >
+            <MessageCircleIcon className="size-4" aria-hidden />
+            Recomiéndanos un lugar
+          </a>
         )}
-        <Button asChild variant="outline">
-          <Link href="/para-negocios">
-            <StoreIcon aria-hidden />
-            Es mi negocio
-          </Link>
-        </Button>
+        <Link
+          href="/para-negocios"
+          className="pulsable inline-flex h-11 items-center gap-2 rounded-full bg-marca-papel/70 px-5 text-sm font-extrabold text-marca-tinta"
+        >
+          <StoreIcon className="size-4" aria-hidden />
+          Es mi negocio
+        </Link>
       </div>
     </div>
   );
@@ -219,7 +222,7 @@ function Sugerencias({ categories }: { categories: Category[] }) {
             <Link
               key={sugerencia}
               href={`/buscar?q=${encodeURIComponent(sugerencia)}`}
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-secondary px-4 text-sm font-semibold transition-colors hover:bg-accent"
+              className={claseAtajo}
             >
               <SearchIcon
                 className="size-3.5 text-muted-foreground"
@@ -232,10 +235,10 @@ function Sugerencias({ categories }: { categories: Category[] }) {
       </div>
 
       <div className="min-w-0">
-        <h2 className="sello mb-3 text-muted-foreground">
+        <h2 className="sello mb-4 text-muted-foreground">
           O explora por categoría
         </h2>
-        <CategoryRail categories={categories} max={10} />
+        <CategoryRail categories={categories} max={17} />
       </div>
     </div>
   );

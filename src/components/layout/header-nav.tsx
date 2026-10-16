@@ -12,9 +12,9 @@ import { Chispas } from "@/components/brand/logo";
  * saber en qué sección se está y marcarla; los enlaces funcionan igual sin
  * JavaScript.
  *
- * Aquí «Negocios» y «Categorías» son dos enlaces y cada uno se marca solo en
- * lo suyo. En la barra del móvil, que tiene cinco huecos, las categorías
- * cuentan como parte de «Negocios».
+ * La sección activa se subraya con el trazo ámbar del rotulador, el mismo
+ * de los titulares. En la barra del móvil, que tiene cinco huecos, las
+ * categorías cuentan como parte de «Negocios»; aquí son dos enlaces.
  */
 const ENLACES: {
   href: string;
@@ -39,13 +39,18 @@ const ENLACES: {
     label: "Categorías",
     activa: (p) => p.startsWith("/categorias"),
   },
+  {
+    href: "/promociones",
+    label: "Promociones",
+    activa: (p) => p.startsWith("/promociones"),
+  },
 ];
 
 export function HeaderNav() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Secciones" className="hidden items-center gap-1 md:flex">
+    <nav aria-label="Secciones" className="flex items-center gap-0.5">
       {ENLACES.map((enlace) => {
         const esActiva = enlace.activa(pathname);
         return (
@@ -54,10 +59,14 @@ export function HeaderNav() {
             href={enlace.href}
             aria-current={esActiva ? "page" : undefined}
             className={cn(
-              "flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors",
+              "relative flex items-center gap-1.5 rounded-full px-3 py-2 text-[0.92rem] font-bold whitespace-nowrap transition-colors",
+              "after:absolute after:inset-x-3 after:bottom-0.5 after:h-[3px] after:origin-left after:rounded-full after:bg-marca-ambar after:transition-transform after:duration-300 after:ease-salida",
               esActiva
-                ? "bg-accent text-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                ? "text-foreground after:scale-x-100"
+                : "text-muted-foreground after:scale-x-0 hover:text-foreground",
+              // Entre 768 y 1023 px no caben las cinco: «Promociones» está
+              // en Inicio y en el pie.
+              enlace.href === "/promociones" && "max-lg:hidden",
             )}
           >
             {enlace.chispa && <Chispas className="size-4" />}

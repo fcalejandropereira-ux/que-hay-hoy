@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { cn } from "cn";
+
 import { SectionTitle } from "@/components/brand/section-title";
+import { Pantalla } from "@/components/layout/pantalla";
 import { siteConfig } from "@/config/site";
 import {
   CategoryIcon,
@@ -26,43 +29,51 @@ export default async function CategoriasPage() {
   ]);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <Pantalla className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6 sm:pt-12">
       <SectionTitle
         as="h1"
         titulo="Categorías"
         lead={`Qué tipo de negocio buscas en ${siteConfig.city.name}.`}
       />
 
-      <div className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-        {categories.map((category) => {
+      <ul className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+        {categories.map((category, i) => {
           const n = cuentas.get(category.id) ?? 0;
           return (
-            <Link
+            <li
               key={category.id}
-              href={`/categorias/${category.slug}`}
-              className="tarjeta-marca group flex flex-col gap-4 rounded-3xl border border-border bg-card p-4 sm:p-5"
+              className="llega min-w-0"
+              style={{ "--i": Math.min(i, 14) } as React.CSSProperties}
             >
-              <span
-                aria-hidden
-                className="marca-mancha flex size-14 items-center justify-center transition-transform duration-300 group-hover:-rotate-6 motion-reduce:transition-none"
+              <Link
+                href={`/categorias/${category.slug}`}
+                className="tarjeta-marca pulsable group flex h-full flex-col gap-4 rounded-[1.6rem] bg-card p-4 text-card-foreground shadow-tarjeta ring-1 ring-border/60 ring-inset sm:p-5"
               >
-                <CategoryIcon
-                  name={category.icon}
-                  className="size-6 text-marca-tinta"
-                />
-              </span>
-              <span className="font-display text-base leading-tight font-extrabold sm:text-lg">
-                {category.name}
-              </span>
-              <span className="mt-auto text-sm text-muted-foreground">
-                {n === 0
-                  ? "Aún sin negocios"
-                  : `${n} ${n === 1 ? "negocio" : "negocios"}`}
-              </span>
-            </Link>
+                <span
+                  aria-hidden
+                  className={cn(
+                    "marca-mancha flex size-14 items-center justify-center transition-transform duration-500 ease-muelle group-hover:-rotate-12",
+                    n === 0 && "opacity-60",
+                  )}
+                >
+                  <CategoryIcon
+                    name={category.icon}
+                    className="size-6 text-marca-tinta"
+                  />
+                </span>
+                <span className="font-display text-[1.05rem] leading-tight font-black sm:text-lg">
+                  {category.name}
+                </span>
+                <span className="mt-auto text-sm font-semibold text-muted-foreground">
+                  {n === 0
+                    ? "Aún sin negocios"
+                    : `${n} ${n === 1 ? "negocio" : "negocios"}`}
+                </span>
+              </Link>
+            </li>
           );
         })}
-      </div>
-    </div>
+      </ul>
+    </Pantalla>
   );
 }

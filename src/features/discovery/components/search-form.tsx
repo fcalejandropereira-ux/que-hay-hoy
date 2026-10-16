@@ -1,4 +1,4 @@
-import { SearchIcon } from "lucide-react";
+import { ArrowRightIcon, SearchIcon } from "lucide-react";
 import { cn } from "cn";
 
 /**
@@ -9,8 +9,9 @@ import { cn } from "cn";
  * tecleas necesitaría estado en el cliente y una petición por pulsación, y
  * hoy no compra nada que esto no dé.
  *
- * El botón va dentro de la caja, como en cualquier buscador que la gente ya
- * conoce, y en la portada crece (`grande`) porque es la primera acción.
+ * Es una pastilla, como la barra de búsqueda de cualquier aplicación, con el
+ * botón redondo dentro; en la portada crece (`grande`) porque es la primera
+ * acción. El teclado del móvil muestra «Buscar» (`enterKeyHint`).
  */
 export function SearchForm({
   defaultValue,
@@ -29,16 +30,16 @@ export function SearchForm({
       method="get"
       role="search"
       className={cn(
-        "relative flex w-full items-center rounded-2xl border border-input bg-card shadow-sm transition-shadow focus-within:border-ring focus-within:ring-4 focus-within:ring-ring/30",
-        grande && "shadow-xl shadow-marca-tinta/10",
+        "relative flex w-full items-center rounded-full bg-card text-card-foreground shadow-tarjeta ring-1 ring-border transition-[box-shadow] duration-200 ring-inset focus-within:ring-2 focus-within:ring-foreground/80",
         className,
       )}
     >
       <SearchIcon
         className={cn(
-          "pointer-events-none absolute left-4 text-muted-foreground",
-          grande ? "size-5" : "size-4",
+          "pointer-events-none absolute text-muted-foreground",
+          grande ? "left-5 size-5" : "left-4 size-[1.1rem]",
         )}
+        strokeWidth={2.4}
         aria-hidden
       />
       <input
@@ -47,21 +48,28 @@ export function SearchForm({
         defaultValue={defaultValue}
         autoFocus={autoFocus}
         maxLength={120}
-        placeholder="Pizza, café, ferretería…"
+        enterKeyHint="search"
+        autoComplete="off"
+        placeholder="Pupusas, café, barbería…"
         aria-label="Buscar negocios y productos"
         className={cn(
-          "w-full min-w-0 rounded-2xl bg-transparent pr-2 text-base outline-none placeholder:text-muted-foreground",
-          grande ? "h-14 pl-12" : "h-12 pl-11",
+          "w-full min-w-0 rounded-full bg-transparent pr-2 text-base font-semibold outline-none placeholder:font-normal placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden",
+          grande ? "h-14 pl-[3.25rem]" : "h-12 pl-11",
         )}
       />
       <button
         type="submit"
+        aria-label="Buscar"
         className={cn(
-          "mr-1.5 shrink-0 rounded-xl bg-primary font-bold text-primary-foreground transition-colors hover:bg-primary/85 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
-          grande ? "h-11 px-5 text-base" : "h-9 px-4 text-sm",
+          "pulsable mr-1.5 flex shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/85 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+          grande ? "size-11" : "size-9",
         )}
       >
-        Buscar
+        <ArrowRightIcon
+          className={grande ? "size-5" : "size-4"}
+          strokeWidth={2.6}
+          aria-hidden
+        />
       </button>
     </form>
   );

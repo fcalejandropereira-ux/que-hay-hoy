@@ -50,20 +50,20 @@ export default async function AuthLayout({
   return (
     <div className="grid flex-1 lg:grid-cols-[1fr_1fr]">
       <aside className="dark marca-grano relative hidden flex-col justify-between overflow-hidden bg-background p-12 text-foreground lg:flex">
-        <Link href="/" className="flex items-center gap-3">
-          <Logo size="sm" decorative className="h-10 w-auto" />
+        <Link href="/" className="pulsable flex w-fit items-center gap-3">
+          <Logo size="sm" decorative className="h-11 w-auto" />
           <Wordmark className="text-xl" />
         </Link>
 
         <div className="relative z-10 max-w-md">
-          <p className="font-display text-5xl leading-[0.98] font-black text-balance">
+          <p className="font-display text-[3.4rem] leading-[0.92] font-black tracking-[-0.03em] text-balance">
             Lo que hay hoy en {siteConfig.city.name},{" "}
             <span className="text-marca-ambar">antes de que se acabe.</span>
           </p>
-          <ul className="mt-10 grid gap-5">
+          <ul className="mt-10 grid gap-4">
             {VENTAJAS.map(({ icono: Icono, texto }) => (
               <li key={texto} className="flex items-center gap-4">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
                   <Icono className="size-5" aria-hidden />
                 </span>
                 <span className="text-lg text-foreground/90">{texto}</span>
@@ -76,22 +76,16 @@ export default async function AuthLayout({
           <Chispas className="size-4" />
           {siteConfig.city.name}, {siteConfig.city.country}
         </p>
-
-        <Logo
-          size="xl"
-          decorative
-          className="pointer-events-none absolute -right-16 -bottom-16 h-80 w-auto rotate-12 opacity-15"
-        />
       </aside>
 
-      <div className="marca-sol marca-grano flex flex-col items-center justify-center overflow-hidden px-4 py-10 sm:px-6">
-        <Link href="/" className="mb-8 lg:hidden">
-          <Logo size="lg" className="h-28 w-auto" />
+      <div className="marca-sol marca-grano flex flex-col items-center px-4 pt-8 pb-10 sm:px-6 lg:justify-center lg:pt-10">
+        <Link href="/" className="pulsable mb-6 lg:hidden">
+          <Logo size="lg" priority className="h-24 w-auto -rotate-3" />
         </Link>
         <div className="w-full max-w-sm">{children}</div>
         <Link
           href="/"
-          className="mt-8 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="pulsable mt-8 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <ArrowLeftIcon className="size-4" aria-hidden />
           Volver a lo que hay hoy

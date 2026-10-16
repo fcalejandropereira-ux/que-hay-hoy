@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { ClockIcon } from "lucide-react";
+import { cn } from "cn";
 
 import { Chispas } from "@/components/brand/logo";
 import { Badge } from "@/components/ui/badge";
@@ -35,12 +36,17 @@ export function Momento({
   ocurrencia,
   ahora,
   cada,
+  compacto = false,
+  className,
 }: {
   ocurrencia: Ocurrencia;
   /** El instante con el que pintó el servidor. */
   ahora: string;
   /** «Cada martes», si se repite. */
   cada?: string | null;
+  /** Solo el distintivo, sin la frase de al lado: sobre una foto, en un boleto. */
+  compacto?: boolean;
+  className?: string;
 }) {
   const [instante, setInstante] = useState(ahora);
 
@@ -55,7 +61,10 @@ export function Momento({
 
   if (momento.estado === "termino") {
     return (
-      <p data-momento="termino" className="text-xs text-muted-foreground">
+      <p
+        data-momento="termino"
+        className={cn("text-xs font-semibold text-muted-foreground", className)}
+      >
         Ya terminó
       </p>
     );
@@ -67,7 +76,7 @@ export function Momento({
   switch (momento.estado) {
     case "pronto":
       distintivo = (
-        <Badge variant="pronto" className="h-7 px-2.5">
+        <Badge variant="pronto" className="h-7 px-2.5 shadow-sm">
           <Chispas className="marca-latido [&_path]:stroke-marca-tinta" />
           {empiezaEn(momento.faltan)}
         </Badge>
@@ -76,8 +85,8 @@ export function Momento({
       break;
     case "ahora":
       distintivo = (
-        <Badge variant="ahora" className="h-7 px-2.5">
-          <span aria-hidden className="size-1.5 rounded-full bg-current" />
+        <Badge variant="ahora" className="h-7 px-2.5 shadow-sm">
+          <span aria-hidden className="en-vivo size-1.5" />
           Ahora mismo
         </Badge>
       );
@@ -85,7 +94,7 @@ export function Momento({
       break;
     case "todo-el-dia":
       distintivo = (
-        <Badge variant="hoy" className="h-7 px-2.5">
+        <Badge variant="hoy" className="h-7 px-2.5 shadow-sm">
           <Chispas className="[&_path]:stroke-white dark:[&_path]:stroke-marca-tinta" />
           Hoy, todo el día
         </Badge>
@@ -94,7 +103,10 @@ export function Momento({
       break;
     case "mas-tarde":
       distintivo = (
-        <Badge variant="outline" className="h-7 px-2.5">
+        <Badge
+          variant="outline"
+          className="h-7 bg-card px-2.5 text-card-foreground shadow-sm"
+        >
           <ClockIcon aria-hidden />
           Hoy {aLasHora(ocurrencia.inicio)}
         </Badge>
@@ -106,10 +118,13 @@ export function Momento({
   return (
     <div
       data-momento={momento.estado}
-      className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"
+      className={cn(
+        "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1",
+        className,
+      )}
     >
       {distintivo}
-      {(detalle || cada) && (
+      {!compacto && (detalle || cada) && (
         <span className="text-xs text-muted-foreground">
           {[detalle, cada].filter(Boolean).join(" · ")}
         </span>

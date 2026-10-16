@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { SearchIcon } from "lucide-react";
 
-import { Logo } from "@/components/brand/logo";
+import { Chispas, Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -10,40 +10,43 @@ import { Button } from "@/components/ui/button";
  *
  * Esta pantalla vive fuera de los grupos de rutas, así que no lleva cabecera
  * ni pie: sin el logo, sería la única página del sitio sin marca, y justo la
- * que más necesita decir dónde está uno. El logo hace de cero: es el único
- * sitio de la web donde se permite jugar con él.
+ * que más necesita decir dónde está uno.
+ *
+ * Es una hoja del almanaque (ADR 0037) que no está en el taco: el día que no
+ * existe, el 404. En un sitio que habla de hoy, lo más probable es que lo
+ * que se buscaba ya se haya acabado, y eso se dice.
  */
 export default function NotFound() {
   return (
-    <div className="marca-sol marca-grano flex flex-1 flex-col items-center justify-center gap-8 overflow-hidden px-6 py-20 text-center">
+    <div className="marca-sol marca-grano flex flex-1 flex-col items-center justify-center gap-8 overflow-hidden px-6 py-16 text-center">
       <Link
         href="/"
         aria-label="Ir al inicio de ¿Qué hay hoy?"
-        className="flex items-center gap-2 sm:gap-4"
+        className="pulsable"
       >
-        <span
-          aria-hidden
-          className="font-display text-[7rem] leading-none font-black sm:text-[11rem]"
-        >
-          4
-        </span>
-        <Logo
-          size="xl"
-          decorative
-          priority
-          className="h-28 w-auto -rotate-6 drop-shadow-lg sm:h-44"
-        />
-        <span
-          aria-hidden
-          className="font-display text-[7rem] leading-none font-black sm:text-[11rem]"
-        >
-          4
-        </span>
+        <Logo size="sm" decorative priority className="h-12 w-auto" />
       </Link>
 
+      <div
+        aria-hidden
+        className="w-60 rotate-3 overflow-hidden rounded-[1.5rem] text-marca-tinta shadow-flotante"
+      >
+        <div className="flex items-baseline justify-between bg-marca-ambar px-5 py-3">
+          <span className="font-display text-lg font-black">Ningún mes</span>
+          <Chispas className="size-5" />
+        </div>
+        <div className="h-2 bg-marca-tinta" />
+        <div className="bg-marca-papel px-5 pt-3 pb-5">
+          <p className="font-display text-[5.5rem] leading-[0.85] font-black tracking-[-0.06em]">
+            404
+          </p>
+          <p className="mt-2 font-display text-xl font-black">Ningún día</p>
+        </div>
+      </div>
+
       <div className="flex flex-col items-center gap-3">
-        <h1 className="text-3xl font-black text-balance sm:text-5xl">
-          Aquí no hay nada
+        <h1 className="text-[2.2rem] leading-none font-black sm:text-5xl">
+          Esta hoja no está en el taco
         </h1>
         <p className="max-w-md text-lg text-pretty text-muted-foreground">
           Puede que el enlace haya cambiado, o que lo que buscabas ya se haya
@@ -53,10 +56,10 @@ export default function NotFound() {
 
       <div className="flex flex-wrap justify-center gap-2.5">
         <Button asChild size="lg">
-          <Link href="/">Volver al inicio</Link>
+          <Link href="/hoy">Ver lo de hoy</Link>
         </Button>
         <Button asChild size="lg" variant="outline">
-          <Link href="/hoy">Ver lo de hoy</Link>
+          <Link href="/">Ir a Inicio</Link>
         </Button>
         <Button asChild size="lg" variant="ghost">
           <Link href="/buscar">

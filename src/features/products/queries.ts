@@ -2,6 +2,11 @@ import "server-only";
 
 import { notFound } from "next/navigation";
 
+import {
+  buscarProductosDeMuestra,
+  productosDeCategoriaDeMuestra,
+  productosDeNegocioDeMuestra,
+} from "@/lib/muestra/consultas";
 import { createClient } from "@/lib/supabase/server";
 
 import type { ProductWithBusiness, ProductWithCategories } from "./types";
@@ -30,6 +35,9 @@ const BUSINESS_REF =
 export async function getBusinessProducts(
   businessId: string,
 ): Promise<ProductWithCategories[]> {
+  const muestra = await productosDeNegocioDeMuestra(businessId);
+  if (muestra.length > 0) return muestra;
+
   const supabase = await createClient();
 
   const { data } = await supabase
@@ -80,7 +88,10 @@ export async function searchProducts(
     .rpc("search_products", { p_query: query, p_limit: limit })
     .select(`${PRODUCT_SELECT}, ${BUSINESS_REF}`);
 
-  return (data ?? []) as unknown as ProductWithBusiness[];
+  return [
+    ...(await buscarProductosDeMuestra(query)),
+    ...((data ?? []) as unknown as ProductWithBusiness[]),
+  ];
 }
 
 /**
@@ -112,5 +123,8 @@ export async function getProductsByCategory(
     .order("created_at", { ascending: false })
     .limit(limit);
 
-  return (data ?? []) as unknown as ProductWithBusiness[];
+  return [
+    ...(await productosDeCategoriaDeMuestra(categoryId)),
+    ...((data ?? []) as unknown as ProductWithBusiness[]),
+  ];
 }

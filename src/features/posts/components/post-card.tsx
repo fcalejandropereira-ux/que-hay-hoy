@@ -69,7 +69,7 @@ export function PostCard({
   // El día se calcula en hora de la ciudad, no en la del servidor.
   const acabaHoy = endsToday(post, cityDayRange().end);
   const slugNegocio = business?.slug ?? slug;
-  const ruta = slugNegocio ? `/negocios/${slugNegocio}#p-${post.id}` : null;
+  const pagina = slugNegocio ? `/negocios/${slugNegocio}/${post.id}` : null;
   const enFeed = Boolean(business);
   const ahora = new Date();
   const enAgenda = post.schedule !== "range";
@@ -78,12 +78,13 @@ export function PostCard({
     <article
       id={`p-${post.id}`}
       className={cn(
-        "tarjeta-marca group relative flex scroll-mt-24 flex-col overflow-hidden rounded-3xl border border-border bg-card",
+        "tarjeta-marca group relative flex scroll-mt-24 flex-col overflow-hidden rounded-[1.6rem] bg-card text-card-foreground shadow-tarjeta ring-1 ring-border/60 ring-inset",
+        enFeed && "pulsable",
         className,
       )}
     >
       {post.image_url ? (
-        <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+        <div className="relative m-1.5 mb-0 aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-muted">
           <Image
             src={post.image_url}
             // La foto es el anuncio: dice algo que el texto no dice. Su
@@ -92,9 +93,9 @@ export function PostCard({
             alt={post.title}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 420px"
-            className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+            className="object-cover transition-transform duration-700 ease-salida group-hover:scale-[1.04] motion-reduce:transition-none"
           />
-          <span className="absolute top-3 left-3 rounded-full bg-background/90 px-2.5 py-1 text-xs font-semibold backdrop-blur">
+          <span className="absolute top-2.5 left-2.5 rounded-full bg-marca-papel/90 px-2.5 py-1 text-xs font-extrabold text-marca-tinta backdrop-blur">
             {POST_TYPE_LABEL[post.type]}
           </span>
           {oferta && (
@@ -105,16 +106,19 @@ export function PostCard({
         </div>
       ) : (
         <div className="flex items-center justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
-          <Badge variant="secondary">{POST_TYPE_LABEL[post.type]}</Badge>
+          <Badge variant="secondary" className="font-extrabold">
+            {POST_TYPE_LABEL[post.type]}
+          </Badge>
           {oferta && <span className="etiqueta">{oferta}</span>}
         </div>
       )}
 
-      <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
+      <div className="flex flex-1 flex-col gap-2.5 p-4 sm:p-5">
         {business && (
           <Link
             href={`/negocios/${business.slug}`}
-            className="relative z-10 flex w-fit max-w-full items-center gap-2 text-sm font-semibold hover:text-marca-brasa"
+            transitionTypes={["avanza"]}
+            className="relative z-10 flex w-fit max-w-full items-center gap-2 text-sm font-bold hover:text-brasa-texto"
           >
             <span className="relative size-7 shrink-0 overflow-hidden rounded-full bg-accent ring-1 ring-border">
               {business.logo_url ? (
@@ -136,9 +140,13 @@ export function PostCard({
           </Link>
         )}
 
-        <h3 className="text-lg leading-snug font-extrabold text-balance sm:text-xl">
-          {enFeed && ruta ? (
-            <Link href={ruta} className="enlace-tarjeta outline-none">
+        <h3 className="text-[1.3rem] leading-[1.1] font-black text-balance">
+          {enFeed && pagina ? (
+            <Link
+              href={pagina}
+              transitionTypes={["avanza"]}
+              className="enlace-tarjeta outline-none"
+            >
               {post.title}
             </Link>
           ) : (
@@ -149,7 +157,7 @@ export function PostCard({
         {post.body && (
           <p
             className={cn(
-              "text-sm whitespace-pre-line text-muted-foreground",
+              "text-[0.95rem] whitespace-pre-line text-muted-foreground",
               enFeed && "line-clamp-3",
             )}
           >
@@ -158,7 +166,7 @@ export function PostCard({
         )}
 
         {post.product && (
-          <div className="flex items-center gap-3 rounded-2xl bg-secondary/60 p-2.5">
+          <div className="flex items-center gap-3 rounded-2xl bg-secondary/70 p-2.5">
             {post.product.image_url && (
               <div className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-muted">
                 <Image
@@ -188,7 +196,7 @@ export function PostCard({
         <div className="mt-auto flex items-center justify-between gap-2 pt-1">
           <Vigencia post={post} acabaHoy={acabaHoy} ahora={ahora} />
 
-          {ruta && (
+          {pagina && (
             <div className="relative z-10 -mr-1.5 flex shrink-0 items-center">
               {enAgenda && (
                 // Un enlace normal, no `Link`: es un archivo, no una página, y
@@ -199,14 +207,15 @@ export function PostCard({
                   aria-label="Añadir a mi calendario"
                   title="Añadir a mi calendario"
                   className={cn(
-                    buttonVariants({ variant: "ghost", size: "icon-sm" }),
+                    buttonVariants({ variant: "ghost", size: "icon" }),
+                    "rounded-full",
                   )}
                 >
                   <CalendarPlusIcon aria-hidden />
                 </a>
               )}
               <ShareButton
-                path={`/negocios/${slugNegocio}/${post.id}`}
+                path={pagina}
                 titulo={post.title}
                 texto={
                   business
@@ -215,9 +224,9 @@ export function PostCard({
                 }
                 soloIcono
                 variant="ghost"
-                size="icon-sm"
+                size="icon"
                 etiqueta="Compartir publicación"
-                className="shrink-0"
+                className="shrink-0 rounded-full"
               />
             </div>
           )}
@@ -233,12 +242,9 @@ export function PostCard({
             href={whatsappUrl(numeroWhatsapp, mensajeAlNegocio(post))}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn(
-              buttonVariants({ variant: "outline", size: "sm" }),
-              "relative z-10 w-full",
-            )}
+            className="pulsable relative z-10 flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-secondary text-sm font-extrabold transition-colors hover:bg-accent"
           >
-            <MessageCircleIcon aria-hidden />
+            <MessageCircleIcon className="size-4" aria-hidden />
             Preguntar por WhatsApp
           </ContactLink>
         )}

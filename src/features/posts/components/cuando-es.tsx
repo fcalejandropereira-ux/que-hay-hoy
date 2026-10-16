@@ -92,7 +92,7 @@ export function CuandoEs({
         {FORMAS.map((opcion) => (
           <label
             key={opcion.valor}
-            className="flex cursor-pointer flex-col gap-1 rounded-xl border border-input bg-card p-3 transition-colors has-[:checked]:border-primary has-[:checked]:bg-accent has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
+            className="flex cursor-pointer flex-col gap-1 rounded-2xl border border-input bg-card p-3 transition-colors has-[:checked]:border-primary has-[:checked]:bg-accent has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
           >
             <span className="flex items-center gap-2 font-semibold">
               <input
@@ -149,7 +149,7 @@ export function CuandoEs({
             {WEEKDAYS.map((dia) => (
               <label
                 key={dia.value}
-                className="flex h-11 cursor-pointer items-center justify-center rounded-xl border border-input bg-card text-sm font-semibold transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
+                className="flex h-11 cursor-pointer items-center justify-center rounded-2xl border border-input bg-card text-sm font-semibold transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
               >
                 <input
                   type="checkbox"
@@ -208,7 +208,7 @@ export function CuandoEs({
             ].map((opcion) => (
               <label
                 key={opcion.texto}
-                className="flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-input bg-card px-3 font-semibold transition-colors has-[:checked]:border-primary has-[:checked]:bg-accent has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
+                className="flex h-11 cursor-pointer items-center gap-2 rounded-2xl border border-input bg-card px-3 font-semibold transition-colors has-[:checked]:border-primary has-[:checked]:bg-accent has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50"
               >
                 <input
                   type="radio"

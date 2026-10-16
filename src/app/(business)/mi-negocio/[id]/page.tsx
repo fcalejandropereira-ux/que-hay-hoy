@@ -21,6 +21,7 @@ import {
 import { cn } from "cn";
 
 import { Flash } from "@/components/form/flash";
+import { Pantalla } from "@/components/layout/pantalla";
 import { ShareButton } from "@/components/share/share-button";
 import { Button } from "@/components/ui/button";
 import { getAudienceTotals, variacion } from "@/features/analytics";
@@ -88,20 +89,20 @@ export default async function PanelNegocioPage(
   const base = `/mi-negocio/${business.id}`;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+    <Pantalla className="mx-auto w-full max-w-6xl px-4 pt-5 sm:px-6 sm:pt-10">
       <Flash clave={searchParams.hecho} />
 
       <Link
         href="/mi-negocio"
-        className="-ml-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        className="-ml-3 hidden w-fit items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:inline-flex"
       >
         <ArrowLeftIcon className="size-4" aria-hidden />
         Mis negocios
       </Link>
 
       {/* --- Quién --------------------------------------------------------- */}
-      <header className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-4">
-        <div className="relative size-20 shrink-0 overflow-hidden rounded-3xl bg-accent ring-1 ring-border">
+      <header className="flex flex-wrap items-center gap-x-5 gap-y-4 md:mt-4">
+        <div className="relative size-20 shrink-0 overflow-hidden rounded-[1.6rem] bg-accent shadow-tarjeta ring-1 ring-border/60">
           {business.logo_url ? (
             <Image
               src={business.logo_url}
@@ -123,7 +124,10 @@ export default async function PanelNegocioPage(
             <PlanBadge plan={plan.plan} />
             {business.is_verified && <VerifiedBadge />}
           </div>
-          <h1 className="mt-2 text-3xl leading-tight font-black tracking-tight text-balance sm:text-4xl">
+          <h1
+            data-titulo={business.name}
+            className="mt-2 text-[2rem] leading-[0.95] font-black tracking-[-0.03em] sm:text-5xl"
+          >
             {business.name}
           </h1>
           <EstadoApertura tramos={business.hours} className="mt-1" />
@@ -155,7 +159,7 @@ export default async function PanelNegocioPage(
       {business.status !== "approved" && (
         <div
           className={cn(
-            "mt-6 rounded-3xl border p-5",
+            "mt-6 rounded-[1.6rem] border p-5",
             business.status === "pending"
               ? "border-primary/50 bg-accent"
               : "border-destructive/30 bg-destructive/5",
@@ -173,7 +177,7 @@ export default async function PanelNegocioPage(
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="grid content-start gap-6">
           {/* --- Qué hacer ahora -------------------------------------------- */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3">
             <Accion
               href={`${base}/publicaciones/nuevo`}
               icono={MegaphoneIcon}
@@ -231,7 +235,7 @@ export default async function PanelNegocioPage(
           {/* --- Todo lo demás ------------------------------------------------ */}
           <nav
             aria-label="Gestión del negocio"
-            className="grid gap-1 rounded-3xl border border-border bg-card p-2"
+            className="grid gap-0.5 rounded-[1.6rem] bg-card p-2 text-card-foreground shadow-tarjeta ring-1 ring-border/60 ring-inset"
           >
             <Fila
               href={`${base}/publicaciones`}
@@ -274,7 +278,7 @@ export default async function PanelNegocioPage(
           <ProfileChecklist pasos={pasos} />
 
           {plan.plan === "free" && (
-            <section className="marca-grano relative overflow-hidden rounded-3xl bg-primary p-6 text-primary-foreground">
+            <section className="marca-grano relative overflow-hidden rounded-[1.6rem] bg-primary p-6 text-primary-foreground">
               <p className="sello">Plan Pro</p>
               <p className="mt-2 font-display text-2xl leading-tight font-black">
                 Publica sin límites por {formatUsd(PRO_MONTHLY_PRICE)} al mes.
@@ -301,7 +305,7 @@ export default async function PanelNegocioPage(
       <p className="mt-10 text-sm text-muted-foreground">
         Tu rol en este negocio es {role === "owner" ? "propietario" : role}.
       </p>
-    </div>
+    </Pantalla>
   );
 }
 
@@ -322,31 +326,30 @@ function Accion({
     <Link
       href={href}
       className={cn(
-        "tarjeta-marca flex flex-col gap-3 rounded-3xl border p-4",
+        "tarjeta-marca pulsable flex gap-3 rounded-[1.6rem] p-4",
         principal
-          ? "border-transparent bg-primary text-primary-foreground"
-          : "border-border bg-card",
+          ? "col-span-3 items-center bg-primary text-primary-foreground shadow-tarjeta sm:col-span-1 sm:flex-col sm:items-start"
+          : "flex-col bg-card text-card-foreground shadow-tarjeta ring-1 ring-border/60 ring-inset",
       )}
     >
       <span
         className={cn(
-          "flex size-10 items-center justify-center rounded-2xl",
-          principal ? "bg-background/90 text-foreground" : "bg-accent",
+          "flex shrink-0 items-center justify-center rounded-2xl",
+          principal
+            ? "size-12 bg-marca-tinta text-marca-papel sm:size-10"
+            : "size-10 bg-accent",
         )}
       >
-        <Icono
-          className={cn("size-5", !principal && "text-marca-brasa")}
-          aria-hidden
-        />
+        <Icono className="size-5" aria-hidden />
       </span>
-      <span>
-        <span className="block font-display text-base leading-tight font-extrabold">
+      <span className="min-w-0">
+        <span className="block font-display text-[1.05rem] leading-tight font-black">
           {titulo}
         </span>
         <span
           className={cn(
             "mt-0.5 block text-xs",
-            principal ? "opacity-75" : "text-muted-foreground",
+            principal ? "opacity-75" : "text-muted-foreground max-sm:hidden",
           )}
         >
           {detalle}
@@ -368,9 +371,9 @@ function Cifra({
   cambio: number | null;
 }) {
   return (
-    <div className="rounded-3xl border border-border bg-card p-4">
-      <p className="text-sm text-muted-foreground">{titulo}</p>
-      <p className="mt-1 font-display text-3xl leading-none font-black tabular-nums">
+    <div className="rounded-[1.6rem] bg-card p-4 text-card-foreground shadow-tarjeta ring-1 ring-border/60 ring-inset">
+      <p className="text-sm font-semibold text-muted-foreground">{titulo}</p>
+      <p className="mt-1.5 font-display text-[2.1rem] leading-none font-black tabular-nums">
         {valor}
       </p>
       <p className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
@@ -399,9 +402,9 @@ function Cifra({
 function Cupo({ titulo, cupo }: { titulo: string; cupo: PlanQuota }) {
   const lleno = cupo.limit !== null && cupo.used >= cupo.limit;
   return (
-    <div className="rounded-3xl border border-border bg-card p-4">
-      <p className="text-sm text-muted-foreground">{titulo}</p>
-      <p className="mt-1 font-display text-3xl leading-none font-black tabular-nums">
+    <div className="rounded-[1.6rem] bg-card p-4 text-card-foreground shadow-tarjeta ring-1 ring-border/60 ring-inset">
+      <p className="text-sm font-semibold text-muted-foreground">{titulo}</p>
+      <p className="mt-1.5 font-display text-[2.1rem] leading-none font-black tabular-nums">
         {cupo.used}
         {cupo.limit !== null && (
           <span className="text-base text-muted-foreground">/{cupo.limit}</span>
@@ -432,13 +435,13 @@ function Fila({
   return (
     <Link
       href={href}
-      className="group flex items-center gap-4 rounded-2xl px-3 py-3 transition-colors hover:bg-muted"
+      className="pulsable group flex items-center gap-4 rounded-[1.2rem] px-3 py-3 transition-colors hover:bg-muted"
     >
       <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-accent">
-        <Icono className="size-5 text-marca-brasa" aria-hidden />
+        <Icono className="size-5" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-semibold">{titulo}</span>
+        <span className="block font-extrabold">{titulo}</span>
         <span className="block truncate text-sm text-muted-foreground">
           {detalle}
         </span>

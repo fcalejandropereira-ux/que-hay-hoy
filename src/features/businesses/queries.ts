@@ -5,6 +5,11 @@ import { cache } from "react";
 
 import { requireUser } from "@/features/auth/session";
 import { distanceMeters, type Coordinates } from "@/lib/geo";
+import {
+  buscarNegociosDeMuestra,
+  negocioDeMuestra,
+  negociosDeMuestra,
+} from "@/lib/muestra/consultas";
 import { createClient } from "@/lib/supabase/server";
 
 import type {
@@ -52,15 +57,29 @@ export async function getApprovedBusinesses(options?: {
     query = query.eq("category_id", options.categoryId);
   }
 
-  const { data } = await query;
+  const [{ data }, muestra] = await Promise.all([
+    query,
+    negociosDeMuestra(options),
+  ]);
+  const businesses = (data ?? []) as unknown as BusinessWithCategory[];
 
-  return (data ?? []) as unknown as BusinessWithCategory[];
+  // Modo muestra (solo en desarrollo), con el mismo orden que la consulta.
+  return muestra.length === 0
+    ? businesses
+    : [...muestra, ...businesses].sort(
+        (a, b) =>
+          Number(b.is_verified) - Number(a.is_verified) ||
+          a.name.localeCompare(b.name),
+      );
 }
 
 /** Perfil público. Devuelve null si no existe o si quien consulta no puede verlo. */
 export async function getBusinessBySlug(
   slug: string,
 ): Promise<BusinessWithCategory | null> {
+  const muestra = await negocioDeMuestra(slug);
+  if (muestra) return muestra;
+
   const supabase = await createClient();
 
   const { data } = await supabase
@@ -154,7 +173,10 @@ export async function searchBusinesses(
     .rpc("search_businesses", { p_query: query, p_limit: limit })
     .select(BUSINESS_SELECT);
 
-  return (data ?? []) as unknown as BusinessWithCategory[];
+  return [
+    ...(await buscarNegociosDeMuestra(query)),
+    ...((data ?? []) as unknown as BusinessWithCategory[]),
+  ];
 }
 
 /**

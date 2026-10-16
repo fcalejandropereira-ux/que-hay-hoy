@@ -1,0 +1,339 @@
+/* ==========================================================================
+   La hoja del almanaque: el día de hoy, como en el taco de calendario que los
+   negocios regalan en diciembre. Ver ADR 0037.
+   --------------------------------------------------------------------------
+   Capas, de arriba abajo:
+
+     carton   el cartón ámbar con el mes, que no se arranca nunca
+     grapas   la tira de tinta donde están cogidas las hojas
+     taco     las hojas: la de hoy y, debajo, el canto de las siguientes
+     ayer     la hoja de ayer, encima, que se arranca al llegar
+
+   La hoja es **papel impreso**: no cambia de noche. Por eso sus colores salen
+   de las semillas de la marca y no de los tokens del tema, que en una
+   sección `dark` se vuelven claros.
+   ========================================================================== */
+
+.almanaque {
+  --tinta: var(--marca-tinta);
+  --apagado: color-mix(in oklab, var(--marca-tinta) 60%, var(--marca-papel));
+  --domingo: color-mix(in oklab, var(--marca-chispa) 82%, var(--marca-tinta));
+  --borde: color-mix(in oklab, var(--marca-tinta) 14%, var(--marca-papel));
+
+  position: relative;
+  display: block;
+  color: var(--tinta);
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  isolation: isolate;
+}
+
+a.almanaque:focus-visible .carton {
+  outline: 3px solid var(--ring);
+  outline-offset: 4px;
+}
+
+/* --- El cartón ---------------------------------------------------------- */
+
+.carton {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.25rem 0.75rem;
+  border-radius: 1.5rem 1.5rem 0 0;
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--marca-papel) 26%, transparent),
+      transparent 55%
+    ),
+    var(--marca-ambar);
+  box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--tinta) 20%, transparent);
+}
+
+.mes {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 950;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.anio {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0.7;
+}
+
+/* La tira de las grapas: donde están cogidas las hojas. */
+.grapas {
+  position: relative;
+  z-index: 3;
+  height: 0.55rem;
+  background: var(--tinta);
+  background-image: linear-gradient(
+    to right,
+    transparent 22%,
+    color-mix(in oklab, var(--marca-papel) 55%, transparent) 22% 26%,
+    transparent 26% 74%,
+    color-mix(in oklab, var(--marca-papel) 55%, transparent) 74% 78%,
+    transparent 78%
+  );
+  background-size: 100% 2px;
+  background-position: 0 50%;
+  background-repeat: no-repeat;
+}
+
+/* --- El taco de hojas ----------------------------------------------------- */
+
+.taco {
+  position: relative;
+  perspective: 1100px;
+}
+
+/* El canto de las hojas que quedan debajo: dos filos de papel. */
+.taco::before,
+.taco::after {
+  content: "";
+  position: absolute;
+  left: 0.6rem;
+  right: 0.6rem;
+  height: 100%;
+  border-radius: 0 0 1.4rem 1.4rem;
+  background: var(--marca-papel);
+  box-shadow: 0 1px 0 var(--borde);
+}
+
+.taco::before {
+  bottom: -0.32rem;
+  z-index: -1;
+  filter: brightness(0.96);
+}
+
+.taco::after {
+  bottom: -0.62rem;
+  left: 1.2rem;
+  right: 1.2rem;
+  z-index: -2;
+  filter: brightness(0.9);
+}
+
+.pagina {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  column-gap: 1rem;
+  padding: 0.75rem 1.25rem 1rem;
+  border-radius: 0 0 1.5rem 1.5rem;
+  background: var(--marca-papel);
+  box-shadow:
+    0 1px 0 var(--borde),
+    0 20px 34px -24px color-mix(in oklab, var(--marca-tinta) 70%, transparent);
+  transform-origin: 50% 0;
+}
+
+.numero {
+  grid-row: 1;
+  grid-column: 1;
+  font-family: var(--font-display);
+  font-size: clamp(6.25rem, 31vw, 8.25rem);
+  font-weight: 1000;
+  line-height: 0.82;
+  letter-spacing: -0.065em;
+  /* El ojo de la «1» y la «4» de Nunito se ve corto a este tamaño. */
+  margin-left: -0.06em;
+  padding-top: 0.05em;
+}
+
+.domingo .numero {
+  color: var(--domingo);
+}
+
+.lado {
+  grid-row: 1;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.dia {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 950;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+.domingo .dia {
+  color: var(--domingo);
+}
+
+.hora {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 850;
+  line-height: 1;
+}
+
+/* El verde de «abierto» del papel, también en una cabecera de noche. */
+.vivo {
+  color: var(--abierto-papel);
+}
+
+.ciudad {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--apagado);
+}
+
+/* La línea de puntos por donde se corta la hoja. */
+.perforacion {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  height: 2px;
+  margin: 0.85rem -0.25rem 0.75rem;
+  background-image: radial-gradient(
+    circle,
+    var(--borde) 1.1px,
+    transparent 1.4px
+  );
+  background-size: 7px 2px;
+  background-repeat: repeat-x;
+}
+
+.notas {
+  grid-row: 3;
+  grid-column: 1 / -1;
+  min-width: 0;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  color: var(--apagado);
+}
+
+.notas strong {
+  color: var(--tinta);
+  font-weight: 850;
+}
+
+/* --- La hoja de ayer, que se arranca -------------------------------------- */
+
+.ayer {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 100%;
+  backface-visibility: hidden;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: arrancar 1.2s cubic-bezier(0.5, 0, 0.7, 0.4) 0.55s forwards;
+}
+
+/* Se levanta por abajo, se suelta de las grapas y cae girando. */
+@keyframes arrancar {
+  0% {
+    transform: rotateX(0) translate3d(0, 0, 0) rotate(0);
+  }
+  22% {
+    transform: rotateX(-26deg) translate3d(0, 0, 0) rotate(-1deg);
+  }
+  34% {
+    transform: rotateX(-30deg) translate3d(-1%, -3%, 0) rotate(-3deg);
+  }
+  100% {
+    transform: rotateX(-62deg) translate3d(-18%, 135%, 0) rotate(-22deg);
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* La de hoy se asienta cuando la otra ya se ha ido. */
+.arrancando .hoy {
+  animation: asienta 0.6s var(--ease-muelle) 0.95s backwards;
+}
+
+@keyframes asienta {
+  from {
+    transform: scaleY(0.985) translateY(-2px);
+  }
+}
+
+/* Con un dedo o un ratón encima, la hoja se levanta un poco: es un enlace. */
+@media (hover: hover) and (pointer: fine) {
+  a.almanaque .pagina {
+    transition: transform 0.45s var(--ease-salida);
+  }
+
+  a.almanaque:hover .hoy {
+    transform: rotateX(-7deg);
+  }
+}
+
+a.almanaque:active .hoy {
+  transform: rotateX(-4deg) scale(0.99);
+  transition: transform 0.12s ease-out;
+}
+
+/* --- La versión pequeña, para la cabecera de «Solo hoy» ----------------- */
+
+.mini .carton {
+  padding: 0.5rem 0.9rem 0.45rem;
+  border-radius: 1.1rem 1.1rem 0 0;
+}
+
+.mini .mes {
+  font-size: 0.95rem;
+}
+
+.mini .anio {
+  font-size: 0.75rem;
+}
+
+.mini .grapas {
+  height: 0.4rem;
+}
+
+.mini .pagina {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  justify-items: center;
+  padding: 0.5rem 0.6rem 0.75rem;
+  border-radius: 0 0 1.1rem 1.1rem;
+  text-align: center;
+}
+
+.mini .numero {
+  font-size: clamp(3.6rem, 18vw, 5.25rem);
+  margin-left: -0.04em;
+}
+
+.mini .lado {
+  grid-row: 2;
+  grid-column: 1;
+}
+
+.mini .dia {
+  font-size: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ayer {
+    display: none;
+  }
+
+  .arrancando .hoy,
+  a.almanaque .pagina {
+    animation: none;
+    transition: none;
+  }
+}
