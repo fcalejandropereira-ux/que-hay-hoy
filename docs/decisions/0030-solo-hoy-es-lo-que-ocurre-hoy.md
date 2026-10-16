@@ -1,6 +1,6 @@
 # 0030 — SOLO HOY es lo que ocurre hoy, con su hora
 
-**Fecha:** 2026-09-28 · **Estado:** aceptada · **Fase:** transversal · **Sustituye a:** [0018](0018-solo-hoy.md)
+**Fecha:** 2026-09-28 · **Estado:** aceptada, modificada por [0038](0038-sin-entrar-ni-promociones.md) (ya no hay página `/promociones`) · **Fase:** transversal · **Sustituye a:** [0018](0018-solo-hoy.md)
 
 ## Contexto
 

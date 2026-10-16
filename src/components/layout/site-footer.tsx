@@ -19,7 +19,6 @@ const DESCUBRE = [
   { href: "/hoy", label: "Solo hoy" },
   { href: "/negocios", label: "Negocios" },
   { href: "/categorias", label: "Categorías" },
-  { href: "/promociones", label: "Promociones" },
   { href: "/buscar", label: "Buscar" },
 ];
 

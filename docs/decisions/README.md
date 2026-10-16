@@ -44,3 +44,5 @@ sustituya y se marca la anterior como superada.
 | 0034 | [El botón oficial de Google, en la propia web](0034-boton-oficial-de-google.md)                            | —    |
 | 0035 | [Pantallas de carga con la forma de la página](0035-pantallas-de-carga.md)                                 | —    |
 | 0036 | [Aviso de errores por correo, sin servicio nuevo](0036-aviso-de-errores.md)                                | —    |
+| 0037 | [La hoja de hoy: la web como una aplicación del teléfono](0037-la-hoja-de-hoy.md)                          | —    |
+| 0038 | [Una puerta para el negocio y una sola agenda](0038-sin-entrar-ni-promociones.md)                          | —    |

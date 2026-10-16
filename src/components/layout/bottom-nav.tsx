@@ -4,7 +4,13 @@ import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { HomeIcon, SearchIcon, StoreIcon, UserRoundIcon } from "lucide-react";
+import {
+  HomeIcon,
+  LayoutGridIcon,
+  SearchIcon,
+  StoreIcon,
+  UserRoundIcon,
+} from "lucide-react";
 import { cn } from "cn";
 
 import { LOGO_CHISPAS, LOGO_MANCHA } from "@/components/brand/logo-trazos";
@@ -38,7 +44,7 @@ type Item = {
 };
 
 export function BottomNav({ conSesion }: { conSesion: boolean }) {
-  const activa = seccionDe(usePathname());
+  const activa = seccionDe(usePathname(), conSesion);
   const oculta = useSeAparta();
 
   const lados: [Item, Item, Item, Item] = [
@@ -55,20 +61,32 @@ export function BottomNav({ conSesion }: { conSesion: boolean }) {
       label: "Negocios",
       icono: <StoreIcon />,
     },
-    {
-      seccion: "cuenta",
-      href: conSesion ? "/perfil" : "/login",
-      label: conSesion ? "Cuenta" : "Entrar",
-      icono: <UserRoundIcon />,
-    },
+    // Para mirar no hace falta cuenta, así que el visitante no ve un
+    // «Entrar»: el dueño de un negocio entra desde «Soy un negocio», arriba
+    // (ADR 0038).
+    conSesion
+      ? {
+          seccion: "cuenta",
+          href: "/perfil",
+          label: "Cuenta",
+          icono: <UserRoundIcon />,
+        }
+      : {
+          seccion: "categorias",
+          href: "/categorias",
+          label: "Categorías",
+          icono: <LayoutGridIcon />,
+        },
   ];
 
-  // Las cinco posiciones, con «Hoy» en la del medio (2).
+  // Las cinco posiciones, con «Hoy» en la del medio (2). «Categorías» y
+  // «Cuenta» comparten la última: nunca salen las dos.
   const posicion: Record<Seccion, number> = {
     inicio: 0,
     buscar: 1,
     hoy: 2,
     negocios: 3,
+    categorias: 4,
     cuenta: 4,
   };
   const indice = activa ? posicion[activa] : -1;

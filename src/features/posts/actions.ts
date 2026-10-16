@@ -467,7 +467,6 @@ function revalidarDondeSeVe() {
   revalidatePath("/negocios", "layout");
   revalidatePath("/", "page");
   revalidatePath("/hoy", "page");
-  revalidatePath("/promociones", "page");
   revalidatePath("/categorias", "layout");
 }
 

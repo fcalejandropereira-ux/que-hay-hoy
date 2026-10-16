@@ -53,7 +53,6 @@ añadirá en su fase correspondiente:
 | `(public)`   | `/`, `/negocios/[slug]`      | Cualquier visitante           | 0 ✓  |
 | `(public)`   | `/buscar`, `/categorias`     | Cualquier visitante           | 4 ✓  |
 | `(public)`   | `/hoy`                       | Cualquier visitante           | 5 ✓  |
-| `(public)`   | `/promociones`               | Cualquier visitante           | ✓    |
 | `(public)`   | `/negocios/[slug]/[id]`      | Cualquier visitante           | ✓    |
 | `(business)` | `/mi-negocio/[id]/audiencia` | Miembros de un negocio        | 6 ✓  |
 | `(auth)`     | `/login`, `/registro`        | Sin sesión                    | 1 ✓  |

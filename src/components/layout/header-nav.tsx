@@ -13,8 +13,9 @@ import { Chispas } from "@/components/brand/logo";
  * JavaScript.
  *
  * La sección activa se subraya con el trazo ámbar del rotulador, el mismo
- * de los titulares. En la barra del móvil, que tiene cinco huecos, las
- * categorías cuentan como parte de «Negocios»; aquí son dos enlaces.
+ * de los titulares. Son las mismas secciones que la barra del móvil, menos
+ * «Buscar», que aquí es la pastilla de la derecha. «Promociones» ya no es
+ * una sección: hacía lo mismo que «Solo hoy» (ADR 0038).
  */
 const ENLACES: {
   href: string;
@@ -39,11 +40,6 @@ const ENLACES: {
     label: "Categorías",
     activa: (p) => p.startsWith("/categorias"),
   },
-  {
-    href: "/promociones",
-    label: "Promociones",
-    activa: (p) => p.startsWith("/promociones"),
-  },
 ];
 
 export function HeaderNav() {
@@ -64,9 +60,8 @@ export function HeaderNav() {
               esActiva
                 ? "text-foreground after:scale-x-100"
                 : "text-muted-foreground after:scale-x-0 hover:text-foreground",
-              // No caben las cinco hasta 1280 px: «Promociones» está en
-              // Inicio y en el pie, e «Inicio» es también el logo.
-              enlace.href === "/promociones" && "max-xl:hidden",
+              // Entre tableta y ordenador no caben las cuatro, e «Inicio» es
+              // también el logo.
               enlace.href === "/" && "max-lg:hidden",
             )}
           >

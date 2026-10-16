@@ -35,7 +35,7 @@ export default function manifest(): MetadataRoute.Manifest {
     // Mantener pulsado el icono: los tres sitios a los que más se va.
     shortcuts: [
       { name: "Solo hoy", url: "/hoy" },
-      { name: "Promociones", url: "/promociones" },
+      { name: "Negocios", url: "/negocios" },
       { name: "Buscar", url: "/buscar" },
     ],
   };

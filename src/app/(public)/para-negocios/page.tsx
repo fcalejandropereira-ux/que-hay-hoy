@@ -100,6 +100,19 @@ export default async function ParaNegociosPage() {
                 </a>
               )}
             </div>
+            {/* La única puerta de entrada para quien ya tiene cuenta: la
+                cabecera no lleva «Entrar», que al visitante le hacía creer
+                que la necesitaba (ADR 0038). Sin sesión, el panel pide
+                entrar y vuelve a él. */}
+            <p className="mt-5 text-sm text-muted-foreground">
+              ¿Tu negocio ya está aquí?{" "}
+              <Link
+                href="/mi-negocio"
+                className="font-extrabold text-foreground underline decoration-2 underline-offset-4 hover:text-brasa-texto"
+              >
+                Entra a tu panel
+              </Link>
+            </p>
           </div>
 
           <Muestras />

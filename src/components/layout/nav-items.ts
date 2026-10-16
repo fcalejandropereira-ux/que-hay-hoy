@@ -2,18 +2,27 @@
  * Las secciones de la navegación principal, compartidas por la cabecera del
  * ordenador y la barra de abajo del móvil, para que las dos digan lo mismo.
  *
- * `seccionDe` decide si una ruta pertenece a la sección: una categoría es
- * parte de «Negocios», y el panel del negocio es parte de «Cuenta».
+ * `seccionDe` decide si una ruta pertenece a la sección: el panel del
+ * negocio es parte de «Cuenta». El último hueco de la barra de abajo depende
+ * de la sesión (ADR 0038): «Categorías» para el visitante, que no necesita
+ * cuenta, y «Cuenta» para quien ya ha entrado. Con sesión, una categoría es
+ * parte de «Negocios»; sin ella, `/login` no marca ninguna pestaña.
  */
-export type Seccion = "inicio" | "hoy" | "buscar" | "negocios" | "cuenta";
+export type Seccion =
+  "inicio" | "hoy" | "buscar" | "negocios" | "categorias" | "cuenta";
 
-export function seccionDe(pathname: string): Seccion | null {
+export function seccionDe(
+  pathname: string,
+  conSesion: boolean,
+): Seccion | null {
   if (pathname === "/") return "inicio";
   if (pathname.startsWith("/hoy")) return "hoy";
   if (pathname.startsWith("/buscar")) return "buscar";
-  if (pathname.startsWith("/negocios") || pathname.startsWith("/categorias")) {
-    return "negocios";
+  if (pathname.startsWith("/negocios")) return "negocios";
+  if (pathname.startsWith("/categorias")) {
+    return conSesion ? "negocios" : "categorias";
   }
+  if (!conSesion) return null;
   if (
     pathname.startsWith("/perfil") ||
     pathname.startsWith("/mi-negocio") ||
@@ -49,7 +58,6 @@ export function volverDesde(pathname: string): string | null {
   if (raiz === "mi-negocio" && uno === "nuevo") return "/mi-negocio";
   if (raiz === "admin" && uno) return "/admin";
   if (
-    raiz === "promociones" ||
     raiz === "para-negocios" ||
     raiz === "privacidad" ||
     raiz === "terminos"

@@ -741,6 +741,17 @@ Studio, dado de alta ese día, es el primer negocio real.
 - **Texto alternativo** en las fotos de publicaciones y productos: su título
   o su nombre. Logos y portadas siguen decorativos (el nombre va al lado).
 
+**Navegación sin duplicados** (2026-10-15,
+[ADR 0038](decisions/0038-sin-entrar-ni-promociones.md)):
+
+- **Sin «Entrar» para el visitante.** «Soy un negocio» es la única puerta
+  del negocio en la cabecera; en la barra de abajo, sin sesión, «Entrar»
+  pasa a ser «Categorías». Quien ya tiene cuenta entra desde
+  `/para-negocios` («Entra a tu panel») o desde «Mis negocios» en el pie.
+- **Sin pestaña «Promociones».** Hacía lo mismo que «Solo hoy» a ojos del
+  visitante. `/promociones` redirige a `/hoy`; las de temporada siguen en la
+  portada, en su negocio y en su categoría.
+
 ---
 
 ## Notas sobre fases posteriores

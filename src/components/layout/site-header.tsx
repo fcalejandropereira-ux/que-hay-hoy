@@ -12,7 +12,7 @@ import type { Profile } from "@/features/profiles/types";
 /**
  * Cabecera del sitio. Recibe la sesión ya resuelta en el servidor (la lee
  * `SiteShell`), así que el estado de autenticación llega en el HTML: no hay
- * parpadeo entre «Entrar» y el menú de usuario.
+ * parpadeo entre «Soy un negocio» y el menú de usuario.
  *
  * **En el móvil** es la barra de una aplicación: el logo en las pantallas de
  * primer nivel y una flecha para volver en las de detalle, el título que se
@@ -63,8 +63,8 @@ export function SiteHeader({
             <UserMenu profile={profile} isAdmin={esAdmin} />
           ) : (
             // Para ver lo que hay no hace falta cuenta: la cuenta es para
-            // quien tiene un negocio, y este botón lo dice. «Entrar» está en
-            // la barra de abajo.
+            // quien tiene un negocio, y este botón lo dice. No hay «Entrar»
+            // ni aquí ni en la barra de abajo (ADR 0038).
             <Link
               href="/para-negocios"
               className="pulsable inline-flex h-9 items-center rounded-full border border-foreground/15 bg-card px-3.5 text-[0.8rem] font-extrabold whitespace-nowrap"
@@ -98,14 +98,13 @@ export function SiteHeader({
           {profile ? (
             <UserMenu profile={profile} isAdmin={esAdmin} />
           ) : (
-            <>
-              <Button asChild variant="ghost" className="rounded-full">
-                <Link href="/login">Entrar</Link>
-              </Button>
-              <Button asChild className="rounded-full">
-                <Link href="/para-negocios">Soy un negocio</Link>
-              </Button>
-            </>
+            // Solo «Soy un negocio»: un «Entrar» al lado llevaba al mismo
+            // sitio y le hacía creer al visitante que necesitaba una cuenta
+            // (ADR 0038). El dueño que ya la tiene entra desde
+            // /para-negocios.
+            <Button asChild className="rounded-full">
+              <Link href="/para-negocios">Soy un negocio</Link>
+            </Button>
           )}
         </div>
       </div>

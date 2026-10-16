@@ -83,6 +83,20 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+
+  async redirects() {
+    return [
+      {
+        // «Promociones» era una pestaña aparte que hacía lo mismo que «Solo
+        // hoy» (ADR 0038). La dirección estuvo en el sitemap y en los atajos
+        // de la web instalada: quien llegue por ella va a Solo hoy, no a un
+        // 404.
+        source: "/promociones",
+        destination: "/hoy",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

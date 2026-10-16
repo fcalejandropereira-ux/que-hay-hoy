@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ArrowRightIcon, PercentIcon, StoreIcon } from "lucide-react";
+import { ArrowRightIcon, StoreIcon } from "lucide-react";
 import { cn } from "cn";
 
 import { Atajo, Cuenta } from "@/components/brand/atajo";
@@ -168,17 +168,6 @@ export default async function HomePage(props: PageProps<"/">) {
                   <Cuenta n={deHoy.length} />
                 </Atajo>
               )}
-              {totalPromos > 0 && (
-                <Atajo href="/promociones">
-                  <PercentIcon
-                    className="size-4 text-marca-brasa"
-                    strokeWidth={2.6}
-                    aria-hidden
-                  />
-                  Promociones
-                  <Cuenta n={totalPromos} />
-                </Atajo>
-              )}
               <NearbyButton variante="chip" />
             </div>
           </div>
@@ -241,12 +230,14 @@ export default async function HomePage(props: PageProps<"/">) {
         )}
 
         {/* --- Promociones ------------------------------------------------- */}
+        {/* Sin «Ver todas»: ya no hay una página aparte de promociones, que
+            hacía lo mismo que «Solo hoy» (ADR 0038). Lo de hoy está en la
+            agenda; lo de temporada, aquí, en su negocio y en su categoría. */}
         {promociones.length > 0 && (
           <section>
             <SectionTitle
               titulo="Promociones"
               lead="Descuentos, 2x1 y precios de oferta de la ciudad."
-              accion={<SeeAllLink href="/promociones">Ver todas</SeeAllLink>}
             />
             <div className="riel riel-rejilla relative mt-5 [--riel-ancho:min(84%,20rem)] sm:[--riel-margen:1.5rem] md:[&>*:nth-child(n+7)]:hidden">
               {promociones.map((post) => (
