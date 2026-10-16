@@ -28,7 +28,7 @@ import {
   limitPerBusiness,
   momentoDe,
 } from "@/features/posts";
-import { cityHour } from "@/lib/datetime";
+import { cityDate, cityHour } from "@/lib/datetime";
 
 import css from "./portada.module.css";
 
@@ -92,6 +92,13 @@ export default async function HomePage(props: PageProps<"/">) {
     2,
   ).slice(0, 6);
   const manana = limitPerBusiness(agenda.manana, 1).slice(0, 3);
+  // Las marcas de la mecha de la hoja: la hora de lo que empieza hoy. Lo de
+  // todo el día no tiene hora, y lo que empezó anoche no cabe en la de hoy.
+  const diaDeHoy = cityDate(ahora);
+  const marcas = deHoy
+    .filter((post) => !post.ocurrencia.todoElDia)
+    .filter((post) => post.ocurrencia.dia === diaDeHoy)
+    .map((post) => post.ocurrencia.inicio);
   const totalPromos = posts.filter((post) => post.type === "promotion").length;
 
   const abiertos = businesses.filter((business) => estaAbierto(business.hours));
@@ -124,6 +131,7 @@ export default async function HomePage(props: PageProps<"/">) {
             ahora={ahora}
             forzarArranque={arrancar}
             href={deHoy.length > 0 ? "/hoy" : undefined}
+            marcas={marcas}
             className="md:-rotate-2"
             notas={
               <Resumen

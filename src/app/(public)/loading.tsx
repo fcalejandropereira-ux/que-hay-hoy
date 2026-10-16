@@ -7,8 +7,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 /**
  * Mientras llega cualquier pantalla pública que no tenga la suya: un título,
- * la barra de búsqueda y un listado. Es la forma de `/negocios`, `/buscar`,
- * las categorías y las promociones. La portada y SOLO HOY abren con un cartel
+ * la barra de búsqueda y un listado. Es la forma de `/negocios`, `/buscar` y
+ * las categorías. La portada y SOLO HOY abren con un cartel
  * y no se parecen tanto, pero lo que importa al tocar es que algo pase al
  * instante. Ver ADR 0035.
  */

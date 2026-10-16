@@ -752,6 +752,13 @@ Studio, dado de alta ese día, es el primer negocio real.
   visitante. `/promociones` redirige a `/hoy`; las de temporada siguen en la
   portada, en su negocio y en su categoría.
 
+**La mecha del día** (2026-10-15,
+[ADR 0039](decisions/0039-la-mecha-del-dia.md)): la perforación de la hoja
+de la portada es una mecha que la chispa del logo quema de medianoche a
+medianoche, con «Quedan … de hoy» y los planes del día como nudos. El
+almanaque cuelga de un clavo y se balancea al arrancar la hoja de ayer, y la
+esquina doblada deja ver el número de mañana.
+
 ---
 
 ## Notas sobre fases posteriores

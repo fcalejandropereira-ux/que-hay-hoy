@@ -4,15 +4,35 @@
    --------------------------------------------------------------------------
    Capas, de arriba abajo:
 
+     clavo    de donde cuelga el almanaque, en el agujero del cartón
      carton   el cartón ámbar con el mes, que no se arranca nunca
      grapas   la tira de tinta donde están cogidas las hojas
-     taco     las hojas: la de hoy y, debajo, el canto de las siguientes
+     taco     las hojas: la de hoy y, debajo, la de mañana y el canto de
+              las siguientes
      ayer     la hoja de ayer, encima, que se arranca al llegar
+
+   En la hoja de hoy, la perforación es **la mecha del día** (ADR 0039): la
+   chispa del logo la quema de medianoche a medianoche.
 
    La hoja es **papel impreso**: no cambia de noche. Por eso sus colores salen
    de las semillas de la marca y no de los tokens del tema, que en una
    sección `dark` se vuelven claros.
    ========================================================================== */
+
+/* Dos medidas que se animan, y para animarse tienen que declararse: lo que
+   va de día (de 0 a 1) y lo que mide la esquina doblada. Sin `@property`,
+   el navegador las pone de golpe en su valor final, que también vale. */
+@property --hecho {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --pliegue {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
 
 .almanaque {
   --tinta: var(--marca-tinta);
@@ -31,6 +51,80 @@
 a.almanaque:focus-visible .carton {
   outline: 3px solid var(--ring);
   outline-offset: 4px;
+}
+
+/* --- El clavo ----------------------------------------------------------- */
+
+/* El agujero del cartón, con la cabeza del clavo asomando arriba: el
+   almanaque cuelga, así que el clavo toca el borde de arriba del agujero. */
+.clavo {
+  position: absolute;
+  top: 0.4rem;
+  left: 50%;
+  width: 0.8rem;
+  height: 0.8rem;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--marca-tinta) 82%, var(--marca-ambar));
+  box-shadow:
+    inset 0 1.5px 2px color-mix(in oklab, var(--marca-tinta) 85%, transparent),
+    0 1px 0 color-mix(in oklab, var(--marca-papel) 45%, transparent);
+}
+
+.clavo::after {
+  content: "";
+  position: absolute;
+  top: 0.05rem;
+  left: 50%;
+  width: 0.48rem;
+  height: 0.48rem;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in oklab, var(--marca-tinta) 6%, var(--marca-papel)) 0 14%,
+    color-mix(in oklab, var(--marca-tinta) 38%, var(--marca-papel)) 42%,
+    color-mix(in oklab, var(--marca-tinta) 72%, var(--marca-papel)) 100%
+  );
+  box-shadow: 0 1px 1.5px
+    color-mix(in oklab, var(--marca-tinta) 70%, transparent);
+}
+
+/* El tirón de arrancar la hoja de ayer: el almanaque se balancea en el
+   clavo y se para. Empieza cuando la hoja se suelta de las grapas. */
+.columpio {
+  transform-origin: 50% 0.8rem;
+  animation: columpio 2s linear 0.9s both;
+}
+
+@keyframes columpio {
+  0% {
+    transform: rotate(0);
+    animation-timing-function: cubic-bezier(0.3, 0.6, 0.5, 1);
+  }
+  15% {
+    transform: rotate(-2.6deg);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  35% {
+    transform: rotate(1.6deg);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  55% {
+    transform: rotate(-0.9deg);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  73% {
+    transform: rotate(0.45deg);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  88% {
+    transform: rotate(-0.15deg);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  100% {
+    transform: rotate(0);
+  }
 }
 
 /* --- El cartón ---------------------------------------------------------- */
@@ -137,6 +231,75 @@ a.almanaque:focus-visible .carton {
   transform-origin: 50% 0;
 }
 
+/* --- La hoja de mañana y la esquina doblada ------------------------------ */
+
+/* Justo debajo de la de hoy, del mismo tamaño. Solo se ve por la esquina
+   doblada y cuando la de hoy se levanta. Lleva la sombra del taco, porque
+   la de hoy, recortada, no puede llevarla. */
+.manana {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 0 0 0.75rem 1.5rem;
+  background: color-mix(in oklab, var(--marca-tinta) 4%, var(--marca-papel));
+  box-shadow:
+    0 1px 0 var(--borde),
+    0 20px 34px -24px color-mix(in oklab, var(--marca-tinta) 70%, transparent);
+}
+
+.mananaNumero {
+  position: absolute;
+  right: 0.4rem;
+  bottom: 0.3rem;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 950;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: color-mix(in oklab, var(--tinta) 80%, var(--marca-papel));
+}
+
+.mananaNumero.domingo {
+  color: var(--domingo);
+}
+
+/* La de hoy, con la esquina de abajo a la derecha doblada hacia dentro:
+   el recorte deja ver la de mañana y `pliegue` es el trozo doblado. */
+.doblada {
+  --pliegue: 2.6rem;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--pliegue)),
+    calc(100% - var(--pliegue)) 100%,
+    0 100%
+  );
+  box-shadow: 0 1px 0 var(--borde);
+}
+
+/* El revés del papel doblado: más oscuro en el doblez, donde se curva, y
+   claro en la punta. Proyecta su sombra sobre la hoja. */
+.pliegue {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: var(--pliegue);
+  height: var(--pliegue);
+  border-top-left-radius: 0.4rem;
+  background: linear-gradient(
+    to top left,
+    transparent 50%,
+    color-mix(in oklab, var(--marca-tinta) 17%, var(--marca-papel)) 50%,
+    color-mix(in oklab, var(--marca-tinta) 6%, var(--marca-papel)) 68%,
+    var(--marca-papel) 100%
+  );
+  filter: drop-shadow(
+    -1px 2px 2px color-mix(in oklab, var(--marca-tinta) 28%, transparent)
+  );
+  pointer-events: none;
+}
+
 .numero {
   grid-row: 1;
   grid-column: 1;
@@ -197,19 +360,352 @@ a.almanaque:focus-visible .carton {
   color: var(--apagado);
 }
 
-/* La línea de puntos por donde se corta la hoja. */
-.perforacion {
+/* --- La mecha del día ------------------------------------------------------ */
+
+.tiempo {
   grid-row: 2;
   grid-column: 1 / -1;
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.7rem 0 0.55rem;
+}
+
+/* La pista, de medianoche a medianoche, con una muesca a las seis, a las
+   doce y a las seis. */
+.mecha {
+  --retraso: 0.35s;
+
+  position: relative;
+  isolation: isolate;
+  height: 1.3rem;
+  margin-inline: -0.25rem;
+  animation: encender 1.3s var(--ease-salida) var(--retraso) backwards;
+}
+
+.mecha::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  z-index: -1;
+  height: 0.6rem;
+  translate: 0 -50%;
+  background:
+    linear-gradient(var(--borde), var(--borde)) 25% 0 / 1.5px 100% no-repeat,
+    linear-gradient(var(--borde), var(--borde)) 50% 0 / 1.5px 100% no-repeat,
+    linear-gradient(var(--borde), var(--borde)) 75% 0 / 1.5px 100% no-repeat;
+}
+
+/* Al abrir la portada, la chispa recorre de golpe lo que va de día y frena
+   al llegar a la hora de ahora. Con la hoja de ayer arrancándose, espera a
+   que se haya ido. */
+@keyframes encender {
+  from {
+    --hecho: 0;
+  }
+}
+
+.arrancando .mecha {
+  --retraso: 1.4s;
+}
+
+.consumida {
+  animation: none;
+}
+
+/* Lo que ya ardió: la perforación, con los agujeros chamuscados, y el papel
+   tostado alrededor, que se calienta hacia la chispa. */
+.ceniza {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 1;
+  width: calc(var(--hecho) * 100%);
   height: 2px;
-  margin: 0.85rem -0.25rem 0.75rem;
+  translate: 0 -50%;
   background-image: radial-gradient(
     circle,
-    var(--borde) 1.1px,
-    transparent 1.4px
+    color-mix(in oklab, var(--tinta) 58%, var(--marca-brasa)) 1.1px,
+    transparent 1.5px
   );
   background-size: 7px 2px;
   background-repeat: repeat-x;
+}
+
+.ceniza::before,
+.ceniza::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: -1;
+  border-radius: 999px;
+}
+
+/* El tostado a lo largo de todo lo quemado. */
+.ceniza::before {
+  inset-inline: 0;
+  height: 7px;
+  background: color-mix(in oklab, var(--marca-brasa) 9%, transparent);
+  filter: blur(1.5px);
+}
+
+/* Y el calor, justo detrás de la chispa. */
+.ceniza::after {
+  right: 0;
+  width: min(100%, 2.75rem);
+  height: 10px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in oklab, var(--marca-brasa) 38%, transparent)
+  );
+  filter: blur(2px);
+}
+
+.consumida .ceniza::after {
+  display: none;
+}
+
+/* Lo que queda de hoy: la mecha, un cordón de tinta trenzado. El color se
+   queda para la chispa: con un hilo ámbar parecía una cinta de «peligro».
+   El trenzado se ancla a la punta de la derecha, así que la mecha no se
+   desliza mientras se quema: se acorta. */
+.cuerda {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: calc(var(--hecho) * 100%);
+  z-index: 1;
+  height: 4px;
+  translate: 0 -50%;
+  border-radius: 0 999px 999px 0;
+  background:
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--marca-papel) 22%, transparent),
+      transparent 55%
+    ),
+    repeating-linear-gradient(
+        115deg,
+        var(--tinta) 0 2.5px,
+        color-mix(in oklab, var(--tinta) 62%, var(--marca-papel)) 2.5px 3.5px
+      )
+      right center / auto 100%;
+}
+
+/* Lo que pasa hoy, a su hora: un nudo ámbar en la mecha por delante; por
+   detrás, ya pasado, un aro de ceniza. `--pasada` vale 1 en cuanto la
+   chispa la cruza, y lo calcula el CSS con la misma `--hecho` que mueve la
+   chispa: al recorrer el día al abrir la portada, cada marca se apaga
+   justo cuando la chispa pasa por encima, no antes. */
+.marca {
+  --pasada: clamp(0, (var(--hecho) - var(--x)) * 1000, 1);
+
+  position: absolute;
+  top: 50%;
+  left: calc(var(--x) * 100%);
+  z-index: 2;
+  width: 0.55rem;
+  height: 0.55rem;
+  translate: -50% -50%;
+}
+
+.marca::before,
+.marca::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.marca::before {
+  background: var(--marca-ambar);
+  box-shadow: 0 0 0 1.5px var(--tinta);
+  opacity: calc(1 - var(--pasada));
+}
+
+.marca::after {
+  inset: 0.05rem;
+  background: var(--marca-papel);
+  box-shadow: 0 0 0 1.5px
+    color-mix(in oklab, var(--tinta) 38%, var(--marca-papel));
+  opacity: var(--pasada);
+}
+
+/* La chispa: un punto sin tamaño en la hora de ahora, del que cuelgan la
+   ascua, los tres rayos del logo y las pavesas. */
+.chispa {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--hecho) * 100%);
+  z-index: 3;
+}
+
+.ascua {
+  position: absolute;
+  top: -0.28rem;
+  left: -0.28rem;
+  width: 0.56rem;
+  height: 0.56rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 40% 38%,
+    var(--marca-papel) 0 16%,
+    var(--marca-ambar) 42%,
+    var(--marca-brasa) 78%,
+    var(--marca-chispa) 100%
+  );
+  box-shadow: 0 0 0 1.5px
+    color-mix(in oklab, var(--marca-brasa) 30%, transparent);
+  animation: prende 0.8s var(--ease-muelle) calc(var(--retraso) + 1.05s)
+    backwards;
+}
+
+/* El resplandor, que respira. */
+.ascua::after {
+  content: "";
+  position: absolute;
+  inset: -0.45rem;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--marca-brasa) 50%, transparent),
+    color-mix(in oklab, var(--marca-ambar) 18%, transparent) 45%,
+    transparent 70%
+  );
+  animation: brasea 1.1s ease-in-out infinite alternate;
+}
+
+/* Al llegar a la hora de ahora, la chispa prende: un fogonazo y se asienta. */
+@keyframes prende {
+  0% {
+    scale: 1;
+  }
+  35% {
+    scale: 1.9;
+  }
+}
+
+@keyframes brasea {
+  from {
+    opacity: 0.6;
+    scale: 0.8;
+  }
+  to {
+    opacity: 1;
+    scale: 1.2;
+  }
+}
+
+/* Los rayos salen de la esquina de abajo a la izquierda del dibujo (4,3;
+   21,9 en su caja de 24), que queda justo encima de la ascua. */
+.rayos {
+  position: absolute;
+  top: -1.37rem;
+  left: -0.27rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  overflow: visible;
+}
+
+.rayos path {
+  transform-box: view-box;
+  transform-origin: 4.3px 21.9px;
+  animation: chisporrotea 0.9s ease-in-out infinite;
+}
+
+.rayos path:nth-child(2) {
+  animation-duration: 1.15s;
+  animation-delay: -0.4s;
+}
+
+.rayos path:nth-child(3) {
+  animation-duration: 0.75s;
+  animation-delay: -0.2s;
+}
+
+@keyframes chisporrotea {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  35% {
+    transform: scale(0.72);
+    opacity: 0.55;
+  }
+  60% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  80% {
+    transform: scale(0.88);
+    opacity: 0.8;
+  }
+}
+
+/* Tres pavesas que saltan hacia atrás y se apagan. Sus caminos están
+   escritos: la hoja tiene que verse igual cada vez. */
+.pavesa {
+  --dx: -0.55rem;
+  --dy: -0.95rem;
+
+  position: absolute;
+  top: -1.5px;
+  left: -1.5px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--marca-ambar);
+  box-shadow: 0 0 3px var(--marca-brasa);
+  opacity: 0;
+  animation: pavesa 1.4s ease-out infinite;
+}
+
+.pavesa:nth-of-type(2) {
+  --dx: 0.4rem;
+  --dy: -1.15rem;
+
+  animation-duration: 1.75s;
+  animation-delay: 0.45s;
+}
+
+.pavesa:nth-of-type(3) {
+  --dx: -0.95rem;
+  --dy: -0.4rem;
+
+  animation-duration: 1.2s;
+  animation-delay: 0.9s;
+}
+
+@keyframes pavesa {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+    scale: 1;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    translate: var(--dx) var(--dy);
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
+.quedan {
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--apagado);
+}
+
+.quedan strong {
+  color: var(--tinta);
+  font-weight: 850;
 }
 
 .notas {
@@ -219,6 +715,11 @@ a.almanaque:focus-visible .carton {
   font-size: 0.95rem;
   line-height: 1.35;
   color: var(--apagado);
+}
+
+/* Las notas no pasan por debajo de la esquina doblada. */
+.doblada .notas {
+  padding-right: 1.4rem;
 }
 
 .notas strong {
@@ -269,25 +770,24 @@ a.almanaque:focus-visible .carton {
   }
 }
 
-/* La de hoy se asienta cuando la otra ya se ha ido. */
-.arrancando .hoy {
-  animation: asienta 0.6s var(--ease-muelle) 0.95s backwards;
-}
-
-@keyframes asienta {
-  from {
-    transform: scaleY(0.985) translateY(-2px);
-  }
-}
-
-/* Con un dedo o un ratón encima, la hoja se levanta un poco: es un enlace. */
+/* Con un ratón encima, la hoja se levanta un poco —es un enlace— y la
+   esquina se dobla más: se ve mejor la de mañana. Las notas dejan sitio
+   para la esquina más grande. */
 @media (hover: hover) and (pointer: fine) {
   a.almanaque .pagina {
-    transition: transform 0.45s var(--ease-salida);
+    transition:
+      transform 0.45s var(--ease-salida),
+      --pliegue 0.45s var(--ease-salida);
   }
 
   a.almanaque:hover .hoy {
+    --pliegue: 3.4rem;
+
     transform: rotateX(-7deg);
+  }
+
+  a.almanaque .doblada .notas {
+    padding-right: 2.2rem;
   }
 }
 
@@ -338,14 +838,24 @@ a.almanaque:active .hoy {
   font-size: 1rem;
 }
 
+/* Sin movimiento: ni hoja de ayer, ni balanceo, ni recorrido. La chispa se
+   queda quieta en la hora de ahora, encendida. */
 @media (prefers-reduced-motion: reduce) {
   .ayer {
     display: none;
   }
 
-  .arrancando .hoy,
+  .columpio,
+  .mecha,
+  .ascua,
+  .ascua::after,
+  .rayos path,
   a.almanaque .pagina {
     animation: none;
     transition: none;
+  }
+
+  .pavesa {
+    display: none;
   }
 }

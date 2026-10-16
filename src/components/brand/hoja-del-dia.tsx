@@ -7,6 +7,7 @@ import { addDays, cityDate, weekdayOf } from "@/lib/datetime";
 
 import css from "./hoja.module.css";
 import { MarcarHoja } from "./marcar-hoja";
+import { Mecha } from "./mecha";
 import { Reloj } from "./reloj";
 
 /**
@@ -18,11 +19,22 @@ import { Reloj } from "./reloj";
  * ocho y veinte, y esto es lo que hay. Debajo de la perforación van las
  * notas del día (`notas`).
  *
+ * **La perforación es una mecha que arde** (`Mecha`, ADR 0039): la chispa
+ * del logo la va quemando de medianoche a medianoche, y debajo dice cuánto
+ * queda de hoy. Es el lema de la casa hecho objeto: lo que hay hoy, antes de
+ * que se acabe. Al abrir la portada, la chispa recorre de golpe lo que va de
+ * día y se queda ardiendo en la hora de ahora.
+ *
  * **La primera vez que se abre la web cada día, la hoja de ayer se arranca**
  * y cae, y queda la de hoy: el gesto de cada mañana con el almanaque de la
- * cocina. La cookie `qhh_hoja` recuerda el último día arrancado, así que el
- * servidor ya sabe si tiene que pintar la hoja de ayer encima: ni parpadea
- * ni se repite al volver a Inicio. Con `prefers-reduced-motion` no se pinta.
+ * cocina. El almanaque cuelga de un clavo y, con el tirón, se balancea. La
+ * cookie `qhh_hoja` recuerda el último día arrancado, así que el servidor ya
+ * sabe si tiene que pintar la hoja de ayer encima: ni parpadea ni se repite
+ * al volver a Inicio. Con `prefers-reduced-motion` no se pinta.
+ *
+ * La esquina de abajo de la hoja de hoy está doblada y asoma el número de
+ * mañana: «mañana, otra cosa». Si la hoja es un enlace, al pasar el ratón se
+ * levanta y la esquina se dobla un poco más.
  *
  * Es papel: no cambia de noche, y en una cabecera oscura es lo que brilla.
  */
@@ -50,6 +62,7 @@ function mayuscula(texto: string): string {
 export async function HojaDelDia({
   ahora,
   notas,
+  marcas,
   href,
   etiqueta,
   forzarArranque = false,
@@ -58,6 +71,8 @@ export async function HojaDelDia({
 }: {
   ahora: Date;
   notas?: React.ReactNode;
+  /** La hora a la que empieza lo que pasa hoy, en ISO, para la mecha. */
+  marcas?: string[];
   /** Si la hoja es un enlace, a dónde lleva. */
   href?: string;
   /** El texto del enlace para un lector de pantalla. */
@@ -72,9 +87,12 @@ export async function HojaDelDia({
   const ultima = (await cookies()).get(COOKIE)?.value;
   const arrancar = !mini && (forzarArranque || ultima !== hoy);
 
+  const manana = addDays(hoy, 1);
+
   const contenido = (
     <>
       <span className={css.carton}>
+        {!mini && <span aria-hidden className={css.clavo} />}
         <span className={css.mes}>
           {mayuscula(mesFormato.format(aFecha(hoy)))}
         </span>
@@ -82,10 +100,24 @@ export async function HojaDelDia({
       </span>
       <span aria-hidden className={css.grapas} />
       <span className={cn(css.taco, arrancar && css.arrancando)}>
+        {/* La hoja de mañana, debajo: asoma por la esquina doblada. */}
+        {!mini && (
+          <span aria-hidden className={css.manana}>
+            <span
+              className={cn(
+                css.mananaNumero,
+                weekdayOf(manana) === 0 && css.domingo,
+              )}
+            >
+              {Number(manana.slice(8))}
+            </span>
+          </span>
+        )}
         <Pagina
           dia={hoy}
           ahora={ahora}
           notas={mini ? undefined : notas}
+          marcas={marcas}
           hoy
           mini={mini}
         />
@@ -102,7 +134,12 @@ export async function HojaDelDia({
     </>
   );
 
-  const clases = cn(css.almanaque, mini && css.mini, className);
+  const clases = cn(
+    css.almanaque,
+    mini && css.mini,
+    arrancar && css.columpio,
+    className,
+  );
 
   return href ? (
     <Link href={href} aria-label={etiqueta} className={clases}>
@@ -117,6 +154,7 @@ function Pagina({
   dia,
   ahora,
   notas,
+  marcas,
   hoy = false,
   mini = false,
   className,
@@ -124,6 +162,7 @@ function Pagina({
   dia: string;
   ahora: Date;
   notas?: React.ReactNode;
+  marcas?: string[];
   hoy?: boolean;
   /** Solo el número y el día de la semana, uno encima del otro. */
   mini?: boolean;
@@ -138,10 +177,12 @@ function Pagina({
       className={cn(
         css.pagina,
         hoy && css.hoy,
+        hoy && !mini && css.doblada,
         domingo && css.domingo,
         className,
       )}
     >
+      {hoy && !mini && <span aria-hidden className={css.pliegue} />}
       <span className={css.numero}>{Number(dia.slice(8))}</span>
       <span className={css.lado}>
         <span className={css.dia}>{mayuscula(diaFormato.format(fecha))}</span>
@@ -159,7 +200,11 @@ function Pagina({
       </span>
       {notas !== undefined && (
         <>
-          <span aria-hidden className={css.perforacion} />
+          <Mecha
+            inicial={ahora.toISOString()}
+            marcas={hoy ? marcas : undefined}
+            consumida={!hoy}
+          />
           <span className={css.notas}>{notas}</span>
         </>
       )}

@@ -1,6 +1,6 @@
 # 0037 — La hoja de hoy: la web como una aplicación del teléfono
 
-**Fecha:** 2026-10-15 · **Estado:** aceptada (el dueño la vio en su teléfono y se publicó el mismo día) · **Fase:** prelanzamiento · **Amplía:** [0022](0022-identidad-visual.md), [0027](0027-rediseno-la-cartelera.md) y [0031](0031-portada-el-cartel-de-hoy.md)
+**Fecha:** 2026-10-15 · **Estado:** aceptada (el dueño la vio en su teléfono y se publicó el mismo día), ampliada por [0039](0039-la-mecha-del-dia.md) · **Fase:** prelanzamiento · **Amplía:** [0022](0022-identidad-visual.md), [0027](0027-rediseno-la-cartelera.md) y [0031](0031-portada-el-cartel-de-hoy.md)
 
 ## Contexto
 
