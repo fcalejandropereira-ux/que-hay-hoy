@@ -124,7 +124,6 @@ export default async function HomePage(props: PageProps<"/">) {
             ahora={ahora}
             forzarArranque={arrancar}
             href={deHoy.length > 0 ? "/hoy" : undefined}
-            etiqueta="Ver todo lo que pasa hoy"
             className="md:-rotate-2"
             notas={
               <Resumen
@@ -146,7 +145,7 @@ export default async function HomePage(props: PageProps<"/">) {
                   <Subrayado />
                 </span>
               </h1>
-              <p className="mt-6 max-w-md text-lg text-muted-foreground">
+              <p className="mt-8 max-w-md text-lg text-muted-foreground">
                 Lo que publican los negocios de la ciudad: promociones, eventos
                 con su hora y quién está abierto ahora mismo.
               </p>

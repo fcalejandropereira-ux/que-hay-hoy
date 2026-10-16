@@ -13,6 +13,7 @@ import { Chispas } from "@/components/brand/logo";
 import { Badge } from "@/components/ui/badge";
 import { Flash } from "@/components/form/flash";
 import { Button } from "@/components/ui/button";
+import { Pantalla } from "@/components/layout/pantalla";
 import { requireMyBusiness } from "@/features/businesses";
 import { PlanLimitNotice, getPlanStatus, hasRoom } from "@/features/plans";
 import {
@@ -41,10 +42,10 @@ export default async function PublicacionesPage(
   const searchParams = await props.searchParams;
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+    <Pantalla className="mx-auto w-full max-w-3xl px-4 pt-5 pb-8 sm:px-6 sm:py-12">
       <Link
         href={`/mi-negocio/${business.id}`}
-        className="-ml-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        className="-ml-3 hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:inline-flex"
       >
         ← {business.name}
       </Link>
@@ -55,7 +56,7 @@ export default async function PublicacionesPage(
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
+          <h1 className="text-[2.2rem] leading-[0.95] font-black tracking-[-0.03em] sm:text-5xl">
             Publicaciones
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -195,6 +196,6 @@ export default async function PublicacionesPage(
           })
         )}
       </div>
-    </div>
+    </Pantalla>
   );
 }

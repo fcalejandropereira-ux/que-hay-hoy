@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Pantalla } from "@/components/layout/pantalla";
 import { requireUser, UpdatePasswordForm } from "@/features/auth";
 
 export const metadata: Metadata = {
@@ -17,7 +18,7 @@ export default async function ActualizarClavePage() {
   await requireUser("/actualizar-clave");
 
   return (
-    <div className="mx-auto w-full max-w-md px-4 py-8 sm:px-6 sm:py-12">
+    <Pantalla className="mx-auto w-full max-w-md px-4 pt-5 pb-8 sm:px-6 sm:py-12">
       <Card>
         <CardHeader>
           <CardTitle>Cambiar contraseña</CardTitle>
@@ -29,6 +30,6 @@ export default async function ActualizarClavePage() {
           <UpdatePasswordForm />
         </CardContent>
       </Card>
-    </div>
+    </Pantalla>
   );
 }

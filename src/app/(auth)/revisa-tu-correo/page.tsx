@@ -1,3 +1,4 @@
+import { Pantalla } from "@/components/layout/pantalla";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -31,42 +32,47 @@ export default async function RevisaTuCorreoPage(
     : searchParams.email;
 
   return (
-    <Card>
-      <CardHeader>
-        <span className="marca-mancha mb-2 flex size-14 items-center justify-center">
-          <MailCheckIcon className="size-6 text-marca-tinta" aria-hidden />
-        </span>
-        <CardTitle className="text-2xl font-black">Revisa tu correo</CardTitle>
-        <CardDescription className="text-base">
-          {email ? (
-            <>
-              Si <span className="font-semibold text-foreground">{email}</span>{" "}
-              no tenía cuenta, te enviamos un enlace para confirmarla.
-            </>
-          ) : (
-            "Te enviamos un enlace para confirmar tu cuenta."
-          )}
-        </CardDescription>
-      </CardHeader>
+    <Pantalla>
+      <Card>
+        <CardHeader>
+          <span className="marca-mancha mb-2 flex size-14 items-center justify-center">
+            <MailCheckIcon className="size-6 text-marca-tinta" aria-hidden />
+          </span>
+          <CardTitle className="text-2xl font-black">
+            Revisa tu correo
+          </CardTitle>
+          <CardDescription className="text-base">
+            {email ? (
+              <>
+                Si{" "}
+                <span className="font-semibold text-foreground">{email}</span>{" "}
+                no tenía cuenta, te enviamos un enlace para confirmarla.
+              </>
+            ) : (
+              "Te enviamos un enlace para confirmar tu cuenta."
+            )}
+          </CardDescription>
+        </CardHeader>
 
-      <CardContent className="grid gap-5">
-        <p className="text-sm text-muted-foreground">
-          Ábrelo para terminar de crear tu cuenta. Si no lo encuentras en unos
-          minutos, revisa la carpeta de correo no deseado o pide otro aquí:
-        </p>
+        <CardContent className="grid gap-5">
+          <p className="text-sm text-muted-foreground">
+            Ábrelo para terminar de crear tu cuenta. Si no lo encuentras en unos
+            minutos, revisa la carpeta de correo no deseado o pide otro aquí:
+          </p>
 
-        <ResendConfirmationForm email={email} />
+          <ResendConfirmationForm email={email} />
 
-        <p className="text-center text-sm text-muted-foreground">
-          ¿Ya la confirmaste?{" "}
-          <Link
-            href="/login"
-            className="font-semibold text-foreground underline underline-offset-4"
-          >
-            Inicia sesión
-          </Link>
-        </p>
-      </CardContent>
-    </Card>
+          <p className="text-center text-sm text-muted-foreground">
+            ¿Ya la confirmaste?{" "}
+            <Link
+              href="/login"
+              className="font-semibold text-foreground underline underline-offset-4"
+            >
+              Inicia sesión
+            </Link>
+          </p>
+        </CardContent>
+      </Card>
+    </Pantalla>
   );
 }

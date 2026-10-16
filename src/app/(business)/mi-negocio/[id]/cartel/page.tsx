@@ -5,6 +5,7 @@ import { ArrowLeftIcon, DownloadIcon, TriangleAlertIcon } from "lucide-react";
 
 import { Logo, Wordmark } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
+import { Pantalla } from "@/components/layout/pantalla";
 import { requireMyBusiness } from "@/features/businesses";
 import { PrintButton } from "@/features/businesses/components/print-button";
 import { qrSvg } from "@/features/businesses/qr";
@@ -40,7 +41,7 @@ export default async function CartelPage(
   const direccionVisible = url.replace(/^https?:\/\//, "");
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12 print:m-0 print:max-w-none print:p-0">
+    <Pantalla className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12 print:m-0 print:max-w-none print:p-0">
       {/* Una hoja entera y sin márgenes del navegador: el cartel ya trae los
           suyos. */}
       <style>{`@page { size: A4 portrait; margin: 0; }`}</style>
@@ -48,7 +49,7 @@ export default async function CartelPage(
       <div data-no-imprimir>
         <Link
           href={`/mi-negocio/${business.id}`}
-          className="-ml-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="-ml-3 hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:inline-flex"
         >
           <ArrowLeftIcon className="size-4" aria-hidden />
           Panel del negocio
@@ -121,6 +122,6 @@ export default async function CartelPage(
           {direccionVisible}
         </p>
       </article>
-    </div>
+    </Pantalla>
   );
 }

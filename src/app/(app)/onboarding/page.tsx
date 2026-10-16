@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Pantalla } from "@/components/layout/pantalla";
 import { conNext, safeRedirect } from "@/lib/forms";
 import {
   completeOnboardingAction,
@@ -34,7 +35,7 @@ export default async function OnboardingPage(props: PageProps<"/onboarding">) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-md px-4 py-8 sm:px-6 sm:py-12">
+    <Pantalla className="mx-auto w-full max-w-md px-4 pt-5 pb-8 sm:px-6 sm:py-12">
       <Card>
         <CardHeader>
           <CardTitle>Bienvenido</CardTitle>
@@ -53,6 +54,6 @@ export default async function OnboardingPage(props: PageProps<"/onboarding">) {
           />
         </CardContent>
       </Card>
-    </div>
+    </Pantalla>
   );
 }

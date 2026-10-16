@@ -174,8 +174,8 @@ export default async function PanelNegocioPage(
         </div>
       )}
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_23rem]">
-        <div className="grid content-start gap-6">
+      <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_23rem]">
+        <div className="grid min-w-0 grid-cols-1 content-start gap-6">
           {/* --- Qué hacer ahora -------------------------------------------- */}
           <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 sm:gap-3">
             <Accion
@@ -235,7 +235,7 @@ export default async function PanelNegocioPage(
           {/* --- Todo lo demás ------------------------------------------------ */}
           <nav
             aria-label="Gestión del negocio"
-            className="grid gap-0.5 rounded-[1.6rem] bg-card p-2 text-card-foreground shadow-tarjeta ring-1 ring-border/60 ring-inset"
+            className="grid grid-cols-1 gap-0.5 rounded-[1.6rem] bg-card p-2 text-card-foreground shadow-tarjeta ring-1 ring-border/60 ring-inset"
           >
             <Fila
               href={`${base}/publicaciones`}
@@ -274,7 +274,7 @@ export default async function PanelNegocioPage(
           </nav>
         </div>
 
-        <aside className="grid content-start gap-6">
+        <aside className="grid min-w-0 grid-cols-1 content-start gap-6">
           <ProfileChecklist pasos={pasos} />
 
           {plan.plan === "free" && (

@@ -64,9 +64,10 @@ export function HeaderNav() {
               esActiva
                 ? "text-foreground after:scale-x-100"
                 : "text-muted-foreground after:scale-x-0 hover:text-foreground",
-              // Entre 768 y 1023 px no caben las cinco: «Promociones» está
-              // en Inicio y en el pie.
-              enlace.href === "/promociones" && "max-lg:hidden",
+              // No caben las cinco hasta 1280 px: «Promociones» está en
+              // Inicio y en el pie, e «Inicio» es también el logo.
+              enlace.href === "/promociones" && "max-xl:hidden",
+              enlace.href === "/" && "max-lg:hidden",
             )}
           >
             {enlace.chispa && <Chispas className="size-4" />}

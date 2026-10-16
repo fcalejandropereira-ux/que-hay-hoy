@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
+import { Pantalla } from "@/components/layout/pantalla";
 import {
   Card,
   CardContent,
@@ -64,11 +65,11 @@ export default async function AudienciaPage(
   const sinDatos = totales.personas === 0 && totales.contactos === 0;
 
   return (
-    <div className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-8 sm:px-6 sm:py-12">
+    <Pantalla className="mx-auto grid w-full max-w-3xl gap-6 px-4 pt-5 pb-8 sm:px-6 sm:py-12">
       <div>
         <Link
           href={`/mi-negocio/${business.id}`}
-          className="-ml-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="-ml-3 hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:inline-flex"
         >
           ← {business.name}
         </Link>
@@ -188,7 +189,7 @@ export default async function AudienciaPage(
           </p>
         </CardContent>
       </Card>
-    </div>
+    </Pantalla>
   );
 }
 

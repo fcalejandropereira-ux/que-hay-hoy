@@ -2,6 +2,7 @@ import { TriangleAlertIcon } from "lucide-react";
 
 import { SectionTitle } from "@/components/brand/section-title";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Pantalla } from "@/components/layout/pantalla";
 import { siteConfig } from "@/config/site";
 
 /**
@@ -26,7 +27,7 @@ export function DocumentoLegal({
   children: React.ReactNode;
 }) {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pt-10 sm:px-6 sm:pt-14">
+    <Pantalla className="mx-auto w-full max-w-3xl px-4 pt-6 sm:px-6 sm:pt-14">
       <SectionTitle as="h1" titulo={titulo} lead={lead} />
       <p className="mt-4 text-sm text-muted-foreground">
         Última actualización: {actualizado}
@@ -46,7 +47,7 @@ export function DocumentoLegal({
       <article className="mt-10 grid gap-4 leading-relaxed text-pretty [&_a]:font-semibold [&_a]:underline [&_a]:underline-offset-2 [&_h2]:mt-8 [&_h2]:text-2xl [&_h2]:leading-tight [&_h2]:font-black [&_h3]:mt-4 [&_h3]:text-lg [&_h3]:font-extrabold [&_li]:pl-1 [&_ul]:grid [&_ul]:list-disc [&_ul]:gap-2 [&_ul]:pl-5">
         {children}
       </article>
-    </div>
+    </Pantalla>
   );
 }
 

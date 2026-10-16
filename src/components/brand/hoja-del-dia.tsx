@@ -20,13 +20,13 @@ import { Reloj } from "./reloj";
  *
  * **La primera vez que se abre la web cada día, la hoja de ayer se arranca**
  * y cae, y queda la de hoy: el gesto de cada mañana con el almanaque de la
- * cocina. La cookie `qhh-hoja` recuerda el último día arrancado, así que el
+ * cocina. La cookie `qhh_hoja` recuerda el último día arrancado, así que el
  * servidor ya sabe si tiene que pintar la hoja de ayer encima: ni parpadea
  * ni se repite al volver a Inicio. Con `prefers-reduced-motion` no se pinta.
  *
  * Es papel: no cambia de noche, y en una cabecera oscura es lo que brilla.
  */
-const COOKIE = "qhh-hoja";
+const COOKIE = "qhh_hoja";
 
 const mesFormato = new Intl.DateTimeFormat("es-SV", {
   timeZone: "UTC",

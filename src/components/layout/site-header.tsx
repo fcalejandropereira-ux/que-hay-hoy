@@ -39,7 +39,11 @@ export function SiteHeader({
       className="pulsable flex min-w-0 shrink-0 items-center gap-2 rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <Logo size="sm" decorative priority className="h-9 w-auto" />
-      <Wordmark className="text-[1.05rem] max-[340px]:sr-only" />
+      {/* Entre tableta y ordenador no caben el nombre y la navegación, ni
+          en un móvil muy estrecho el nombre y «Soy un negocio»: el logo ya
+          dice el nombre, y el texto sigue ahí para los lectores de pantalla
+          y los buscadores. */}
+      <Wordmark className="text-[1.05rem] max-[340px]:sr-only md:max-lg:sr-only" />
     </Link>
   );
 
@@ -72,19 +76,23 @@ export function SiteHeader({
       </div>
 
       {/* --- Ordenador ----------------------------------------------------- */}
-      <div className="mx-auto hidden h-16 w-full max-w-6xl items-center gap-6 px-6 md:flex">
+      <div className="mx-auto hidden h-16 w-full max-w-6xl items-center gap-4 px-6 md:flex lg:gap-6">
         {marca}
 
         <HeaderNav />
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
+          {/* El buscador: un botón redondo hasta que hay sitio para la
+              pastilla con su texto. */}
           <Link
             href="/buscar"
-            className="group flex h-10 w-48 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm text-muted-foreground transition-[width,border-color] duration-300 ease-salida hover:border-foreground/30 lg:w-60"
+            aria-label="Buscar"
+            className="pulsable flex size-10 shrink-0 items-center justify-center gap-2 rounded-full border border-border bg-card text-sm text-muted-foreground transition-colors hover:border-foreground/30 xl:w-60 xl:justify-start xl:px-4"
           >
-            <SearchIcon className="size-4" aria-hidden />
-            Buscar en San Miguel
-            <span className="sr-only"> (ir al buscador)</span>
+            <SearchIcon className="size-4 shrink-0" aria-hidden />
+            <span aria-hidden className="hidden xl:inline">
+              Buscar en San Miguel
+            </span>
           </Link>
 
           {profile ? (

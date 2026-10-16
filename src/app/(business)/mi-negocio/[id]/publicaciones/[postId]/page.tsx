@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { DeleteButton } from "@/components/form/delete-button";
+import { Pantalla } from "@/components/layout/pantalla";
 import {
   Card,
   CardContent,
@@ -32,10 +33,10 @@ export default async function EditarPublicacionPage(
   const products = await getBusinessProducts(business.id);
 
   return (
-    <div className="mx-auto grid w-full max-w-2xl gap-6 px-4 py-8 sm:px-6 sm:py-12">
+    <Pantalla className="mx-auto grid w-full max-w-2xl gap-6 px-4 pt-5 pb-8 sm:px-6 sm:py-12">
       <Link
         href={`/mi-negocio/${business.id}/publicaciones`}
-        className="-ml-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        className="-ml-3 hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:inline-flex"
       >
         ← Publicaciones
       </Link>
@@ -75,6 +76,6 @@ export default async function EditarPublicacionPage(
           </form>
         </CardContent>
       </Card>
-    </div>
+    </Pantalla>
   );
 }

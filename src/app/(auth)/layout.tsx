@@ -78,7 +78,7 @@ export default async function AuthLayout({
         </p>
       </aside>
 
-      <div className="marca-sol marca-grano flex flex-col items-center px-4 pt-8 pb-10 sm:px-6 lg:justify-center lg:pt-10">
+      <div className="marca-sol marca-grano flex flex-col items-center overflow-hidden px-4 pt-8 pb-10 sm:px-6 lg:justify-center lg:pt-10">
         <Link href="/" className="pulsable mb-6 lg:hidden">
           <Logo size="lg" priority className="h-24 w-auto -rotate-3" />
         </Link>

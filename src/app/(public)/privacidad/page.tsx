@@ -21,14 +21,15 @@ export const metadata: Metadata = {
  * cambia lo que se guarda (un evento nuevo, un proveedor nuevo, una cookie),
  * este texto cambia en el mismo commit. Los datos salen de
  * `features/analytics`, `lib/visitor.ts`, `features/auth/leaked-password.ts`,
- * `nearby-button.tsx` y los ADR 0019, 0023, 0025, 0026 y 0032.
+ * `nearby-button.tsx`, `components/brand/hoja-del-dia.tsx` y los ADR 0019,
+ * 0023, 0025, 0026, 0032 y 0037.
  */
 export default function PrivacidadPage() {
   return (
     <DocumentoLegal
       titulo="Política de privacidad"
       lead="Qué datos guardamos, para qué y con quién se comparten. Sin letra pequeña."
-      actualizado="3 de octubre de 2026"
+      actualizado="15 de octubre de 2026"
       borrador
     >
       <p>
@@ -180,6 +181,11 @@ export default function PrivacidadPage() {
             "sb-…-auth-token",
             "Mantener tu sesión iniciada",
             "Hasta que cierras la sesión",
+          ],
+          [
+            "qhh_hoja",
+            "Que la hoja de ayer del almanaque de Inicio se arranque solo la primera vez que entras cada día. Guarda la fecha, nada más",
+            "2 días",
           ],
         ]}
       />

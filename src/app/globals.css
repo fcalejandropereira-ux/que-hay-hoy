@@ -689,7 +689,7 @@ body:has([data-noche-arriba]) .cabecera {
   transition: translate 0.45s var(--ease-salida);
 }
 
-.pestanas[data-oculta] {
+.pestanas[data-oculta]:not(:focus-within) {
   translate: 0 calc(100% + 2rem);
 }
 
@@ -892,6 +892,10 @@ body:has([data-barra-acciones]) [data-barra-navegacion] {
   .pulsable,
   .pulsable:active {
     scale: none;
+    transition: none;
+  }
+
+  .pestanas {
     transition: none;
   }
 

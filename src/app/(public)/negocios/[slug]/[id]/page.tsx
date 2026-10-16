@@ -183,7 +183,7 @@ export default async function PublicacionPage(
           <span
             aria-hidden
             data-fin-portada
-            className="absolute bottom-6 h-px w-full"
+            className="absolute bottom-6 left-0 h-px w-full"
           />
         </div>
 

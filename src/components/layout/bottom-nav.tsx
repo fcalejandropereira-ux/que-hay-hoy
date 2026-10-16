@@ -7,6 +7,8 @@ import { useEffect, useRef, useState } from "react";
 import { HomeIcon, SearchIcon, StoreIcon, UserRoundIcon } from "lucide-react";
 import { cn } from "cn";
 
+import { LOGO_CHISPAS, LOGO_MANCHA } from "@/components/brand/logo-trazos";
+
 import { seccionDe, type Seccion } from "./nav-items";
 
 /**
@@ -167,9 +169,9 @@ function Icono({
 }
 
 /**
- * «Hoy»: la mancha del logo, en ámbar y con sus tres chispas, asomando por
- * encima de la barra. Activa, la mancha se queda hundida y las chispas
- * laten.
+ * «Hoy»: la mancha del logo —la de verdad, trazada en vectores
+ * (`logo-trazos.ts`)— en ámbar y con sus tres chispas, asomando por encima
+ * de la barra. Activa, se queda hundida y las chispas laten.
  */
 function BotonHoy({ activa }: { activa: boolean }) {
   return (
@@ -177,41 +179,51 @@ function BotonHoy({ activa }: { activa: boolean }) {
       href="/hoy"
       aria-current={activa ? "page" : undefined}
       aria-label="Solo hoy"
-      className="group absolute inset-x-0 -top-4 mx-auto flex w-[4.4rem] flex-col items-center outline-none"
+      className="group absolute inset-x-0 -top-5 mx-auto block w-[4.4rem] outline-none"
     >
-      <span
-        className={cn(
-          "pulsable relative flex h-[3.85rem] w-[4.4rem] items-center justify-center",
-          "transition-transform duration-500 ease-muelle group-focus-visible:ring-3 group-focus-visible:ring-ring/60",
-        )}
-      >
+      <span className="pulsable relative block aspect-square w-full">
         <svg
-          viewBox="0 0 88 77"
+          viewBox="-40 -10 1220 1220"
           aria-hidden
           className={cn(
-            "absolute inset-0 size-full overflow-visible drop-shadow-[0_6px_10px_rgb(0_0_0/0.45)] transition-transform duration-500 ease-muelle",
-            activa ? "scale-95" : "group-hover:-rotate-3",
+            "absolute inset-0 size-full overflow-visible transition-[translate,rotate,filter] duration-500 ease-muelle",
+            // Activa, se enciende: el resplandor ámbar de un rótulo.
+            activa
+              ? "translate-y-0.5 drop-shadow-[0_0_14px_color-mix(in_oklab,var(--marca-ambar)_65%,transparent)]"
+              : "drop-shadow-[0_6px_10px_rgb(0_0_0/0.5)] group-hover:-rotate-3",
           )}
         >
-          {/* La mancha: la silueta del logo, simplificada a esta escala. */}
           <path
-            d="M44 4C62 2 80 12 84 32C88 52 76 72 52 75C30 78 8 70 4 49C0 27 22 6 44 4Z"
+            d={LOGO_MANCHA}
             fill="var(--marca-ambar)"
             stroke="var(--marca-tinta)"
-            strokeWidth="2.5"
+            strokeWidth="36"
           />
           <g
             strokeLinecap="round"
-            strokeWidth="5"
             className={cn(activa && "marca-latido")}
-            style={{ transformOrigin: "70px 14px" }}
+            style={{ transformOrigin: "900px 250px" }}
           >
-            <path d="M64 12 L68 2" stroke="var(--marca-chispa)" />
-            <path d="M71 16 L79 9" stroke="var(--marca-brasa)" />
-            <path d="M74 23 L84 20" stroke="var(--marca-chispa)" />
+            {LOGO_CHISPAS.map((chispa, i) => (
+              <line
+                key={i}
+                x1={chispa.x1}
+                y1={chispa.y1}
+                x2={chispa.x2}
+                y2={chispa.y2}
+                strokeWidth={chispa.grosor}
+                stroke={
+                  chispa.color === "brasa"
+                    ? "var(--marca-brasa)"
+                    : "var(--marca-chispa)"
+                }
+              />
+            ))}
           </g>
         </svg>
-        <span className="relative mt-1 font-display text-[1.05rem] leading-none font-black tracking-tight text-marca-tinta">
+        {/* El centro de la mancha, no el del dibujo: las chispas tiran a la
+            derecha y arriba. */}
+        <span className="absolute top-[56%] left-[46%] -translate-x-1/2 -translate-y-1/2 font-display text-[1.1rem] leading-none font-black tracking-tight text-marca-tinta">
           Hoy
         </span>
       </span>

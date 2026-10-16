@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
  */
 export default function Loading() {
   return (
-    <Cargando className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+    <Cargando className="mx-auto w-full max-w-6xl px-4 pt-5 pb-8 sm:px-6 sm:py-12">
       <Skeleton className="h-5 w-32" />
       <div className="mt-5 flex items-center gap-5">
         <Skeleton className="size-20 shrink-0 rounded-3xl" />

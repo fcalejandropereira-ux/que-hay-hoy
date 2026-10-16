@@ -44,8 +44,18 @@ export function CabeceraViva({
   }, [pathname]);
 
   useEffect(() => {
-    const elemento = document.querySelector<HTMLElement>("[data-titulo]");
-    const texto = elemento?.dataset.titulo || elemento?.textContent || null;
+    // El titular marcado (`data-titulo`) o, si no hay, el `h1` visible de
+    // la pantalla. En Inicio el `h1` es solo para lectores de pantalla en el
+    // móvil, y ahí manda el logo.
+    const marcado = document.querySelector<HTMLElement>("[data-titulo]");
+    const h1 = document.querySelector<HTMLElement>("main h1");
+    const elemento =
+      marcado ??
+      (h1 && h1.getBoundingClientRect().width > 4 && pathname !== "/"
+        ? h1
+        : null);
+    const texto =
+      elemento?.dataset.titulo || elemento?.textContent?.trim() || null;
     // Se decide después de pintar: el titular es de la pantalla nueva, que
     // el layout no conoce.
     const id = requestAnimationFrame(() => {

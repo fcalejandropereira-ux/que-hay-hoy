@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { FormAlert } from "@/components/form/form-alert";
+import { Pantalla } from "@/components/layout/pantalla";
 import {
   Card,
   CardContent,
@@ -34,46 +35,48 @@ export default async function LoginPage(props: PageProps<"/login">) {
   const conGoogle = await googleDisponible();
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-2xl font-black">Inicia sesión</CardTitle>
-        <CardDescription className="text-base">
-          Entra para publicar lo que tiene hoy tu negocio.
-        </CardDescription>
-      </CardHeader>
+    <Pantalla>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-2xl font-black">Inicia sesión</CardTitle>
+          <CardDescription className="text-base">
+            Entra para publicar lo que tiene hoy tu negocio.
+          </CardDescription>
+        </CardHeader>
 
-      <CardContent className="grid gap-4">
-        {enlaceFallido && (
-          <FormAlert error="Ese enlace ya se usó o caducó. Si estabas confirmando tu cuenta, prueba a iniciar sesión: lo más probable es que ya esté confirmada." />
-        )}
-        {googleFallido && (
-          <FormAlert error="No se pudo entrar con Google. Prueba otra vez, o entra con tu correo." />
-        )}
-        {conGoogle && <GoogleButton next={next} context="signin" />}
-        <LoginForm next={next} />
+        <CardContent className="grid gap-4">
+          {enlaceFallido && (
+            <FormAlert error="Ese enlace ya se usó o caducó. Si estabas confirmando tu cuenta, prueba a iniciar sesión: lo más probable es que ya esté confirmada." />
+          )}
+          {googleFallido && (
+            <FormAlert error="No se pudo entrar con Google. Prueba otra vez, o entra con tu correo." />
+          )}
+          {conGoogle && <GoogleButton next={next} context="signin" />}
+          <LoginForm next={next} />
 
-        {enlaceFallido && (
+          {enlaceFallido && (
+            <p className="text-center text-sm text-muted-foreground">
+              ¿No te deja entrar?{" "}
+              <Link
+                href="/revisa-tu-correo"
+                className="font-semibold text-foreground underline underline-offset-4"
+              >
+                Pide otro enlace de confirmación
+              </Link>
+            </p>
+          )}
+
           <p className="text-center text-sm text-muted-foreground">
-            ¿No te deja entrar?{" "}
+            ¿Todavía no tienes cuenta?{" "}
             <Link
-              href="/revisa-tu-correo"
-              className="font-semibold text-foreground underline underline-offset-4"
+              href={conNext("/registro", nextParam)}
+              className="text-foreground underline underline-offset-4"
             >
-              Pide otro enlace de confirmación
+              Crear cuenta
             </Link>
           </p>
-        )}
-
-        <p className="text-center text-sm text-muted-foreground">
-          ¿Todavía no tienes cuenta?{" "}
-          <Link
-            href={conNext("/registro", nextParam)}
-            className="text-foreground underline underline-offset-4"
-          >
-            Crear cuenta
-          </Link>
-        </p>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+    </Pantalla>
   );
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CheckIcon, MessageCircleIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { Pantalla } from "@/components/layout/pantalla";
 import {
   Card,
   CardContent,
@@ -62,16 +63,16 @@ export default async function PlanPage(
   );
 
   return (
-    <div className="mx-auto grid w-full max-w-3xl gap-6 px-4 py-8 sm:px-6 sm:py-12">
+    <Pantalla className="mx-auto grid w-full max-w-3xl gap-6 px-4 pt-5 pb-8 sm:px-6 sm:py-12">
       <div>
         <Link
           href={`/mi-negocio/${business.id}`}
-          className="-ml-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="-ml-3 hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:inline-flex"
         >
           ← {business.name}
         </Link>
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
+          <h1 className="text-[2.2rem] leading-[0.95] font-black tracking-[-0.03em] sm:text-5xl">
             Tu plan
           </h1>
           <PlanBadge plan={plan.plan} />
@@ -173,6 +174,6 @@ export default async function PlanPage(
           </CardContent>
         </Card>
       )}
-    </div>
+    </Pantalla>
   );
 }

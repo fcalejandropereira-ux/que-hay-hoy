@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { Pantalla } from "@/components/layout/pantalla";
 import { requireAdmin } from "@/features/moderation";
 import { formatDateTime } from "@/lib/datetime";
 import { createClient } from "@/lib/supabase/server";
@@ -28,9 +29,9 @@ export default async function AdminErroresPage() {
     .limit(100);
 
   return (
-    <div className="mx-auto grid w-full max-w-4xl gap-6 px-4 py-8 sm:px-6 sm:py-12">
+    <Pantalla className="mx-auto grid w-full max-w-4xl gap-6 px-4 pt-5 pb-8 sm:px-6 sm:py-12">
       <div>
-        <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
+        <h1 className="text-[2.2rem] leading-[0.95] font-black tracking-[-0.03em] sm:text-5xl">
           Errores
         </h1>
         <p className="mt-1 text-muted-foreground">
@@ -77,6 +78,6 @@ export default async function AdminErroresPage() {
           ))}
         </div>
       )}
-    </div>
+    </Pantalla>
   );
 }
