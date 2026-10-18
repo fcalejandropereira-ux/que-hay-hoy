@@ -81,16 +81,22 @@ export function cityDayRange(now = new Date()): { start: string; end: string } {
   };
 }
 
-const timeFormatter = new Intl.DateTimeFormat("es-SV", {
-  timeZone: siteConfig.city.timeZone,
-  // `numeric` y no `2-digit`: «9:00 p. m.», no «09:00 p. m.».
-  hour: "numeric",
-  minute: "2-digit",
-});
-
-/** Solo la hora, para decir "hasta las 19:00" sin repetir la fecha de hoy. */
+/**
+ * Solo la hora, para decir "hasta las 9:00 p. m." sin repetir la fecha de hoy.
+ *
+ * Se compone a mano y no con `Intl`: la pinta también `Reloj` en el
+ * navegador, y el texto de `Intl` depende de la versión de ICU de cada motor.
+ * Node 24 escribe «p. m.» con un espacio normal y Chrome 125 con uno duro
+ * (U+00A0): se ven iguales, pero React los compara carácter a carácter y la
+ * portada fallaba al hidratar (error #418) en los navegadores con ICU
+ * antiguo. El Salvador no cambia de hora, así que basta el desfase fijo.
+ */
 export function formatTime(value: string): string {
-  return timeFormatter.format(new Date(value));
+  const local = new Date(new Date(value).getTime() + OFFSET_MS);
+  const horas = local.getUTCHours();
+  const minutos = String(local.getUTCMinutes()).padStart(2, "0");
+  // `numeric` y no `2-digit`: «9:00 p. m.», no «09:00 p. m.».
+  return `${horas % 12 || 12}:${minutos} ${horas < 12 ? "a. m." : "p. m."}`;
 }
 
 const longDayFormatter = new Intl.DateTimeFormat("es-SV", {
