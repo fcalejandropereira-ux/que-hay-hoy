@@ -734,6 +734,16 @@ body:has([data-barra-acciones]) [data-barra-navegacion] {
   opacity: 0.55;
 }
 
+/* Con teclado, el foco se ve en la tarjeta entera: su enlace es solo el
+   título, pero lo que se pulsa es la tarjeta (`enlace-tarjeta`). El marco va
+   por dentro —el boleto es una máscara y los rieles recortan lo que asoma— y
+   en el color del texto, que contrasta con cualquier cartel. Va después de
+   «empieza pronto» para ganarle mientras la tarjeta tiene el foco. */
+.tarjeta-marca:has(.enlace-tarjeta:focus-visible) {
+  outline: 3px solid currentColor;
+  outline-offset: -3px;
+}
+
 /* En un boleto el contorno no se vería (la máscara de las muescas lo
    recorta): lo que se enciende es el talón, donde está la hora. */
 .boleto:has([data-momento="pronto"]) .boleto-talon {

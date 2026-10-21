@@ -197,7 +197,7 @@ function BotonHoy({ activa }: { activa: boolean }) {
       href="/hoy"
       aria-current={activa ? "page" : undefined}
       aria-label="Solo hoy"
-      className="group absolute inset-x-0 -top-5 mx-auto block w-[4.4rem] outline-none"
+      className="group absolute inset-x-0 -top-5 mx-auto block w-[4.4rem] rounded-full outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-4 focus-visible:ring-offset-background"
     >
       <span className="pulsable relative block aspect-square w-full">
         <svg
