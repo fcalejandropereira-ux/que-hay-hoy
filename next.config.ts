@@ -68,6 +68,14 @@ const nextConfig: NextConfig = {
     },
   },
 
+  // El cartel de una publicación sin foto (`negocios/[slug]/[id]/cartel`) lee
+  // las letras y el logo del disco al dibujar la imagen. Next solo sube a
+  // Vercel los archivos que ve importados: estos hay que nombrarlos. (Los
+  // asteriscos de la clave son los segmentos `[slug]` e `[id]`.)
+  outputFileTracingIncludes: {
+    "/negocios/*/*/cartel": ["./assets/fonts/*.ttf", "./public/marca/logo.svg"],
+  },
+
   images: {
     remotePatterns: supabaseHostname
       ? [

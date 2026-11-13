@@ -88,7 +88,11 @@ export function TarjetaMomento({
         />
       )}
 
-      <div className="flex items-start justify-between gap-2 p-3">
+      {/* `flex-wrap`: «Empieza en 34 min» y «2x1 o regalo» no caben en una
+          línea en una tarjeta estrecha, y la etiqueta se montaba encima del
+          aviso. Si no caben, la etiqueta baja a su propia línea, a la
+          derecha. */}
+      <div className="flex flex-wrap items-start justify-between gap-2 p-3">
         {ocurrencia ? (
           <Momento
             ocurrencia={ocurrencia}
@@ -107,7 +111,7 @@ export function TarjetaMomento({
             {POST_TYPE_LABEL[post.type]}
           </span>
         )}
-        {oferta && <span className="etiqueta shrink-0">{oferta}</span>}
+        {oferta && <span className="etiqueta ml-auto shrink-0">{oferta}</span>}
       </div>
 
       <div className="p-4 pt-10">

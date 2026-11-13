@@ -150,6 +150,9 @@ del negocio y la administración se repintan a la vez.
 | Encabezado de sección      | `src/components/brand/section-title.tsx`           |
 | Fila de categorías         | `src/features/categories/components/category-rail` |
 | Cabecera, barra de abajo   | `src/components/layout/` (`site-shell.tsx`)        |
+| El dorso de la hoja        | `src/components/brand/dorso-de-la-hoja.tsx`        |
+| Refrán, luna y fechas      | `src/lib/almanaque.ts` (puro, sin servicios)       |
+| Cartel para compartir      | `src/app/(public)/negocios/[slug]/[id]/cartel/`    |
 | Generación de los archivos | `scripts/marca.mjs` (a mano, no en cada build)     |
 
 Dos reglas que no son de gusto:

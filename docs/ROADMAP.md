@@ -759,6 +759,29 @@ medianoche, con «Quedan … de hoy» y los planes del día como nudos. El
 almanaque cuelga de un clavo y se balancea al arrancar la hoja de ayer, y la
 esquina doblada deja ver el número de mañana.
 
+**El dorso de la hoja: revisión general** (2026-11-13,
+[ADR 0040](decisions/0040-el-dorso-de-la-hoja.md), publicada el mismo
+día):
+
+- **Arreglos**: el año que se salía de la hoja pequeña de «Solo hoy», el
+  titular de categoría que desbordaba la página en móviles de 320–360 px, la
+  pestaña del perfil que se quedaba marcada, las tarjetas apretadas en una
+  tableta y las dependencias con avisos (`npm audit fix`).
+- **Portada**: «También en la ciudad» se desliza en el móvil (la portada es
+  un 25 % más corta), «Explora» solo enseña categorías con negocios —la
+  tarea «esconder categorías vacías»— y termina con **el dorso de la hoja**:
+  el refrán del día, la luna y las fechas señaladas que vienen
+  (`lib/almanaque.ts`).
+- **Compartir**: el cartel de una publicación sin foto para la vista previa
+  de WhatsApp (`negocios/[slug]/[id]/cartel`), «Compartir la agenda» en
+  «Solo hoy», «También hoy» debajo de cada publicación y la ficha de un
+  evento para los buscadores.
+- **`/para-negocios`**: «Así sale lo tuyo» con el nombre que escriba el
+  dueño y la barra de «¿Cuándo se paga solo Pro?».
+
+Por comprobar al publicar: el cartel en un WhatsApp de verdad y la ficha de
+un evento en la prueba de resultados enriquecidos de Google.
+
 ---
 
 ## Notas sobre fases posteriores

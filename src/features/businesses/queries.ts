@@ -73,23 +73,29 @@ export async function getApprovedBusinesses(options?: {
       );
 }
 
-/** Perfil público. Devuelve null si no existe o si quien consulta no puede verlo. */
-export async function getBusinessBySlug(
-  slug: string,
-): Promise<BusinessWithCategory | null> {
-  const muestra = await negocioDeMuestra(slug);
-  if (muestra) return muestra;
+/**
+ * Perfil público. Devuelve null si no existe o si quien consulta no puede
+ * verlo.
+ *
+ * Con `cache`: en la página de un negocio lo piden los metadatos y la
+ * pantalla, y así es una sola consulta por visita en vez de dos.
+ */
+export const getBusinessBySlug = cache(
+  async (slug: string): Promise<BusinessWithCategory | null> => {
+    const muestra = await negocioDeMuestra(slug);
+    if (muestra) return muestra;
 
-  const supabase = await createClient();
+    const supabase = await createClient();
 
-  const { data } = await supabase
-    .from("businesses")
-    .select(BUSINESS_SELECT)
-    .eq("slug", slug)
-    .maybeSingle();
+    const { data } = await supabase
+      .from("businesses")
+      .select(BUSINESS_SELECT)
+      .eq("slug", slug)
+      .maybeSingle();
 
-  return (data ?? null) as unknown as BusinessWithCategory | null;
-}
+    return (data ?? null) as unknown as BusinessWithCategory | null;
+  },
+);
 
 export async function getBusinessHours(
   businessId: string,

@@ -15,6 +15,7 @@ import {
   CategoryIcon,
   CategoryRail,
   getCategories,
+  getCategoryCounts,
   matchCategories,
   type Category,
 } from "@/features/categories";
@@ -39,19 +40,23 @@ export default async function BuscarPage(props: PageProps<"/buscar">) {
   const query = readQuery(searchParams.q);
 
   if (query.length === 0) {
-    const categories = await getCategories();
+    const [categories, cuentas] = await Promise.all([
+      getCategories(),
+      getCategoryCounts(),
+    ]);
     return (
       <Buscador query="">
-        <Sugerencias categories={categories} />
+        <Sugerencias categories={conNegocios(categories, cuentas)} />
       </Buscador>
     );
   }
 
-  // Las tres consultas son independientes: se lanzan a la vez.
-  const [businesses, products, categories] = await Promise.all([
+  // Las cuatro consultas son independientes: se lanzan a la vez.
+  const [businesses, products, categories, cuentas] = await Promise.all([
     searchBusinesses(query),
     searchProducts(query),
     getCategories(),
+    getCategoryCounts(),
   ]);
 
   const matchedCategories = matchCategories(categories, query);
@@ -123,7 +128,7 @@ export default async function BuscarPage(props: PageProps<"/buscar">) {
           <p className="font-semibold">
             Prueba con menos palabras o con el nombre del negocio.
           </p>
-          <Sugerencias categories={categories} />
+          <Sugerencias categories={conNegocios(categories, cuentas)} />
           <SeeAllLink href="/negocios" className="mt-6 -ml-3">
             Ver todos los negocios
           </SeeAllLink>
@@ -133,6 +138,19 @@ export default async function BuscarPage(props: PageProps<"/buscar">) {
       {total === 0 && <Recomiendanos query={query} />}
     </Buscador>
   );
+}
+
+/**
+ * Las categorías que se proponen para explorar: solo las que tienen algún
+ * negocio. Quien no encontró lo que buscaba no necesita, además, una
+ * categoría vacía. (Las que **coinciden** con lo escrito salen todas: si
+ * alguien busca «farmacia», decirle que la categoría existe es la respuesta.)
+ */
+function conNegocios(
+  categories: Category[],
+  cuentas: Map<string, number>,
+): Category[] {
+  return categories.filter((category) => (cuentas.get(category.id) ?? 0) > 0);
 }
 
 function Buscador({
@@ -234,12 +252,14 @@ function Sugerencias({ categories }: { categories: Category[] }) {
         </div>
       </div>
 
-      <div className="min-w-0">
-        <h2 className="sello mb-4 text-muted-foreground">
-          O explora por categoría
-        </h2>
-        <CategoryRail categories={categories} max={17} />
-      </div>
+      {categories.length > 0 && (
+        <div className="min-w-0">
+          <h2 className="sello mb-4 text-muted-foreground">
+            O explora por categoría
+          </h2>
+          <CategoryRail categories={categories} max={17} />
+        </div>
+      )}
     </div>
   );
 }

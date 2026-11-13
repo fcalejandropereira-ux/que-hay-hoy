@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
+import { cache } from "react";
 
 import {
   ArrowRightIcon,
@@ -15,6 +16,8 @@ import { cn } from "cn";
 import { z } from "zod";
 
 import { Chispas } from "@/components/brand/logo";
+import { SectionTitle } from "@/components/brand/section-title";
+import { SeeAllLink } from "@/components/brand/see-all-link";
 import { CabeceraFlotante } from "@/components/layout/cabecera-flotante";
 import { Pantalla } from "@/components/layout/pantalla";
 import { ShareButton } from "@/components/share/share-button";
@@ -24,19 +27,26 @@ import { formatTime } from "@/features/businesses/utils";
 import { ContactLink } from "@/features/businesses/components/contact-link";
 import { mensajeAlNegocio, whatsappUrl } from "@/features/businesses/utils";
 import {
+  Boleto,
   POST_TYPE_LABEL,
+  compararMomentos,
   cuandoEs,
   diasDeLaSemana,
+  getAgenda,
   getPublicPost,
   horaDe,
+  limitPerBusiness,
+  momentoDe,
   ocurrenciaDeHoy,
   type FeedPost,
 } from "@/features/posts";
 import { Momento } from "@/features/posts/components/momento";
+import { eventoParaBuscadores } from "@/features/posts/evento-para-buscadores";
 import { formatPrice } from "@/features/products";
 import { PromotionDetails } from "@/features/promotions/components/promotion-details";
 import { discountBadge } from "@/features/promotions/utils";
 import { formatDateTime } from "@/lib/datetime";
+import { env } from "@/lib/env";
 
 /**
  * La página de una publicación: la que se comparte, y a la que lleva cada
@@ -56,12 +66,20 @@ import { formatDateTime } from "@/lib/datetime";
  * Un enlace compartido vive más que la publicación. Si ya terminó (o la
  * retiraron), la página no es un 404: dice que se acabó y manda al negocio,
  * que seguramente tiene otra cosa hoy.
+ *
+ * Y quien llega por un enlace no conoce la web: debajo va **«También hoy»**,
+ * lo demás que pasa hoy en la ciudad, para que la visita no se acabe en una
+ * sola publicación. Un evento con fecha lleva además su ficha para los
+ * buscadores (`eventoParaBuscadores`).
  */
 
-/** La publicación, si el id es válido y sigue vigente. */
-async function leer(id: string) {
-  return z.uuid().safeParse(id).success ? getPublicPost(id) : null;
-}
+/**
+ * La publicación, si el id es válido y sigue vigente. Con `cache`: la piden
+ * los metadatos y la página, y así es una sola consulta por visita.
+ */
+const leer = cache(async (id: string) =>
+  z.uuid().safeParse(id).success ? getPublicPost(id) : null,
+);
 
 export async function generateMetadata(
   props: PageProps<"/negocios/[slug]/[id]">,
@@ -82,12 +100,14 @@ export async function generateMetadata(
     .filter(Boolean)
     .join(" — ")
     .slice(0, 200);
-  const imagen =
-    post.image_url ??
-    post.product?.image_url ??
-    post.business.logo_url ??
-    siteConfig.ogImage;
   const url = `/negocios/${post.business.slug}/${post.id}`;
+  // La foto es el anuncio. Sin foto, el cartel que dibuja la casa con el
+  // día, la hora y el título (`cartel/route.tsx`): antes salía el logo del
+  // negocio, que no dice ni qué es ni cuándo.
+  const foto = post.image_url ?? post.product?.image_url;
+  const imagen = foto
+    ? { url: foto }
+    : { url: `${url}/cartel`, width: 1200, height: 630, alt: titulo };
 
   return {
     title: titulo,
@@ -101,9 +121,8 @@ export async function generateMetadata(
       title: titulo,
       description: descripcion || undefined,
       // Poner `openGraph` aquí tapa la imagen de la marca que pone
-      // `app/opengraph-image.png`, así que va siempre una, la de la marca
-      // como último recurso.
-      images: [{ url: imagen }],
+      // `app/opengraph-image.png`, así que va siempre una.
+      images: [imagen],
     },
   };
 }
@@ -139,12 +158,20 @@ export default async function PublicacionPage(
           Ver {business.name}
           <ArrowRightIcon className="size-4" aria-hidden />
         </Link>
+        <TambienHoy ahora={new Date()} className="mt-14 text-left" />
       </Pantalla>
     );
   }
 
   const business = post.business;
   const ahora = new Date();
+  // La ficha del evento necesita la dirección del local, que la publicación
+  // no trae: solo se pide para un evento.
+  const lugar =
+    post.type === "event" ? await getBusinessBySlug(business.slug) : null;
+  const ficha = lugar
+    ? eventoParaBuscadores(post, lugar, env.siteUrl, ahora)
+    : null;
   const ocurrencia = ocurrenciaDeHoy(post, ahora);
   const cuando = cuandoEs(post, ahora);
   const oferta = post.promotion ? discountBadge(post.promotion) : null;
@@ -170,6 +197,15 @@ export default async function PublicacionPage(
 
   return (
     <Pantalla>
+      {ficha && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(ficha).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
+
       <CabeceraFlotante
         titulo={post.title}
         volver={`/negocios/${business.slug}`}
@@ -304,17 +340,24 @@ export default async function PublicacionPage(
             )}
             <ShareButton {...compartir} size="lg" className="rounded-full" />
           </div>
+        </article>
+      </div>
 
+      <TambienHoy
+        ahora={ahora}
+        excluir={post.id}
+        className="mt-12 px-4 sm:px-6 md:mt-16"
+        siNoHay={
           <Link
             href="/"
-            className="mt-10 flex items-center gap-2 font-extrabold hover:text-brasa-texto"
+            className="flex w-fit items-center gap-2 font-extrabold hover:text-brasa-texto"
           >
             <Chispas className="size-4" />
             Qué más hay hoy en {siteConfig.city.name}
             <ArrowRightIcon className="size-4" aria-hidden />
           </Link>
-        </article>
-      </div>
+        }
+      />
 
       {/* --- La barra de abajo del móvil ---------------------------------- */}
       <div
@@ -357,6 +400,61 @@ export default async function PublicacionPage(
         </div>
       </div>
     </Pantalla>
+  );
+}
+
+/**
+ * Lo demás que pasa hoy en la ciudad, en boletos: hasta tres, uno por
+ * negocio y por el orden de «Solo hoy» (lo que está a punto de empezar,
+ * primero). Si hoy no hay nada más, lo que se le pase en `siNoHay`.
+ */
+async function TambienHoy({
+  ahora,
+  excluir,
+  siNoHay = null,
+  className,
+}: {
+  ahora: Date;
+  /** La publicación que ya se está viendo. */
+  excluir?: string;
+  siNoHay?: React.ReactNode;
+  className?: string;
+}) {
+  const { hoy } = await getAgenda(ahora);
+  const otros = limitPerBusiness(
+    hoy
+      .filter((otro) => otro.id !== excluir)
+      .map((otro) => ({ ...otro, momento: momentoDe(otro.ocurrencia, ahora) }))
+      .sort(compararMomentos),
+    1,
+  ).slice(0, 3);
+
+  if (otros.length === 0) {
+    return siNoHay ? (
+      <div className={cn("mx-auto w-full max-w-5xl", className)}>{siNoHay}</div>
+    ) : null;
+  }
+
+  return (
+    <section className={cn("mx-auto w-full max-w-5xl", className)}>
+      <SectionTitle
+        titulo="También hoy"
+        lead={`Más cosas que pasan hoy en ${siteConfig.city.name}.`}
+        accion={<SeeAllLink href="/hoy">Agenda</SeeAllLink>}
+      />
+      <ul className="mt-5 grid gap-3 lg:grid-cols-3">
+        {otros.map((otro) => (
+          <li key={otro.id} className="min-w-0">
+            <Boleto
+              post={otro}
+              ocurrencia={otro.ocurrencia}
+              ahora={ahora}
+              className="h-full shadow-tarjeta"
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

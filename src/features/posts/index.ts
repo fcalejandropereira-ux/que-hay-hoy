@@ -11,10 +11,12 @@ export {
   momentoDe,
   ocurrenciaDeHoy,
   ocurrenciaDelDia,
+  proximaOcurrencia,
   type Horario,
   type Momento,
   type Ocurrencia,
 } from "./agenda";
+export { hojaParaCompartir } from "./hoja-para-compartir";
 export { Boleto } from "./components/boleto";
 export { PostCard } from "./components/post-card";
 export { TarjetaMomento } from "./components/tarjeta-momento";

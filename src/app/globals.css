@@ -602,6 +602,91 @@ body:has([data-noche-arriba]) .cabecera {
     }
   }
 
+  /* El deslizador. Una barra para elegir una cifra con el dedo (la cuenta
+     de «¿Cuándo se paga solo Pro?»): lo recorrido en ámbar y un botón de
+     papel con filo de tinta, como los nudos de la mecha. Es un
+     `<input type="range">` de verdad, con su teclado y su lector de
+     pantalla; `--avance` dice hasta dónde pintar. Mide 44 px de alto para
+     el dedo aunque la barra sea fina. */
+  .deslizador {
+    --grosor: 0.6rem;
+    --boton: 1.75rem;
+
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    outline: none;
+  }
+
+  .deslizador::-webkit-slider-runnable-track {
+    height: var(--grosor);
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--marca-ambar) var(--avance, 50%),
+      var(--secondary) var(--avance, 50%)
+    );
+  }
+
+  .deslizador::-moz-range-track {
+    height: var(--grosor);
+    border-radius: 999px;
+    background: var(--secondary);
+  }
+
+  .deslizador::-moz-range-progress {
+    height: var(--grosor);
+    border-radius: 999px;
+    background: var(--marca-ambar);
+  }
+
+  .deslizador::-webkit-slider-thumb {
+    width: var(--boton);
+    height: var(--boton);
+    margin-top: calc((var(--grosor) - var(--boton)) / 2);
+    border: 3px solid var(--foreground);
+    border-radius: 50%;
+    background: var(--card);
+    box-shadow: var(--sombra-tarjeta);
+    -webkit-appearance: none;
+    appearance: none;
+    transition: scale 0.18s var(--ease-muelle);
+  }
+
+  .deslizador::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--boton);
+    height: var(--boton);
+    border: 3px solid var(--foreground);
+    border-radius: 50%;
+    background: var(--card);
+    box-shadow: var(--sombra-tarjeta);
+    transition: scale 0.18s var(--ease-muelle);
+  }
+
+  .deslizador:active::-webkit-slider-thumb {
+    scale: 1.12;
+  }
+
+  .deslizador:active::-moz-range-thumb {
+    scale: 1.12;
+  }
+
+  .deslizador:focus-visible::-webkit-slider-thumb {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  .deslizador:focus-visible::-moz-range-thumb {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+
   /* El hueco de lo que va a llegar: un brillo cálido que pasa, en vez del
      parpadeo gris de fábrica. */
   .hueco {
@@ -906,6 +991,16 @@ body:has([data-barra-acciones]) [data-barra-navegacion] {
   }
 
   .pestanas {
+    transition: none;
+  }
+
+  .deslizador::-webkit-slider-thumb {
+    scale: none;
+    transition: none;
+  }
+
+  .deslizador::-moz-range-thumb {
+    scale: none;
     transition: none;
   }
 

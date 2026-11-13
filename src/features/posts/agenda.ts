@@ -141,6 +141,41 @@ export function ocurrenciaDeHoy(
   return null;
 }
 
+/**
+ * La próxima vez que ocurre: la de hoy si todavía no ha terminado y, si no,
+ * la del día que toque —el de la fecha, o el siguiente día de la semana
+ * marcado—. Null para lo que dura varios días (no «ocurre») y para lo que ya
+ * pasó.
+ *
+ * Es lo que necesita quien habla de la publicación fuera de «Solo hoy»: la
+ * ficha de un evento para los buscadores tiene que decir cuándo es aunque
+ * falten tres días.
+ */
+export function proximaOcurrencia(
+  post: Horario,
+  now: Date = new Date(),
+): Ocurrencia | null {
+  const deHoy = ocurrenciaDeHoy(post, now);
+  if (deHoy) return deHoy;
+
+  const hoy = cityDate(now);
+  const dias =
+    post.schedule === "day" && post.occurs_on
+      ? [post.occurs_on]
+      : post.schedule === "weekly"
+        ? [1, 2, 3, 4, 5, 6, 7].map((n) => addDays(hoy, n))
+        : [];
+
+  for (const dia of dias) {
+    const ocurrencia = ocurrenciaDelDia(post, dia);
+    if (ocurrencia && Date.parse(ocurrencia.fin) > now.getTime()) {
+      return ocurrencia;
+    }
+  }
+
+  return null;
+}
+
 export function momentoDe(
   ocurrencia: Ocurrencia,
   now: Date = new Date(),

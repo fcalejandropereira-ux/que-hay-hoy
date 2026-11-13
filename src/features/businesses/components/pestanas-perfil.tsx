@@ -34,7 +34,17 @@ export function PestanasPerfil({
           visibles.set(entrada.target.id, entrada.isIntersecting);
         }
         const primera = secciones.find((s) => visibles.get(s.id));
-        if (primera) setActiva(primera.id);
+        if (primera) {
+          setActiva(primera.id);
+          return;
+        }
+        // Ninguna en la franja y la primera todavía por debajo: se ha vuelto
+        // arriba del todo. Sin esto, la pestaña se quedaba en la última
+        // sección leída («Información») con el perfil otra vez al principio.
+        const inicio = secciones[0] && document.getElementById(secciones[0].id);
+        if (inicio && inicio.getBoundingClientRect().top > 130) {
+          setActiva(secciones[0].id);
+        }
       },
       { rootMargin: "-130px 0px -55% 0px" },
     );

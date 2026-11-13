@@ -67,9 +67,13 @@ export default async function CategoriaPage(
           />
         </span>
         <div className="min-w-0">
+          {/* El tamaño sigue al ancho de la pantalla: «Entretenimiento» es una
+              sola palabra y a 2,2 rem no cabía junto al icono en un móvil de
+              360 px (la página entera se desplazaba de lado). Y si un día
+              llega un nombre aún más largo, se parte antes que desbordar. */}
           <h1
             data-titulo={category.name}
-            className="text-[2.2rem] leading-[0.95] font-black tracking-[-0.035em] sm:text-6xl"
+            className="text-[clamp(1.5rem,8.1vw,2.2rem)] leading-[0.95] font-black tracking-[-0.035em] wrap-anywhere sm:text-6xl"
           >
             {category.name}
           </h1>

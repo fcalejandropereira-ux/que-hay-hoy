@@ -30,6 +30,10 @@ export function CategoryRail({
 }) {
   if (categories.length === 0) return null;
 
+  // Con pocas fichas (las categorías que tienen negocios, al principio),
+  // una sola fila: dos filas de dos parecían una rejilla a medio llenar.
+  const unaFila = categories.length + 1 <= 5;
+
   return (
     <ul
       className={cn(
@@ -38,7 +42,8 @@ export function CategoryRail({
         // texto para lectores de pantalla, que es absoluto: sin un
         // contenedor posicionado se salía del riel y ensanchaba la página
         // (803 px de documento en una pantalla de 390, medido).
-        "relative -mx-4 grid min-w-0 [scrollbar-width:none] auto-cols-[4.6rem] grid-flow-col grid-rows-2 gap-x-2 gap-y-4 overflow-x-auto overscroll-x-contain px-4 pb-1 sm:-mx-6 sm:px-6 [&::-webkit-scrollbar]:hidden",
+        "relative -mx-4 grid min-w-0 [scrollbar-width:none] auto-cols-[4.6rem] grid-flow-col gap-x-2 gap-y-4 overflow-x-auto overscroll-x-contain px-4 pb-1 sm:-mx-6 sm:px-6 [&::-webkit-scrollbar]:hidden",
+        unaFila ? "grid-rows-1" : "grid-rows-2",
         "md:mx-0 md:grid-flow-row md:grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] md:grid-rows-none md:overflow-visible md:px-0",
         className,
       )}

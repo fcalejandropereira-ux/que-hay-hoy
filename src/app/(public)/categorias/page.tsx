@@ -28,6 +28,14 @@ export default async function CategoriasPage() {
     getCategoryCounts(),
   ]);
 
+  // Primero las que tienen negocios; las vacías, al final y apagadas. El
+  // orden dentro de cada grupo es el de siempre (`sort` es estable).
+  const ordenadas = [...categories].sort(
+    (a, b) =>
+      Number((cuentas.get(b.id) ?? 0) > 0) -
+      Number((cuentas.get(a.id) ?? 0) > 0),
+  );
+
   return (
     <Pantalla className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6 sm:pt-12">
       <SectionTitle
@@ -37,7 +45,7 @@ export default async function CategoriasPage() {
       />
 
       <ul className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-        {categories.map((category, i) => {
+        {ordenadas.map((category, i) => {
           const n = cuentas.get(category.id) ?? 0;
           return (
             <li

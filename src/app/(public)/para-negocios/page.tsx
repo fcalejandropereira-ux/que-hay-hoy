@@ -25,7 +25,8 @@ import {
   getFreePlanLimits,
   type FreePlanLimits,
 } from "@/features/plans";
-import { Boleto, TarjetaMomento } from "@/features/posts";
+import { ProSePagaSolo } from "@/features/plans/components/pro-se-paga-solo";
+import { AsiSaleLoTuyo } from "@/features/posts/components/asi-sale-lo-tuyo";
 
 export const metadata: Metadata = {
   title: "Para negocios: planes y precios",
@@ -43,6 +44,10 @@ export const metadata: Metadata = {
  * precio de `PRO_MONTHLY_PRICE`, igual que en los correos y en los términos.
  * Lo que se promete aquí —devolución en 8 días, no se renueva solo, bajar de
  * plan no oculta nada— es lo que dicen los términos (`/terminos#negocios`).
+ *
+ * Dos piezas se tocan (ADR 0040): «Así sale lo tuyo» lleva el nombre que
+ * escriba el dueño (`AsiSaleLoTuyo`), y debajo de los planes una barra le
+ * dice con cuántos clientes al mes se paga solo Pro (`ProSePagaSolo`).
  */
 export default async function ParaNegociosPage() {
   const limites = await getFreePlanLimits();
@@ -71,7 +76,9 @@ export default async function ParaNegociosPage() {
             </p>
             <h1
               data-titulo="Para negocios"
-              className="mt-3 text-[clamp(2.6rem,10vw,4.75rem)] leading-[0.9] font-black tracking-[-0.04em]"
+              // En dos columnas el titular tiene media pantalla: a 10vw se
+              // partía en cinco líneas de una palabra en una tableta.
+              className="mt-3 text-[clamp(2.6rem,10vw,4.75rem)] leading-[0.9] font-black tracking-[-0.04em] md:text-[clamp(2.6rem,5.4vw,4.75rem)]"
             >
               Que la ciudad sepa lo que tienes hoy.
             </h1>
@@ -115,7 +122,7 @@ export default async function ParaNegociosPage() {
             </p>
           </div>
 
-          <Muestras />
+          <AsiSaleLoTuyo ahora={new Date().toISOString()} />
         </div>
       </section>
 
@@ -202,6 +209,7 @@ export default async function ParaNegociosPage() {
               </p>
             </Plan>
           </div>
+          <ProSePagaSolo />
         </section>
 
         {/* --- Cómo empezar ------------------------------------------------ */}
@@ -291,93 +299,6 @@ export default async function ParaNegociosPage() {
   );
 }
 
-/**
- * Cómo sale lo tuyo: dos piezas de ejemplo con los componentes de verdad —un
- * boleto de «Solo hoy» y el cartel de una oferta—, para que el dueño vea su
- * negocio en la web antes de registrarse. Son ejemplos y lo dicen.
- */
-function Muestras() {
-  const ahora = new Date();
-  const inicio = new Date(ahora.getTime() + 45 * 60_000);
-  const ocurrencia = {
-    dia: inicio.toISOString().slice(0, 10),
-    inicio: inicio.toISOString(),
-    fin: new Date(inicio.getTime() + 2 * 60 * 60_000).toISOString(),
-    todoElDia: false,
-  };
-  const ejemplo = {
-    id: "00000000-0000-4000-8000-000000000000",
-    business_id: "00000000-0000-4000-8000-000000000000",
-    type: "promotion" as const,
-    title: "Pupusas de loroco al 2x1",
-    body: null,
-    image_url: null,
-    product_id: null,
-    starts_at: ahora.toISOString(),
-    ends_at: null,
-    schedule: "day" as const,
-    occurs_on: ocurrencia.dia,
-    weekdays: null,
-    time_start: null,
-    duration_minutes: null,
-    status: "published" as const,
-    is_hidden: false,
-    hidden_note: null,
-    created_at: ahora.toISOString(),
-    updated_at: ahora.toISOString(),
-    created_by: null,
-    product: null,
-    promotion: {
-      post_id: "00000000-0000-4000-8000-000000000000",
-      post_type: "promotion" as const,
-      discount_type: "freebie" as const,
-      discount_value: null,
-      promo_price: null,
-      conditions: null,
-      code: null,
-      stock: null,
-      created_at: ahora.toISOString(),
-      updated_at: ahora.toISOString(),
-    },
-    business: {
-      id: "00000000-0000-4000-8000-000000000000",
-      slug: "tu-negocio",
-      name: "Tu negocio",
-      logo_url: null,
-      is_verified: true,
-      whatsapp: null,
-    },
-  };
-
-  return (
-    <div
-      inert
-      className="relative mx-auto w-full max-w-sm select-none md:max-w-md"
-    >
-      <p className="mb-3 text-center text-sm font-bold text-muted-foreground md:text-left">
-        Así sale lo tuyo
-      </p>
-      <div className="grid gap-5">
-        <TarjetaMomento
-          post={ejemplo}
-          ahora={ahora}
-          className="mx-auto w-[72%] -rotate-3"
-        />
-        <Boleto
-          post={{
-            ...ejemplo,
-            title: "Música en vivo esta noche",
-            type: "event",
-            promotion: null,
-          }}
-          ocurrencia={ocurrencia}
-          ahora={ahora}
-          className="rotate-1 shadow-tarjeta"
-        />
-      </div>
-    </div>
-  );
-}
 /** Lo que incluye Gratis, con sus cifras si la base de datos las dio. */
 function incluyeGratis(limites: FreePlanLimits | null): string[] {
   if (!limites) {

@@ -1,0 +1,37 @@
+/* ==========================================================================
+   Al dorso de la hoja: el reverso de la hoja del almanaque, ya arrancada.
+   Ver `dorso-de-la-hoja.tsx` y el ADR 0040.
+   ========================================================================== */
+
+/* La sombra va fuera y con `drop-shadow`: el papel está recortado por una
+   máscara (la perforación), y una `box-shadow` quedaría recortada con él. */
+.sombra {
+  filter: drop-shadow(0 1px 1px rgb(23 20 15 / 0.07))
+    drop-shadow(0 14px 16px rgb(23 20 15 / 0.1));
+}
+
+/* El borde de arriba es la perforación por donde se arrancó la hoja: una
+   fila de medios agujeros. Es una máscara, como las muescas del boleto, así
+   que se recorta de verdad sobre cualquier fondo. */
+.papel {
+  --agujero: 0.26rem;
+  --paso: 0.9rem;
+
+  -webkit-mask: radial-gradient(circle var(--agujero) at 50% 0, #0000 96%, #000)
+    50% 0 / var(--paso) 100% repeat-x;
+  mask: radial-gradient(circle var(--agujero) at 50% 0, #0000 96%, #000) 50% 0 /
+    var(--paso) 100% repeat-x;
+}
+
+/* El renglón de puntos que separa el refrán de lo demás, como el de una
+   hoja impresa. */
+.renglon {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--marca-tinta) 30%, transparent) 1px,
+    transparent 1.4px
+  );
+  background-size: 7px 3px;
+  background-repeat: repeat-x;
+  background-position: 0 0;
+}

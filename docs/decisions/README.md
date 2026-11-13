@@ -47,3 +47,4 @@ sustituya y se marca la anterior como superada.
 | 0037 | [La hoja de hoy: la web como una aplicación del teléfono](0037-la-hoja-de-hoy.md)                          | —    |
 | 0038 | [Una puerta para el negocio y una sola agenda](0038-sin-entrar-ni-promociones.md)                          | —    |
 | 0039 | [La mecha del día: la hoja de hoy arde hasta medianoche](0039-la-mecha-del-dia.md)                         | —    |
+| 0040 | [El dorso de la hoja: revisión general de noviembre](0040-el-dorso-de-la-hoja.md)                          | —    |

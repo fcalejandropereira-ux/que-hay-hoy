@@ -8,6 +8,7 @@ import { HojaDelDia } from "@/components/brand/hoja-del-dia";
 import { Chispas } from "@/components/brand/logo";
 import { Reloj } from "@/components/brand/reloj";
 import { Pantalla } from "@/components/layout/pantalla";
+import { ShareButton } from "@/components/share/share-button";
 import { siteConfig } from "@/config/site";
 import { recordEvent } from "@/features/analytics";
 import {
@@ -15,6 +16,7 @@ import {
   RefrescarAlVolver,
   compararMomentos,
   getAgenda,
+  hojaParaCompartir,
   limitPerBusiness,
   momentoDe,
   type EnAgenda,
@@ -166,6 +168,10 @@ export default async function HoyPage() {
                   </p>
                 )}
               </section>
+
+              <PasarLaHoja
+                texto={hojaParaCompartir([...enMarcha, ...proximo], ahora)}
+              />
             </div>
           ) : (
             <Vacio hayManana={deManana.length > 0} />
@@ -257,6 +263,31 @@ function LineaDeAhora({ ahora }: { ahora: Date }) {
       <span
         aria-hidden
         className="h-[2px] flex-1 rounded-full bg-marca-chispa"
+      />
+    </div>
+  );
+}
+
+/**
+ * Al final de la agenda, cuando ya se ha leído: pasársela a alguien. El
+ * mensaje lleva lo de hoy línea a línea, con su hora (`hojaParaCompartir`),
+ * porque un plan se decide en el chat, no abriendo un enlace.
+ */
+function PasarLaHoja({ texto }: { texto: string }) {
+  return (
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-[1.35rem] bg-secondary/70 py-3 pr-3 pl-5">
+      <p className="min-w-0 text-[0.95rem] leading-snug">
+        <span className="font-extrabold">¿Con quién vas?</span>{" "}
+        <span className="text-muted-foreground">Pásale la hoja de hoy.</span>
+      </p>
+      <ShareButton
+        path="/hoy"
+        titulo={`Solo hoy en ${siteConfig.city.name}`}
+        texto={texto}
+        etiqueta="Compartir la agenda"
+        avisoCopiado="Agenda copiada"
+        variant="tinta"
+        className="shrink-0"
       />
     </div>
   );

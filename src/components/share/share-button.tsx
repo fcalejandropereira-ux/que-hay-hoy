@@ -24,6 +24,7 @@ export function ShareButton({
   titulo,
   texto,
   etiqueta = "Compartir",
+  avisoCopiado = "Enlace copiado",
   soloIcono = false,
   variant = "outline",
   size = "default",
@@ -34,6 +35,8 @@ export function ShareButton({
   titulo: string;
   texto: string;
   etiqueta?: string;
+  /** Lo que dice el botón tras copiar, donde no hay hoja de compartir. */
+  avisoCopiado?: string;
   soloIcono?: boolean;
   variant?: "outline" | "ghost" | "secondary" | "default" | "tinta";
   size?: "default" | "sm" | "lg" | "icon" | "icon-sm" | "icon-lg";
@@ -70,7 +73,7 @@ export function ShareButton({
   }
 
   const Icono = copiado ? CheckIcon : Share2Icon;
-  const textoBoton = copiado ? "Enlace copiado" : etiqueta;
+  const textoBoton = copiado ? avisoCopiado : etiqueta;
 
   return (
     <Button
@@ -86,7 +89,7 @@ export function ShareButton({
       {!soloIcono && <span>{textoBoton}</span>}
       {/* El aviso se anuncia también a quien no ve el cambio de icono. */}
       <span className="sr-only" role="status">
-        {copiado ? "Enlace copiado" : ""}
+        {copiado ? avisoCopiado : ""}
       </span>
     </Button>
   );

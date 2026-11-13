@@ -799,6 +799,9 @@ a.almanaque:active .hoy {
 /* --- La versión pequeña, para la cabecera de «Solo hoy» ----------------- */
 
 .mini .carton {
+  /* «Septiembre 2026» cabe con dos píxeles de sobra en el cartón de 10 rem:
+     el hueco mínimo entre el mes y el año se queda en la mitad. */
+  gap: 0.5rem;
   padding: 0.5rem 0.9rem 0.45rem;
   border-radius: 1.1rem 1.1rem 0 0;
 }
@@ -836,6 +839,19 @@ a.almanaque:active .hoy {
 
 .mini .dia {
   font-size: 1rem;
+}
+
+/* En el móvil la hoja pequeña mide 7,5 rem y «Noviembre 2026» no cabe: el
+   año se salía del cartón por la derecha, encima de la pared. Ahí va el mes
+   solo, centrado; el año vuelve en cuanto la hoja crece. */
+@media (max-width: 39.99rem) {
+  .mini .carton {
+    justify-content: center;
+  }
+
+  .mini .anio {
+    display: none;
+  }
 }
 
 /* Sin movimiento: ni hoja de ayer, ni balanceo, ni recorrido. La chispa se

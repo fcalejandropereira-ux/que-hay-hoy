@@ -4,6 +4,7 @@ import { ArrowRightIcon, StoreIcon } from "lucide-react";
 import { cn } from "cn";
 
 import { Atajo, Cuenta } from "@/components/brand/atajo";
+import { DorsoDeLaHoja } from "@/components/brand/dorso-de-la-hoja";
 import { HojaDelDia } from "@/components/brand/hoja-del-dia";
 import { Chispas } from "@/components/brand/logo";
 import { SectionTitle } from "@/components/brand/section-title";
@@ -44,7 +45,9 @@ import css from "./portada.module.css";
  * que puede esperar: **lo que pasa ahora** (en tarjetas a toda foto que se
  * deslizan), las categorías, **lo que viene más tarde hoy** (en boletos con
  * su hora), las promociones, quién está **abierto ahora**, el resto de lo
- * vigente y lo que ya está anunciado para mañana.
+ * vigente y lo que ya está anunciado para mañana. Y para cerrar, **el dorso
+ * de la hoja** (ADR 0040): el refrán del día, la luna y las fechas que
+ * vienen, que cambian cada día aunque nadie haya publicado.
  *
  * Qué ordena cada sección, antes de que existan datos de comportamiento: la
  * vigencia y la fecha. Se descartó ordenar por popularidad (consagraría a
@@ -100,6 +103,14 @@ export default async function HomePage(props: PageProps<"/">) {
     .filter((post) => post.ocurrencia.dia === diaDeHoy)
     .map((post) => post.ocurrencia.inicio);
   const totalPromos = posts.filter((post) => post.type === "promotion").length;
+
+  // «Explora» solo enseña las categorías donde hay algo que ver: una vacía
+  // es una puerta a una pantalla en blanco. La lista entera sigue en
+  // /categorias, con las vacías al final.
+  const conNegocio = new Set(
+    businesses.map((business) => business.category_id),
+  );
+  const explora = categories.filter((category) => conNegocio.has(category.id));
 
   const abiertos = businesses.filter((business) => estaAbierto(business.hours));
   // Primero los abiertos: es lo que se puede aprovechar ya.
@@ -192,7 +203,10 @@ export default async function HomePage(props: PageProps<"/">) {
               icono={<span aria-hidden className="en-vivo text-marca-chispa" />}
               accion={<SeeAllLink href="/hoy">Agenda</SeeAllLink>}
             />
-            <div className="riel riel-rejilla relative mt-5 [--riel-ancho:15.5rem] [--riel-columnas:4] sm:[--riel-margen:1.5rem] md:[&>*:nth-child(n+5)]:hidden">
+            {/* Tres por fila en una tableta y cuatro en el ordenador: con
+                cuatro a 768 px las tarjetas medían 165 px y el título se
+                cortaba. */}
+            <div className="riel riel-rejilla relative mt-5 [--riel-ancho:15.5rem] sm:[--riel-margen:1.5rem] md:[--riel-columnas:3] lg:[--riel-columnas:4] md:max-lg:[&>*:nth-child(n+4)]:hidden lg:[&>*:nth-child(n+5)]:hidden">
               {ahoraMismo.map((post, i) => (
                 <TarjetaMomento
                   key={post.id}
@@ -206,13 +220,15 @@ export default async function HomePage(props: PageProps<"/">) {
         )}
 
         {/* --- Categorías -------------------------------------------------- */}
-        <section>
-          <SectionTitle
-            titulo="Explora"
-            accion={<SeeAllLink href="/categorias">Categorías</SeeAllLink>}
-          />
-          <CategoryRail categories={categories} max={17} className="mt-5" />
-        </section>
+        {explora.length > 0 && (
+          <section>
+            <SectionTitle
+              titulo="Explora"
+              accion={<SeeAllLink href="/categorias">Categorías</SeeAllLink>}
+            />
+            <CategoryRail categories={explora} max={17} className="mt-5" />
+          </section>
+        )}
 
         {nada && <HojaEnBlanco />}
 
@@ -304,7 +320,10 @@ export default async function HomePage(props: PageProps<"/">) {
               titulo="También en la ciudad"
               lead="Novedades y lo que dura unos días más."
             />
-            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {/* En el móvil, una fila que se desliza, como las promociones:
+                seis tarjetas una debajo de otra eran 3.400 px de scroll —casi
+                media portada— antes de llegar a «Mañana». */}
+            <div className="riel riel-rejilla relative mt-5 [--riel-ancho:min(84%,20rem)] sm:[--riel-margen:1.5rem] md:[--riel-columnas:2] lg:[--riel-columnas:3]">
               {novedades.map((post) => (
                 <PostCard key={post.id} post={post} business={post.business} />
               ))}
@@ -320,7 +339,10 @@ export default async function HomePage(props: PageProps<"/">) {
               lead="Ya está anunciado. Mañana sale arriba, con su aviso."
               accion={<SeeAllLink href="/hoy#manana">Ver todo</SeeAllLink>}
             />
-            <div className="mt-5 grid gap-3 md:grid-cols-3">
+            {/* Dos por fila en una tableta (el tercero se guarda) y tres en
+                el ordenador: tres boletos a 768 px no dejaban sitio ni para
+                el nombre del negocio. */}
+            <div className="mt-5 grid gap-3 md:grid-cols-2 lg:grid-cols-3 md:max-lg:[&>*:nth-child(n+3)]:hidden">
               {manana.map((post) => (
                 <Boleto
                   key={post.id}
@@ -334,7 +356,22 @@ export default async function HomePage(props: PageProps<"/">) {
           </section>
         )}
 
-        {!nada && <ParaNegocios />}
+        {/* --- El cierre: el dorso de la hoja y la otra mitad del producto.
+            Uno al lado del otro en el ordenador; en el móvil, el dorso
+            primero y la invitación al negocio al final, como siempre. */}
+        <div
+          className={cn(
+            "grid gap-6 lg:gap-8",
+            !nada &&
+              "lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-stretch",
+          )}
+        >
+          <DorsoDeLaHoja
+            ahora={ahora}
+            className={cn(nada && "mx-auto w-full max-w-xl")}
+          />
+          {!nada && <ParaNegocios />}
+        </div>
       </div>
     </Pantalla>
   );
@@ -459,8 +496,11 @@ function HojaEnBlanco() {
  */
 function ParaNegocios() {
   return (
-    <section className="marca-grano relative overflow-hidden rounded-[1.75rem] bg-primary p-6 text-primary-foreground sm:p-10">
-      <div className="grid gap-6 md:grid-cols-[1.3fr_1fr] md:items-end">
+    <section className="marca-grano relative flex flex-col justify-center overflow-hidden rounded-[1.75rem] bg-primary p-6 text-primary-foreground sm:p-10">
+      {/* En una tableta ocupa el ancho entero y los botones van a la
+          derecha; en el ordenador comparte fila con el dorso de la hoja y
+          va apilado, como en el móvil. */}
+      <div className="grid gap-6 md:max-lg:grid-cols-[1.3fr_1fr] md:max-lg:items-end">
         <div>
           <p className="sello flex items-center gap-2">
             <StoreIcon className="size-4" aria-hidden />
@@ -474,7 +514,7 @@ function ParaNegocios() {
             el perfil es gratis.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 md:justify-end">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 md:max-lg:justify-end">
           <Link
             href="/mi-negocio/nuevo"
             className="pulsable inline-flex h-12 items-center gap-2 rounded-full bg-marca-tinta px-6 font-extrabold text-marca-papel"
